@@ -1,1 +1,2143 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>KHATMIN | سامانه آموزشی</title>
+    
+    <!-- فونت‌ها -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet">
+    <!-- آیکون‌ها -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- نمودار -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
+    <style>
+        /* ==================== متغیرها و پایه ==================== */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --font-main: 'Vazirmatn', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        /* ==================== صفحه لاگین ==================== */
+        #login-page {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f766e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+            transition: opacity 0.4s ease;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .code-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .code-snippet {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.05);
+            font-family: var(--font-code);
+            font-size: 2rem;
+            font-weight: bold;
+            white-space: nowrap;
+            animation: floatCode linear infinite;
+            text-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        @keyframes floatCode {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(5deg); opacity: 0; }
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 25px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .logo-en {
+            font-family: 'Arial Black', sans-serif;
+            font-size: 2.5rem;
+            color: rgba(255, 255, 255, 0.1);
+            letter-spacing: 4px;
+            display: block;
+        }
+        .logo-fa {
+            font-family: 'Lalezar', cursive;
+            font-size: 2.8rem;
+            color: #fff;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-shadow: 0 0 20px rgba(255,255,255,0.4);
+            width: 100%;
+            line-height: 1;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .input-group i {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.2rem;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 16px 50px 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 1rem;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .input-group input::placeholder { color: rgba(255,255,255,0.4); }
+        .input-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: #fff;
+            color: var(--primary);
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-login:active { transform: scale(0.98); }
+
+        /* ==================== پنل اصلی ==================== */
+        #main-app {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--bg-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        
+        .brand-logo {
+            font-family: 'Righteous', cursive;
+            color: var(--primary);
+            font-size: 2rem;
+            letter-spacing: -1px;
+            text-shadow: 1px 1px 0px rgba(79, 70, 229, 0.2);
+        }
+        .header-icon {
+            background: #fff;
+            color: var(--text-muted);
+            border: 1px solid #e2e8f0;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 20px 100px 20px;
+            position: relative;
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            height: 100%;
+        }
+        .tab-pane.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* ==================== منوی شناور پایین ==================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 35px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 12px;
+            width: calc(100% - 40px);
+            max-width: 350px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), inset 0 0 20px rgba(255, 255, 255, 0.4);
+            z-index: 50;
+        }
+
+        .nav-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 55px;
+            height: 55px;
+            border-radius: 25px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 1.3rem;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+            transform: translateY(-5px);
+        }
+
+        /* ==================== استایل های عمومی ==================== */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i { color: var(--primary); }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .item-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid #f1f5f9;
+        }
+        .item-card:active { transform: scale(0.98); background: #f8fafc; }
+        
+        .item-info { display: flex; align-items: center; gap: 15px; }
+        .item-icon {
+            width: 45px; height: 45px;
+            background: #e0e7ff; color: var(--primary);
+            border-radius: 12px; display: flex;
+            justify-content: center; align-items: center;
+            font-size: 1.2rem;
+        }
+        .item-title { font-weight: 700; font-size: 1.05rem; }
+
+        .status-check {
+            color: var(--success); font-size: 1.5rem;
+            opacity: 0; transform: scale(0.5);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .status-check.show { opacity: 1; transform: scale(1); }
+
+        .btn-primary {
+            background: var(--primary); color: white;
+            padding: 16px 24px; border-radius: 16px;
+            border: none; font-size: 1rem; font-weight: 600;
+            cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            gap: 10px; width: 100%; margin-bottom: 15px;
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .action-btns { display: flex; gap: 10px; }
+        .btn-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px; border: none;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 1rem;
+        }
+        .btn-edit { background: #e0f2fe; color: #0284c7; }
+        .btn-delete { background: #fee2e2; color: #ef4444; }
+
+        /* ==================== پروفایل ==================== */
+        #tab-content-profile {
+            padding: 0;
+        }
+        .profile-container {
+            width: 100%;
+            min-height: 100%;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px 120px 20px;
+            position: relative;
+            border-radius: 20px;
+        }
+        .avatar-wrapper {
+            position: relative;
+            width: 130px; height: 130px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .avatar-img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #fff;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            background: #e2e8f0;
+        }
+        .avatar-edit-icon {
+            position: absolute;
+            bottom: 5px; right: 5px;
+            background: var(--primary); color: #fff;
+            width: 40px; height: 40px;
+            border-radius: 50%; display: flex;
+            justify-content: center; align-items: center;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+        }
+        
+        .profile-name-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0px; 
+            margin-bottom: 15px;
+            width: 100%;
+        }
+        .profile-name {
+            font-size: 1.6rem; font-weight: 800;
+            border: none; background: transparent;
+            text-align: center; outline: none;
+            width: auto; max-width: 200px;
+            padding: 0 5px;
+        }
+        .profile-badge {
+            font-size: 1.4rem;
+            display: none;
+            margin-right: -4px;
+            transform: translateY(2px);
+        }
+        
+        .profile-bio {
+            width: 100%; max-width: 350px;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px; padding: 15px;
+            font-size: 0.95rem; color: var(--text-muted);
+            text-align: center; resize: none;
+            outline: none; margin-bottom: 30px;
+            font-family: var(--font-main);
+            background: #f8fafc;
+        }
+
+        /* سیستم نشان ها */
+        .badges-section {
+            width: 100%; max-width: 400px;
+            margin-bottom: 30px;
+        }
+        .badges-title {
+            font-weight: 700; margin-bottom: 15px; text-align: center;
+        }
+        .badges-row-1 {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 10px;
+        }
+        .badges-drawer {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease-in-out;
+            opacity: 0;
+        }
+        .badges-drawer.open {
+            max-height: 500px; opacity: 1; margin-top: 15px;
+        }
+        .badge-option {
+            width: 50px; height: 50px;
+            border-radius: 15px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; font-size: 1.6rem;
+            transition: 0.3s;
+        }
+        .badge-option.selected {
+            border-color: var(--primary);
+            background: #e0e7ff;
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+        }
+        .badge-toggle-btn {
+            background: none; border: none; color: var(--primary);
+            font-size: 1.2rem; cursor: pointer; display: block;
+            margin: 10px auto 0; transition: transform 0.3s;
+        }
+        .badge-toggle-btn.rotated { transform: rotate(180deg); }
+        
+        .btn-logout {
+            background: #fee2e2; color: var(--danger);
+            width: 100%; max-width: 350px; padding: 16px;
+            border-radius: 16px; border: none;
+            font-weight: 700; font-size: 1rem;
+            cursor: pointer; display: flex;
+            justify-content: center; align-items: center;
+            gap: 10px; transition: 0.3s; margin-bottom: 20px;
+        }
+
+        /* ==================== مودال ها ==================== */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(5px);
+            display: none; justify-content: center; align-items: flex-end;
+            z-index: 200;
+        }
+        @media (min-width: 600px) { .modal-overlay { align-items: center; } }
+
+        .modal-content {
+            background: var(--card-bg); width: 100%; max-width: 700px;
+            height: 90vh; max-height: 850px;
+            border-radius: 30px 30px 0 0; 
+            display: flex; flex-direction: column; 
+            overflow: hidden;
+            animation: slideUpModal 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media (min-width: 600px) { .modal-content { border-radius: 30px; height: 85vh; } }
+        @keyframes slideUpModal { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 20px; 
+            border-bottom: 1px solid #f1f5f9; flex-shrink: 0;
+        }
+        .modal-header h3 { color: var(--primary); font-size: 1.3rem; }
+        .close-btn {
+            background: #f1f5f9; border: none;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 20px; overflow-y: auto; flex: 1;
+        }
+
+        .modal-footer {
+            padding: 15px 20px; background: #fff;
+            border-top: 1px solid #f1f5f9; flex-shrink: 0;
+        }
+
+        /* فرم ها */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        .form-control {
+            width: 100%; padding: 12px 15px;
+            border: 1.5px solid #e2e8f0; border-radius: 12px;
+            font-size: 1rem; font-family: var(--font-main);
+            background: #f8fafc; transition: 0.3s;
+        }
+        .form-control:focus { border-color: var(--primary); outline: none; background: #fff; }
+
+        .file-upload {
+            border: 2px dashed #cbd5e1; padding: 10px;
+            text-align: center; border-radius: 12px;
+            cursor: pointer; color: var(--text-muted);
+            background: #f8fafc; font-size: 0.9rem;
+        }
+        .file-upload input { display: none; }
+
+        /* بلوک های سازنده جلسه */
+        .builder-toolbar {
+            display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;
+        }
+        .builder-toolbar button {
+            padding: 10px 15px; border-radius: 10px; border: none;
+            background: #e0e7ff; color: var(--primary);
+            font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px;
+            transition: 0.2s;
+        }
+        .builder-toolbar button:active { transform: scale(0.95); }
+        
+        .lesson-builder-container {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 15px;
+            min-height: 200px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .builder-block {
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        
+        .block-header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f1f5f9; padding: 8px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem; font-weight: bold; color: var(--text-muted);
+        }
+        
+        .btn-remove-block {
+            background: #fee2e2; color: var(--danger); border: none;
+            width: 30px; height: 30px; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn-remove-block:active { transform: scale(0.9); }
+
+        .block-content {
+            padding: 15px;
+        }
+
+        .editor-toolbar {
+            display: flex; gap: 5px; padding: 8px;
+            background: #f8fafc; border-radius: 10px 10px 0 0;
+            flex-wrap: wrap; border: 1.5px solid #e2e8f0; border-bottom: none;
+        }
+        .editor-toolbar button, .editor-toolbar select, .editor-toolbar input {
+            padding: 5px 8px; border: 1px solid #cbd5e1;
+            background: white; border-radius: 6px;
+            cursor: pointer; font-size: 0.8rem;
+        }
+        .rich-text-box {
+            min-height: 100px; border: 1.5px solid #e2e8f0;
+            border-radius: 0 0 10px 10px; padding: 15px;
+            background: #fff; outline: none; font-size: 0.95rem;
+        }
+        .code-box {
+            min-height: 100px; border: 1.5px solid #e2e8f0;
+            border-radius: 10px; padding: 15px;
+            font-family: var(--font-code); background: #1e1e1e;
+            color: #d4d4d4; direction: ltr; text-align: left;
+            resize: vertical; width: 100%;
+        }
+
+        /* استایل های مشاهده جلسه */
+        .lesson-view-content img { width: 100%; border-radius: 12px; margin-bottom: 15px; }
+        .lesson-view-text { line-height: 1.8; margin-bottom: 20px; }
+        .lesson-view-code {
+            background: #1e1e1e; color: #d4d4d4;
+            padding: 15px; border-radius: 12px;
+            font-family: var(--font-code); direction: ltr;
+            text-align: left; overflow-x: auto; margin-bottom: 20px;
+        }
+
+        .btn-success {
+            background: var(--success); color: white;
+            padding: 16px; border-radius: 16px; border: none;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            width: 100%; display: flex; justify-content: center;
+            align-items: center; gap: 10px; transition: 0.3s;
+        }
+        .btn-success.disabled { background: #e2e8f0; color: var(--text-muted); cursor: not-allowed; }
+
+        /* آزمون ها */
+        .question-block {
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            padding: 15px; border-radius: 15px; margin-bottom: 15px;
+        }
+        .question-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .option-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        
+        .exam-timer {
+            background: #fee2e2; color: var(--danger);
+            padding: 10px 20px; border-radius: 12px;
+            font-weight: 800; font-size: 1.2rem;
+            text-align: center; margin-bottom: 20px;
+            position: sticky; top: 0; z-index: 10;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        /* نمودار و نمرات */
+        .chart-container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+            height: 250px;
+        }
+        .submission-item {
+            background: #fff; border: 1px solid #e2e8f0;
+            padding: 15px; border-radius: 12px; margin-bottom: 10px;
+        }
+        .desc-answer-box {
+            background: #f8fafc; padding: 10px;
+            border-radius: 8px; margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== صفحه لاگین ==================== -->
+    <div id="login-page">
+        <div class="code-bg" id="code-bg"></div>
+        
+        <div class="login-card">
+            <div class="logo-container">
+                <span class="logo-en">KHATMIN</span>
+                <span class="logo-fa">خاطمین کد</span>
+            </div>
+            
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder="نام کاربری">
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder="رمز عبور">
+            </div>
+
+            <button class="btn-login" onclick="handleLogin()">ورود به سامانه</button>
+        </div>
+    </div>
+
+    <!-- ==================== پنل اصلی ==================== -->
+    <div id="main-app">
+        
+        <!-- هدر بالا -->
+        <div class="top-header">
+            <div class="brand-logo">KHATMIN</div>
+            <button class="header-icon" onclick="alert('اعلان جدیدی ندارید!')"><i class="far fa-bell"></i></button>
+        </div>
+
+        <div class="content-area">
+            <!-- تب کتاب (آموزش) -->
+            <div id="tab-content-book" class="tab-pane active">
+                
+                <!-- بخش مدیر: کتاب -->
+                <div id="admin-book-view" style="display:none; padding-top: 10px;">
+                    <div class="section-title"><i class="fas fa-book-open"></i> مدیریت جلسات</div>
+                    <button class="btn-primary" onclick="openLessonBuilder()">
+                        <i class="fas fa-plus-circle"></i> ساخت جلسه جدید
+                    </button>
+                    <div class="card-list" id="admin-lessons-list" style="margin-top: 20px;"></div>
+                </div>
+
+                <!-- بخش دانش آموز: کتاب -->
+                <div id="student-book-view" style="display:none;">
+                    <div class="section-title"><i class="fas fa-route"></i> مراحل ما:</div>
+                    <div class="card-list" id="lesson-list"></div>
+                </div>
+            </div>
+
+            <!-- تب آزمون -->
+            <div id="tab-content-exam" class="tab-pane">
+                
+                <!-- بخش مدیر: آزمون -->
+                <div id="admin-exam-view" style="display:none;">
+                    <div class="section-title"><i class="fas fa-file-signature"></i> مدیریت آزمون‌ها</div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                        <button class="btn-primary" style="margin:0;" onclick="openCreateExamModal()">
+                            <i class="fas fa-plus-circle"></i> طراحی آزمون
+                        </button>
+                        <button class="btn-primary" style="margin:0; background:#64748b;" onclick="renderAdminGrading()">
+                            <i class="fas fa-check-double"></i> تصحیح و نمرات
+                        </button>
+                    </div>
+                    <div class="card-list" id="admin-exam-list"></div>
+                    <div id="admin-grading-section" style="display:none; margin-top:20px;"></div>
+                </div>
+
+                <!-- بخش دانش آموز: آزمون -->
+                <div id="student-exam-view" style="display:none;">
+                    <div class="section-title"><i class="fas fa-chart-line"></i> پیشرفت من</div>
+                    <div class="chart-container">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+
+                    <div class="section-title"><i class="fas fa-file-signature"></i> آزمون‌ها</div>
+                    <div class="card-list" id="student-exam-list"></div>
+                </div>
+            </div>
+
+            <!-- تب پروفایل -->
+            <div id="tab-content-profile" class="tab-pane">
+                <div class="profile-container">
+                    <div class="avatar-wrapper" onclick="document.getElementById('avatar-input').click()">
+                        <img id="profile-avatar" class="avatar-img" src="https://ui-avatars.com/api/?name=KHATI&background=random" alt="Profile">
+                        <div class="avatar-edit-icon"><i class="fas fa-camera"></i></div>
+                        <input type="file" id="avatar-input" accept="image/*" style="display:none;" onchange="previewAvatar(this)">
+                    </div>
+                    
+                    <div class="profile-name-wrapper">
+                        <input type="text" id="profile-name-input" class="profile-name" value="KHATI" placeholder="نام شما">
+                        <span id="profile-badge" class="profile-badge"></span>
+                    </div>
+                    
+                    <textarea id="profile-bio" class="profile-bio" rows="3" placeholder="بیوگرافی..."></textarea>
+
+                    <div class="badges-section">
+                        <div class="badges-title">انتخاب نشان</div>
+                        <div class="badges-row-1" id="badges-row-1"></div>
+                        <div class="badges-drawer" id="badges-drawer"></div>
+                        <button class="badge-toggle-btn" id="badge-toggle-btn" onclick="toggleBadgesDrawer()">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+
+                    <button class="btn-primary" onclick="saveProfile()" style="max-width: 350px;">
+                        <i class="fas fa-save"></i> ذخیره تغییرات
+                    </button>
+
+                    <button class="btn-logout" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i> خروج از حساب
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- منوی پایین -->
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav-book" onclick="switchTab('book')">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div class="nav-item" id="nav-exam" onclick="switchTab('exam')">
+                <i class="fas fa-file-signature"></i>
+            </div>
+            <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== مودال ها ==================== -->
+    
+    <!-- مودال ساخت جلسه (وردی) -->
+    <div class="modal-overlay" id="lesson-builder-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="builder-modal-title">ساخت جلسه جدید</h3>
+                <button class="close-btn" onclick="closeModal('lesson-builder-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>نام جلسه</label>
+                    <input type="text" id="lesson-name" class="form-control" placeholder="مثلا: مقدمه‌ای بر پایتون">
+                </div>
+
+                <div class="form-group">
+                    <label>پروفایل جلسه (عکس کاور)</label>
+                    <div class="file-upload" onclick="document.getElementById('cover-input').click()">
+                        <i class="fas fa-image"></i> <span id="cover-text">آپلود عکس کاور</span>
+                        <input type="file" id="cover-input" accept="image/*" onchange="previewCover(this)">
+                    </div>
+                    <img id="cover-preview" style="display:none; width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; margin-top: 10px;">
+                </div>
+
+                <label style="font-weight: 700; margin-bottom: 10px; display: block;">محتوای جلسه:</label>
+                <div class="builder-toolbar">
+                    <button type="button" onclick="addBlock('text')"><i class="fas fa-font"></i> متن</button>
+                    <button type="button" onclick="addBlock('image')"><i class="fas fa-image"></i> عکس</button>
+                    <button type="button" onclick="addBlock('code')"><i class="fas fa-code"></i> کد</button>
+                </div>
+                
+                <div class="lesson-builder-container" id="lesson-blocks"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveLesson()" style="margin:0;"><i class="fas fa-save"></i> ذخیره جلسه</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال مشاهده جلسه (دانش آموز) -->
+    <div class="modal-overlay" id="view-lesson-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="view-lesson-title"></h3>
+                <button class="close-btn" onclick="closeModal('view-lesson-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <img id="view-lesson-cover" style="display:none; width:100%; border-radius:15px; margin-bottom:15px;">
+                <div class="lesson-view-content" id="view-lesson-body"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-success" id="btn-learned" onclick="markAsLearned()" style="margin:0;">
+                    <i class="fas fa-check-circle"></i> یاد گرفتم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال ساخت آزمون (مدیر) -->
+    <div class="modal-overlay" id="create-exam-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>طراحی آزمون جدید</h3>
+                <button class="close-btn" onclick="closeModal('create-exam-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>عنوان آزمون</label>
+                    <input type="text" id="exam-title" class="form-control" placeholder="مثلا: آزمون فصل اول">
+                </div>
+                <div class="form-group">
+                    <label>نوع آزمون</label>
+                    <select id="exam-type" class="form-control">
+                        <option value="mc">چند گزینه‌ای (تستی)</option>
+                        <option value="desc">تشریحی</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>زمان آزمون (دقیقه)</label>
+                    <input type="number" id="exam-time" class="form-control" value="10" min="1">
+                </div>
+                
+                <div id="questions-container"></div>
+                
+                <button class="btn-primary" onclick="addQuestionToForm()" style="background: #64748b; margin-bottom: 15px;">
+                    <i class="fas fa-plus"></i> افزودن سوال
+                </button>
+                <div style="text-align: center; font-weight: bold; margin-bottom: 15px; color: var(--danger);" id="total-score-display">مجموع بارم: 0 از 20</div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveExam()" style="margin:0;"><i class="fas fa-save"></i> ذخیره آزمون</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال شرکت در آزمون (دانش آموز) -->
+    <div class="modal-overlay" id="take-exam-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="take-exam-title"></h3>
+                <button class="close-btn" onclick="closeModal('take-exam-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="exam-timer" id="exam-timer">10:00</div>
+                <div id="take-exam-body"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="submitExam()" style="margin:0;">ارسال پاسخ‌ها</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تصحیح تشریحی (مدیر) -->
+    <div class="modal-overlay" id="grade-exam-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="grade-exam-title">تصحیح آزمون</h3>
+                <button class="close-btn" onclick="closeModal('grade-exam-modal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="grade-exam-body"></div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveGrades()" style="margin:0;">ثبت نمرات</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== اتصال به Supabase ====================
+        const SUPABASE_URL = 'https://onozjnbyjokmdhyvxqdp.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_6wpcQuLO2MY9UJbbrtoKGA_-zz_WxFc';
+        let supabaseClient = null;
+        let databaseReady = false;
+
+        function initSupabase() {
+            try {
+                if (window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                    databaseReady = true;
+                }
+            } catch (error) {
+                console.warn('Supabase init failed:', error);
+                databaseReady = false;
+            }
+            return databaseReady;
+        }
+
+        function setLocal(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function getLocal(key, fallback = []) {
+            try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+            catch (_) { return fallback; }
+        }
+
+        async function dbFetchProfiles(role) {
+            if (!databaseReady) return null;
+            const { data, error } = await supabaseClient.from('profiles').select('*').eq('role', role).maybeSingle();
+            if (error) throw error;
+            return data;
+        }
+
+        async function dbUpsertProfile(role, profile) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient.from('profiles').upsert({
+                role,
+                name: profile.name || '',
+                bio: profile.bio || '',
+                avatar: profile.avatar || '',
+                badge: profile.badge || 'none'
+            }, { onConflict: 'role' });
+            if (error) throw error;
+            return true;
+        }
+
+        async function dbFetchAll(table) {
+            if (!databaseReady) return null;
+            const { data, error } = await supabaseClient.from(table).select('*');
+            if (error) throw error;
+            return data || [];
+        }
+
+        function mapLessonFromDb(row) {
+            return {
+                id: Number(row.id),
+                title: row.title || '',
+                cover: row.cover || '',
+                blocks: Array.isArray(row.blocks) ? row.blocks : [],
+                learned: !!row.learned
+            };
+        }
+
+        function mapExamFromDb(row) {
+            return {
+                id: Number(row.id),
+                title: row.title || '',
+                type: row.type || 'mc',
+                time: Number(row.time) || 0,
+                questions: Array.isArray(row.questions) ? row.questions : [],
+                totalScore: Number(row.total_score) || 0
+            };
+        }
+
+        function mapSubmissionFromDb(row) {
+            return {
+                id: Number(row.id),
+                examId: Number(row.exam_id),
+                examTitle: row.exam_title || '',
+                studentId: row.student_id || '',
+                type: row.type || 'mc',
+                answers: Array.isArray(row.answers) ? row.answers : [],
+                questions: Array.isArray(row.questions) ? row.questions : [],
+                rawScore: Number(row.raw_score) || 0,
+                finalScore: Number(row.final_score) || 0,
+                status: row.status || 'pending',
+                appealed: !!row.appealed,
+                qScores: Array.isArray(row.q_scores) ? row.q_scores : undefined
+            };
+        }
+
+        function mapLessonToDb(lesson) {
+            return { id: Number(lesson.id), title: lesson.title || '', cover: lesson.cover || '', blocks: lesson.blocks || [], learned: !!lesson.learned };
+        }
+
+        function mapExamToDb(exam) {
+            return { id: Number(exam.id), title: exam.title || '', type: exam.type || 'mc', time: Number(exam.time) || 0, questions: exam.questions || [], total_score: Number(exam.totalScore) || 0 };
+        }
+
+        function mapSubmissionToDb(sub) {
+            const row = {
+                id: Number(sub.id),
+                exam_id: Number(sub.examId),
+                exam_title: sub.examTitle || '',
+                student_id: sub.studentId || '',
+                type: sub.type || 'mc',
+                answers: sub.answers || [],
+                questions: sub.questions || [],
+                raw_score: Number(sub.rawScore) || 0,
+                final_score: Number(sub.finalScore) || 0,
+                status: sub.status || 'pending',
+                appealed: !!sub.appealed
+            };
+            if (Array.isArray(sub.qScores)) row.q_scores = sub.qScores;
+            else row.q_scores = null;
+            return row;
+        }
+
+        async function dbUpsertLesson(lesson) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient.from('lessons').upsert(mapLessonToDb(lesson), { onConflict: 'id' });
+            if (error) throw error;
+            return true;
+        }
+
+        async function dbDeleteLesson(id) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient.from('lessons').delete().eq('id', Number(id));
+            if (error) throw error;
+            return true;
+        }
+
+        async function dbUpsertExam(exam) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient.from('exams').upsert(mapExamToDb(exam), { onConflict: 'id' });
+            if (error) throw error;
+            return true;
+        }
+
+        async function dbUpsertSubmission(submission) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient.from('submissions').upsert(mapSubmissionToDb(submission), { onConflict: 'id' });
+            if (error) throw error;
+            return true;
+        }
+
+        async function syncDatabaseToLocalStorage() {
+            if (!initSupabase()) return;
+
+            try {
+                const role = localStorage.getItem('khatmin_user');
+
+                // پروفایل: اگر دیتابیس خالی باشد، اطلاعات فعلی مرورگر به دیتابیس منتقل می‌شود.
+                if (role) {
+                    const dbProfile = await dbFetchProfiles(role);
+                    const localProfile = localStorage.getItem(`khatmin_profile_${role}`);
+                    if (dbProfile) {
+                        setLocal(`khatmin_profile_${role}`, {
+                            name: dbProfile.name || '',
+                            bio: dbProfile.bio || '',
+                            avatar: dbProfile.avatar || '',
+                            badge: dbProfile.badge || 'none'
+                        });
+                    } else if (localProfile) {
+                        await dbUpsertProfile(role, JSON.parse(localProfile));
+                    }
+                }
+
+                const [dbLessons, dbExams, dbSubmissions] = await Promise.all([
+                    dbFetchAll('lessons'),
+                    dbFetchAll('exams'),
+                    dbFetchAll('submissions')
+                ]);
+
+                const localLessons = getLocal('khatmin_lessons');
+                if (dbLessons && dbLessons.length) {
+                    setLocal('khatmin_lessons', dbLessons.map(mapLessonFromDb));
+                } else if (localLessons.length) {
+                    await Promise.all(localLessons.map(dbUpsertLesson));
+                }
+
+                const localExams = getLocal('khatmin_exams');
+                if (dbExams && dbExams.length) {
+                    setLocal('khatmin_exams', dbExams.map(mapExamFromDb));
+                } else if (localExams.length) {
+                    await Promise.all(localExams.map(dbUpsertExam));
+                }
+
+                const localSubmissions = getLocal('khatmin_submissions');
+                if (dbSubmissions && dbSubmissions.length) {
+                    setLocal('khatmin_submissions', dbSubmissions.map(mapSubmissionFromDb));
+                } else if (localSubmissions.length) {
+                    await Promise.all(localSubmissions.map(dbUpsertSubmission));
+                }
+
+                console.log('Supabase: همگام‌سازی با موفقیت انجام شد.');
+            } catch (error) {
+                console.error('Supabase sync error:', error);
+                // در صورت خطای شبکه/دیتابیس، سایت با داده‌های localStorage ادامه می‌دهد.
+            }
+        }
+
+        // ==================== راه اندازی اولیه ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initSupabase();
+            generateCodeBackground();
+            const user = localStorage.getItem('khatmin_user');
+            if (user) {
+                showApp(user);
+            }
+        });
+
+        function generateCodeBackground() {
+            const container = document.getElementById('code-bg');
+            const snippets = [
+                'function() { }', 'const x = 10;', '=> { return; }', 'async await', 
+                'if (true)', 'console.log()', 'for (let i=0)', 'import React', 
+                'export default', 'try { } catch { }', 'class App { }', 'let arr = []', 
+                '...spread', 'npm install', 'git commit', '<div></div>', '() => {}'
+            ];
+            
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.className = 'code-snippet';
+                el.innerText = snippets[Math.floor(Math.random() * snippets.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                el.style.animationDelay = (Math.random() * 10) + 's';
+                el.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                container.appendChild(el);
+            }
+        }
+
+        // ==================== احراز هویت ====================
+        function handleLogin() {
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+
+            if (u === 'ADMIN' && p === '0010') {
+                localStorage.setItem('khatmin_user', 'admin');
+                showApp('admin');
+            } else if (u === 'KHATI' && p === '0000') {
+                localStorage.setItem('khatmin_user', 'student');
+                showApp('student');
+            } else {
+                alert('نام کاربری یا رمز اشتباه است!');
+            }
+        }
+
+        function showApp(role) {
+            document.getElementById('login-page').style.opacity = '0';
+            setTimeout(async () => {
+                await syncDatabaseToLocalStorage();
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('main-app').style.display = 'flex';
+                
+                if (role === 'admin') {
+                    document.getElementById('admin-book-view').style.display = 'block';
+                    document.getElementById('admin-exam-view').style.display = 'block';
+                    document.getElementById('student-book-view').style.display = 'none';
+                    document.getElementById('student-exam-view').style.display = 'none';
+                    renderAdminLessons();
+                    renderAdminExams();
+                } else {
+                    document.getElementById('admin-book-view').style.display = 'none';
+                    document.getElementById('admin-exam-view').style.display = 'none';
+                    document.getElementById('student-book-view').style.display = 'block';
+                    document.getElementById('student-exam-view').style.display = 'block';
+                    renderStudentLessons();
+                    renderStudentExams();
+                    renderProgressChart();
+                }
+                
+                loadProfile();
+                switchTab('book');
+            }, 400);
+        }
+
+        function handleLogout() {
+            if(confirm('آیا از حساب خود خارج می‌شوید؟')) {
+                localStorage.removeItem('khatmin_user');
+                location.reload();
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-' + tabId).classList.add('active');
+            
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-content-' + tabId).classList.add('active');
+
+            if(tabId === 'exam' && localStorage.getItem('khatmin_user') === 'student') {
+                renderProgressChart();
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function formatDoc(cmd, value = null) { document.execCommand(cmd, false, value); }
+
+        // ==================== سیستم نشان ها ====================
+        const badgesList = [
+            { id: 'blue', icon: '<i class="fas fa-check-circle" style="color:#1DA1F2;"></i>' },
+            { id: 'cat', icon: '<i class="fas fa-paw" style="color:#f472b6;"></i>' },
+            { id: 'cry', icon: '<i class="fas fa-sad-tear" style="color:#60a5fa;"></i>' },
+            { id: 'heart', icon: '<i class="fas fa-heart" style="color:#ef4444;"></i>' },
+            { id: 'laptop', icon: '<i class="fas fa-laptop" style="color:#475569;"></i>' },
+            { id: 'code', icon: '<i class="fas fa-code" style="color:#4f46e5;"></i>' },
+            { id: 'tulip', icon: '<i class="fas fa-seedling" style="color:#22c55e;"></i>' },
+            { id: 'rose', icon: '<i class="fas fa-fan" style="color:#e11d48;"></i>' },
+            { id: 'human-heart', icon: '<i class="fas fa-heartbeat" style="color:#dc2626;"></i>' },
+            { id: 'purple-heart', icon: '<i class="fas fa-heart" style="color:#a855f7;"></i>' },
+            { id: 'pen', icon: '<i class="fas fa-pen" style="color:#1e293b;"></i>' },
+            { id: 'star', icon: '<i class="fas fa-star" style="color:#eab308;"></i>' },
+            { id: 'fire', icon: '<i class="fas fa-fire" style="color:#f97316;"></i>' },
+            { id: 'crown', icon: '<i class="fas fa-crown" style="color:#eab308;"></i>' },
+            { id: 'rocket', icon: '<i class="fas fa-rocket" style="color:#ef4444;"></i>' }
+        ];
+
+        let selectedBadgeId = 'none';
+
+        function renderBadges() {
+            const row1 = document.getElementById('badges-row-1');
+            const drawer = document.getElementById('badges-drawer');
+            row1.innerHTML = '';
+            drawer.innerHTML = '';
+
+            badgesList.forEach((badge, index) => {
+                const div = document.createElement('div');
+                div.className = `badge-option ${selectedBadgeId === badge.id ? 'selected' : ''}`;
+                div.innerHTML = badge.icon;
+                div.onclick = () => selectBadge(badge.id, div);
+                
+                if (index < 5) {
+                    row1.appendChild(div);
+                } else {
+                    drawer.appendChild(div);
+                }
+            });
+        }
+
+        function toggleBadgesDrawer() {
+            const drawer = document.getElementById('badges-drawer');
+            const btn = document.getElementById('badge-toggle-btn');
+            drawer.classList.toggle('open');
+            btn.classList.toggle('rotated');
+        }
+
+        function selectBadge(id, el) {
+            selectedBadgeId = id;
+            document.querySelectorAll('.badge-option').forEach(opt => opt.classList.remove('selected'));
+            if(el) el.classList.add('selected');
+
+            const badgeSpan = document.getElementById('profile-badge');
+            const badgeData = badgesList.find(b => b.id === id);
+            if (badgeData) {
+                badgeSpan.innerHTML = badgeData.icon;
+                badgeSpan.style.display = 'inline-block';
+            } else {
+                badgeSpan.innerHTML = '';
+                badgeSpan.style.display = 'none';
+            }
+        }
+
+        // ==================== پروفایل ====================
+        let currentAvatarBase64 = '';
+
+        function loadProfile() {
+            const role = localStorage.getItem('khatmin_user');
+            const profile = JSON.parse(localStorage.getItem(`khatmin_profile_${role}`)) || {
+                name: role === 'admin' ? 'ADMIN' : 'KHATI',
+                bio: 'بیوگرافی...',
+                avatar: `https://ui-avatars.com/api/?name=${role}&background=random`,
+                badge: 'none'
+            };
+
+            document.getElementById('profile-name-input').value = profile.name;
+            document.getElementById('profile-bio').value = profile.bio;
+            document.getElementById('profile-avatar').src = profile.avatar;
+            currentAvatarBase64 = profile.avatar;
+            
+            selectedBadgeId = profile.badge;
+            renderBadges();
+            selectBadge(profile.badge, null);
+        }
+
+        function previewAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profile-avatar').src = e.target.result;
+                    currentAvatarBase64 = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function saveProfile() {
+            const role = localStorage.getItem('khatmin_user');
+            const name = document.getElementById('profile-name-input').value;
+            const bio = document.getElementById('profile-bio').value;
+            
+            const profile = {
+                name, bio, avatar: currentAvatarBase64, badge: selectedBadgeId
+            };
+            
+            localStorage.setItem(`khatmin_profile_${role}`, JSON.stringify(profile));
+            try {
+                if (!databaseReady) initSupabase();
+                await dbUpsertProfile(role, profile);
+                alert('پروفایل با موفقیت در دیتابیس ذخیره شد!');
+            } catch (error) {
+                console.error(error);
+                alert('پروفایل در دستگاه ذخیره شد، اما اتصال به دیتابیس برقرار نشد.');
+            }
+        }
+
+        // ==================== سازنده جلسه ====================
+        let editingLessonId = null;
+        let coverImageBase64 = '';
+
+        function openLessonBuilder(lessonId = null) {
+            editingLessonId = lessonId;
+            document.getElementById('lesson-builder-modal').style.display = 'flex';
+            document.getElementById('lesson-blocks').innerHTML = '';
+            coverImageBase64 = '';
+            document.getElementById('cover-preview').style.display = 'none';
+            document.getElementById('cover-text').innerText = 'آپلود عکس کاور';
+            
+            if (lessonId) {
+                document.getElementById('builder-modal-title').innerText = 'ویرایش جلسه';
+                let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+                const lesson = lessons.find(l => l.id === lessonId);
+                if (lesson) {
+                    document.getElementById('lesson-name').value = lesson.title;
+                    if (lesson.cover) {
+                        coverImageBase64 = lesson.cover;
+                        document.getElementById('cover-preview').src = lesson.cover;
+                        document.getElementById('cover-preview').style.display = 'block';
+                        document.getElementById('cover-text').innerText = 'عکس تغییر کرد';
+                    }
+                    lesson.blocks.forEach(block => {
+                        addBlock(block.type, block.content);
+                    });
+                }
+            } else {
+                document.getElementById('builder-modal-title').innerText = 'ساخت جلسه جدید';
+                document.getElementById('lesson-name').value = '';
+            }
+        }
+
+        function previewCover(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    coverImageBase64 = e.target.result;
+                    document.getElementById('cover-preview').src = coverImageBase64;
+                    document.getElementById('cover-preview').style.display = 'block';
+                    document.getElementById('cover-text').innerText = 'عکس انتخاب شد ✓';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function addBlock(type, content = '') {
+            const container = document.getElementById('lesson-blocks');
+            const block = document.createElement('div');
+            block.className = 'builder-block';
+            
+            let icon = '', title = '';
+            if(type === 'text') { icon = 'fa-font'; title = 'متن'; }
+            if(type === 'image') { icon = 'fa-image'; title = 'عکس'; }
+            if(type === 'code') { icon = 'fa-code'; title = 'کد'; }
+
+            block.innerHTML = `
+                <div class="block-header">
+                    <span><i class="fas ${icon}"></i> بلوک ${title}</span>
+                    <button class="btn-remove-block" onclick="this.closest('.builder-block').remove()"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="block-content"></div>
+            `;
+
+            const contentDiv = block.querySelector('.block-content');
+
+            if (type === 'text') {
+                contentDiv.innerHTML += `
+                    <div class="editor-toolbar">
+                        <select onchange="formatDoc('fontName', this.value)"><option value="Vazirmatn">وزیر</option><option value="Lalezar">لاله‌زار</option></select>
+                        <select onchange="formatDoc('fontSize', this.value)"><option value="3">معمولی</option><option value="5">بزرگ</option></select>
+                        <input type="color" onchange="formatDoc('foreColor', this.value)">
+                        <button onclick="formatDoc('bold')"><b>B</b></button>
+                    </div>
+                    <div class="rich-text-box text-block-content" contenteditable="true">${content}</div>
+                `;
+            } else if (type === 'image') {
+                contentDiv.innerHTML += `
+                    <div class="file-upload" style="padding: 20px;">
+                        <i class="fas fa-image"></i> <span>کلیک برای آپلود عکس</span>
+                        <input type="file" accept="image/*" onchange="previewBlockImage(this)">
+                    </div>
+                    <img class="block-img-preview" src="${content}" style="display: ${content ? 'block' : 'none'}; width:100%; border-radius:10px; margin-top:10px;">
+                `;
+            } else if (type === 'code') {
+                contentDiv.innerHTML += `
+                    <textarea class="code-box code-block-content" placeholder="// کد را اینجا بنویسید..." style="min-height: 100px;">${content}</textarea>
+                `;
+            }
+            container.appendChild(block);
+        }
+
+        function previewBlockImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = input.parentElement.nextElementSibling;
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function saveLesson() {
+            const title = document.getElementById('lesson-name').value.trim();
+            if (!title) return alert('نام جلسه را وارد کنید!');
+
+            const blocks = [];
+            document.querySelectorAll('.builder-block').forEach(block => {
+                if (block.querySelector('.text-block-content')) {
+                    blocks.push({ type: 'text', content: block.querySelector('.text-block-content').innerHTML });
+                } else if (block.querySelector('.block-img-preview')) {
+                    const img = block.querySelector('.block-img-preview');
+                    if (img.src && img.style.display !== 'none') blocks.push({ type: 'image', content: img.src });
+                } else if (block.querySelector('.code-block-content')) {
+                    blocks.push({ type: 'code', content: block.querySelector('.code-block-content').value });
+                }
+            });
+
+            let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+            
+            if (editingLessonId) {
+                const idx = lessons.findIndex(l => l.id === editingLessonId);
+                if(idx > -1) {
+                    lessons[idx] = { ...lessons[idx], title, cover: coverImageBase64, blocks };
+                }
+            } else {
+                lessons.push({ id: Date.now(), title, cover: coverImageBase64, blocks, learned: false });
+            }
+
+            localStorage.setItem('khatmin_lessons', JSON.stringify(lessons));
+            try {
+                if (!databaseReady) initSupabase();
+                const savedLesson = editingLessonId ? lessons.find(l => l.id === editingLessonId) : lessons[lessons.length - 1];
+                if (savedLesson) await dbUpsertLesson(savedLesson);
+                alert('جلسه با موفقیت در دیتابیس ذخیره شد!');
+            } catch (error) {
+                console.error(error);
+                alert('جلسه روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
+            }
+            closeModal('lesson-builder-modal');
+            renderAdminLessons();
+        }
+
+        function renderAdminLessons() {
+            const list = document.getElementById('admin-lessons-list');
+            list.innerHTML = '';
+            let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+
+            if (lessons.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#64748b;">جلسه‌ای ساخته نشده.</div>';
+                return;
+            }
+
+            lessons.forEach((lesson, index) => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-icon"><i class="fas fa-flag"></i></div>
+                        <div>
+                            <div class="item-title">${lesson.title}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">جلسه ${index + 1}</div>
+                        </div>
+                    </div>
+                    <div class="action-btns">
+                        <button class="btn-icon btn-edit" onclick="event.stopPropagation(); openLessonBuilder(${lesson.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" onclick="event.stopPropagation(); deleteLesson(${lesson.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        async function deleteLesson(id) {
+            if(confirm('آیا از حذف این جلسه مطمئنید؟')) {
+                let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+                lessons = lessons.filter(l => l.id !== id);
+                localStorage.setItem('khatmin_lessons', JSON.stringify(lessons));
+                try {
+                    if (!databaseReady) initSupabase();
+                    await dbDeleteLesson(id);
+                } catch (error) {
+                    console.error(error);
+                    alert('جلسه از دستگاه حذف شد، اما حذف از دیتابیس انجام نشد.');
+                }
+                renderAdminLessons();
+            }
+        }
+
+        // ==================== مشاهده جلسه (دانش آموز) ====================
+        let currentViewingLessonId = null;
+
+        function renderStudentLessons() {
+            const list = document.getElementById('lesson-list');
+            list.innerHTML = '';
+            let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+
+            if (lessons.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#64748b;">هنوز مرحله‌ای ساخته نشده است.</div>';
+                return;
+            }
+
+            lessons.forEach((lesson, index) => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.onclick = () => openViewLesson(lesson.id);
+                card.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-icon"><i class="fas fa-flag"></i></div>
+                        <div>
+                            <div class="item-title">${lesson.title}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">مرحله ${index + 1}</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-check-circle status-check ${lesson.learned ? 'show' : ''}"></i>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function openViewLesson(id) {
+            currentViewingLessonId = id;
+            let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+            const lesson = lessons.find(l => l.id === id);
+            if (!lesson) return;
+
+            document.getElementById('view-lesson-title').innerText = lesson.title;
+            
+            const cover = document.getElementById('view-lesson-cover');
+            if(lesson.cover) {
+                cover.src = lesson.cover;
+                cover.style.display = 'block';
+            } else {
+                cover.style.display = 'none';
+            }
+
+            let body = '';
+            lesson.blocks.forEach(block => {
+                if(block.type === 'text') body += `<div class="lesson-view-text">${block.content}</div>`;
+                if(block.type === 'image') body += `<img src="${block.content}">`;
+                if(block.type === 'code') body += `<div class="lesson-view-code"><pre>${block.content}</pre></div>`;
+            });
+            document.getElementById('view-lesson-body').innerHTML = body;
+
+            const btn = document.getElementById('btn-learned');
+            if (lesson.learned) {
+                btn.classList.add('disabled');
+                btn.innerHTML = '<i class="fas fa-check-double"></i> یاد گرفته شده';
+            } else {
+                btn.classList.remove('disabled');
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> یاد گرفتم';
+            }
+
+            document.getElementById('view-lesson-modal').style.display = 'flex';
+        }
+
+        async function markAsLearned() {
+            let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
+            const idx = lessons.findIndex(l => l.id === currentViewingLessonId);
+            if (idx > -1 && !lessons[idx].learned) {
+                lessons[idx].learned = true;
+                localStorage.setItem('khatmin_lessons', JSON.stringify(lessons));
+                try {
+                    if (!databaseReady) initSupabase();
+                    await dbUpsertLesson(lessons[idx]);
+                } catch (error) {
+                    console.error(error);
+                    alert('وضعیت جلسه روی دستگاه ذخیره شد، اما همگام‌سازی با دیتابیس انجام نشد.');
+                }
+                closeModal('view-lesson-modal');
+                renderStudentLessons();
+            }
+        }
+
+        // ==================== سیستم آزمون ====================
+        let questionCount = 0;
+
+        function openCreateExamModal() {
+            document.getElementById('create-exam-modal').style.display = 'flex';
+            document.getElementById('exam-title').value = '';
+            document.getElementById('questions-container').innerHTML = '';
+            questionCount = 0;
+            addQuestionToForm();
+        }
+
+        function addQuestionToForm() {
+            questionCount++;
+            const container = document.getElementById('questions-container');
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = `q-block-${questionCount}`;
+            block.innerHTML = `
+                <div class="question-header">
+                    <strong>سوال ${questionCount}</strong>
+                    <button onclick="document.getElementById('q-block-${questionCount}').remove(); updateTotalScore();" style="background:none; border:none; color:red; cursor:pointer;"><i class="fas fa-trash"></i></button>
+                </div>
+                <input type="text" class="form-control q-text" placeholder="متن سوال..." style="margin-bottom: 10px;">
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="number" class="form-control q-score" placeholder="بارم (نمره)" min="0" step="0.5" oninput="updateTotalScore()">
+                    <div class="file-upload" onclick="document.getElementById('q-img-${questionCount}').click()" style="flex:1;">
+                        <i class="fas fa-image"></i> عکس سوال
+                        <input type="file" id="q-img-${questionCount}" accept="image/*" onchange="previewImage(this, 'q-preview-${questionCount}')">
+                    </div>
+                </div>
+                <img id="q-preview-${questionCount}" style="display:none; width:100%; max-height:100px; object-fit:cover; border-radius:10px; margin-bottom:10px;">
+                
+                <div class="q-options">
+                    <div class="option-row"><input type="radio" name="correct-${questionCount}" value="0"><input type="text" class="form-control opt-text" placeholder="گزینه 1"></div>
+                    <div class="option-row"><input type="radio" name="correct-${questionCount}" value="1"><input type="text" class="form-control opt-text" placeholder="گزینه 2"></div>
+                    <div class="option-row"><input type="radio" name="correct-${questionCount}" value="2"><input type="text" class="form-control opt-text" placeholder="گزینه 3"></div>
+                    <div class="option-row"><input type="radio" name="correct-${questionCount}" value="3"><input type="text" class="form-control opt-text" placeholder="گزینه 4"></div>
+                </div>
+            `;
+            
+            if (document.getElementById('exam-type').value === 'desc') {
+                block.querySelector('.q-options').style.display = 'none';
+            }
+            container.appendChild(block);
+        }
+
+        document.getElementById('exam-type').addEventListener('change', function(e) {
+            document.querySelectorAll('.q-options').forEach(opt => {
+                opt.style.display = e.target.value === 'desc' ? 'none' : 'block';
+            });
+        });
+
+        function updateTotalScore() {
+            let total = 0;
+            document.querySelectorAll('.q-score').forEach(input => {
+                total += parseFloat(input.value) || 0;
+            });
+            document.getElementById('total-score-display').innerText = `مجموع بارم: ${total} از 20`;
+        }
+
+        async function saveExam() {
+            const title = document.getElementById('exam-title').value;
+            const type = document.getElementById('exam-type').value;
+            const time = document.getElementById('exam-time').value;
+            if (!title) return alert('عنوان آزمون را وارد کنید!');
+
+            const questions = [];
+            let totalScore = 0;
+            document.querySelectorAll('.question-block').forEach((block, index) => {
+                const qText = block.querySelector('.q-text').value;
+                const qScore = parseFloat(block.querySelector('.q-score').value) || 0;
+                const qImg = block.querySelector('img').style.display === 'block' ? block.querySelector('img').src : '';
+                totalScore += qScore;
+                
+                const options = [];
+                let correctIdx = -1;
+                
+                if (type === 'mc') {
+                    block.querySelectorAll('.opt-text').forEach(opt => options.push(opt.value));
+                    const radio = block.querySelector(`input[name="correct-${index+1}"]:checked`);
+                    if (radio) correctIdx = parseInt(radio.value);
+                }
+
+                questions.push({ text: qText, image: qImg, options, correctIdx, score: qScore });
+            });
+
+            if (totalScore !== 20) {
+                if(!confirm(`مجموع بارم ${totalScore} است. آیا مایلید نمرات به صورت خودکار از 20 محاسبه شوند؟`)) return;
+            }
+
+            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            const newExam = { id: Date.now(), title, type, time: parseInt(time), questions, totalScore };
+            exams.push(newExam);
+            localStorage.setItem('khatmin_exams', JSON.stringify(exams));
+
+            try {
+                if (!databaseReady) initSupabase();
+                await dbUpsertExam(newExam);
+                alert('آزمون با موفقیت در دیتابیس ذخیره شد!');
+            } catch (error) {
+                console.error(error);
+                alert('آزمون روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
+            }
+            closeModal('create-exam-modal');
+            renderAdminExams();
+        }
+
+        function renderAdminExams() {
+            const list = document.getElementById('admin-exam-list');
+            list.innerHTML = '';
+            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            
+            if (exams.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#64748b; margin-top:10px;">آزمونی ساخته نشده.</div>';
+                return;
+            }
+
+            exams.forEach(exam => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-icon" style="background:#fef3c7; color:#d97706;"><i class="fas fa-file-alt"></i></div>
+                        <div>
+                            <div class="item-title">${exam.title}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">${exam.type === 'mc' ? 'تستی' : 'تشریحی'} | ${exam.time} دقیقه</div>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // ==================== لیست آزمون‌های دانش‌آموز (با اعمال تغییرات) ====================
+        function renderStudentExams() {
+            const list = document.getElementById('student-exam-list');
+            list.innerHTML = '';
+            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            
+            if (exams.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#64748b;">آزمونی موجود نیست.</div>';
+                return;
+            }
+
+            exams.forEach(exam => {
+                const hasTaken = submissions.find(s => s.examId === exam.id && s.studentId === 'KHATI');
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                
+                if (hasTaken) {
+                    let statusText = '';
+                    let statusColor = '';
+                    let actionBtn = '';
+
+                    if (hasTaken.type === 'mc') {
+                        statusText = 'تصحیح خودکار';
+                        statusColor = '#16a34a';
+                    } else if (hasTaken.status === 'pending') {
+                        statusText = 'در انتظار تصحیح';
+                        statusColor = '#f59e0b'; // نارنجی
+                    } else if (hasTaken.status === 'graded') {
+                        statusText = `نمره: ${hasTaken.finalScore} از 20`;
+                        statusColor = '#16a34a';
+                        if (!hasTaken.appealed) {
+                            actionBtn = `<button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; width: auto; margin: 0; background: #ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`;
+                        } else {
+                            actionBtn = `<span style="color: #64748b; font-size: 0.75rem;">اعتراض ثبت شده</span>`;
+                        }
+                    } else if (hasTaken.status === 'appealed') {
+                        statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore})`;
+                        statusColor = '#3b82f6'; // آبی
+                    }
+
+                    card.innerHTML = `
+                        <div class="item-info">
+                            <div class="item-icon" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-check"></i></div>
+                            <div>
+                                <div class="item-title">${exam.title}</div>
+                                <div style="font-size: 0.8rem; color: ${statusColor}; font-weight: bold;">${statusText}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                            ${actionBtn}
+                        </div>
+                    `;
+                } else {
+                    card.onclick = () => startExam(exam.id);
+                    card.innerHTML = `
+                        <div class="item-info">
+                            <div class="item-icon" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-pen"></i></div>
+                            <div>
+                                <div class="item-title">${exam.title}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">${exam.type === 'mc' ? 'چند گزینه‌ای' : 'تشریحی'} | ${exam.time} دقیقه</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-left" style="color:#cbd5e1;"></i>
+                    `;
+                }
+                list.appendChild(card);
+            });
+        }
+
+        // تابع اعتراض دانش‌آموز
+        async function appealGrade(submissionId) {
+            if(!confirm('آیا به این نمره اعتراض دارید؟ (فقط یک بار امکان‌پذیر است)')) return;
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            const idx = submissions.findIndex(s => s.id === submissionId);
+            if(idx > -1 && !submissions[idx].appealed) {
+                submissions[idx].status = 'appealed';
+                submissions[idx].appealed = true;
+                localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
+                try {
+                    if (!databaseReady) initSupabase();
+                    await dbUpsertSubmission(submissions[idx]);
+                    alert('اعتراض شما در دیتابیس ثبت شد و در انتظار بررسی مدیر است.');
+                } catch (error) {
+                    console.error(error);
+                    alert('اعتراض روی دستگاه ثبت شد، اما ذخیره در دیتابیس انجام نشد.');
+                }
+                renderStudentExams();
+            }
+        }
+
+        let examTimerInterval;
+        let currentExamId = null;
+
+        function startExam(id) {
+            currentExamId = id;
+            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            const exam = exams.find(e => e.id === id);
+            if(!exam) return;
+
+            document.getElementById('take-exam-title').innerText = exam.title;
+            
+            let body = '';
+            exam.questions.forEach((q, i) => {
+                body += `<div class="question-block">
+                    <strong>سوال ${i+1} (${q.score} نمره):</strong> <p style="margin: 10px 0;">${q.text}</p>
+                    ${q.image ? `<img src="${q.image}" style="width:100%; border-radius:10px; margin-bottom:10px;">` : ''}
+                `;
+                if (exam.type === 'mc') {
+                    q.options.forEach((opt, optIdx) => {
+                        body += `<label style="display:block; margin: 8px 0; cursor:pointer; padding: 8px; background: #f1f5f9; border-radius: 8px;">
+                            <input type="radio" name="ans-${i}" value="${optIdx}"> ${opt}
+                        </label>`;
+                    });
+                } else {
+                    body += `<textarea class="form-control ans-desc" placeholder="پاسخ خود را بنویسید..." style="min-height:80px;"></textarea>`;
+                }
+                body += `</div>`;
+            });
+            document.getElementById('take-exam-body').innerHTML = body;
+
+            let timeLeft = exam.time * 60;
+            const timerEl = document.getElementById('exam-timer');
+            clearInterval(examTimerInterval);
+            
+            examTimerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(examTimerInterval);
+                    alert('زمان آزمون به پایان رسید!');
+                    submitExam(true);
+                } else {
+                    timeLeft--;
+                    const m = Math.floor(timeLeft / 60);
+                    const s = timeLeft % 60;
+                    timerEl.innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                }
+            }, 1000);
+            timerEl.innerText = `${exam.time}:00`;
+
+            document.getElementById('take-exam-modal').style.display = 'flex';
+        }
+
+        async function submitExam(auto = false) {
+            clearInterval(examTimerInterval);
+            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            const exam = exams.find(e => e.id === currentExamId);
+            
+            let answers = [];
+            let rawScore = 0;
+
+            exam.questions.forEach((q, i) => {
+                if (exam.type === 'mc') {
+                    const selected = document.querySelector(`input[name="ans-${i}"]:checked`);
+                    const ansIdx = selected ? parseInt(selected.value) : -1;
+                    answers.push(ansIdx);
+                    if (ansIdx === q.correctIdx) rawScore += q.score;
+                } else {
+                    const textArea = document.querySelectorAll('.ans-desc')[i];
+                    answers.push(textArea ? textArea.value : '');
+                }
+            });
+
+            let finalScore = rawScore;
+            if (exam.totalScore !== 20 && exam.totalScore > 0) {
+                finalScore = (rawScore / exam.totalScore) * 20;
+            }
+            finalScore = Math.round(finalScore * 10) / 10;
+
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            
+            if (!submissions.find(s => s.examId === exam.id && s.studentId === 'KHATI')) {
+                const newSubmission = {
+                    id: Date.now(),
+                    examId: exam.id,
+                    examTitle: exam.title,
+                    studentId: 'KHATI',
+                    type: exam.type,
+                    answers: answers,
+                    questions: exam.questions,
+                    rawScore: rawScore,
+                    finalScore: exam.type === 'mc' ? finalScore : 0,
+                    status: exam.type === 'mc' ? 'graded' : 'pending',
+                    appealed: false // فیلد جدید برای اعتراض
+                };
+                submissions.push(newSubmission);
+                localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
+                try {
+                    if (!databaseReady) initSupabase();
+                    await dbUpsertSubmission(newSubmission);
+                } catch (error) {
+                    console.error(error);
+                    alert('پاسخ‌ها روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
+                }
+            }
+
+            closeModal('take-exam-modal');
+            alert(auto ? 'زمان تمام شد و پاسخ‌ها ثبت شد.' : 'پاسخ‌های شما ثبت شد.');
+            renderStudentExams();
+            renderProgressChart();
+        }
+
+        // ==================== تصحیح آزمون (مدیر) ====================
+        function renderAdminGrading() {
+            document.getElementById('admin-grading-section').style.display = 'block';
+            const section = document.getElementById('admin-grading-section');
+            section.innerHTML = '<h3 class="section-title" style="margin-top:20px;"><i class="fas fa-pen-nib"></i> تصحیح و بررسی اعتراضات</h3>';
+            
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            // نمایش هر دو حالت در انتظار تصحیح و اعتراض شده
+            let pending = submissions.filter(s => s.status === 'pending' || s.status === 'appealed');
+
+            if (pending.length === 0) {
+                section.innerHTML += '<div style="text-align:center; color:#64748b;">هیچ موردی برای تصحیح وجود ندارد.</div>';
+                return;
+            }
+
+            pending.forEach(sub => {
+                const isAppeal = sub.status === 'appealed';
+                const badge = isAppeal ? '<span style="background:#fee2e2; color:#ef4444; font-size:0.7rem; padding:2px 6px; border-radius:5px;">اعتراض دانش‌آموز</span>' : '<span style="background:#fef3c7; color:#d97706; font-size:0.7rem; padding:2px 6px; border-radius:5px;">در انتظار تصحیح</span>';
+
+                const div = document.createElement('div');
+                div.className = 'submission-item';
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items:center;">
+                        <div>
+                            <strong>${sub.examTitle}</strong> <span style="font-size:0.8rem; color:#64748b;">(دانش‌آموز: ${sub.studentId})</span>
+                            <div style="margin-top:5px;">${badge}</div>
+                        </div>
+                        <button class="btn-primary" style="padding: 5px 10px; font-size: 0.8rem; margin:0;" onclick="openGradeModal(${sub.id})">${isAppeal ? 'بررسی مجدد' : 'تصحیح'}</button>
+                    </div>
+                `;
+                section.appendChild(div);
+            });
+        }
+
+        let currentGradeSubId = null;
+
+        function openGradeModal(subId) {
+            currentGradeSubId = subId;
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            const sub = submissions.find(s => s.id === subId);
+            if(!sub) return;
+
+            document.getElementById('grade-exam-title').innerText = 'تصحیح: ' + sub.examTitle;
+            const body = document.getElementById('grade-exam-body');
+            body.innerHTML = '';
+
+            sub.questions.forEach((q, i) => {
+                const answer = sub.answers[i] || '';
+                // اگر قبلا نمره داده شده، مقدار قبلی را پر کن
+                const prevScore = sub.qScores && sub.qScores[i] !== undefined ? sub.qScores[i] : '';
+
+                body.innerHTML += `
+                    <div class="question-block">
+                        <strong>سوال ${i+1} (بارم: ${q.score}):</strong>
+                        <p style="margin: 10px 0;">${q.text}</p>
+                        <div class="desc-answer-box">پاسخ دانش‌آموز: <br> ${answer}</div>
+                        <label>نمره این سوال:</label>
+                        <input type="number" class="form-control grade-input" data-max="${q.score}" value="${prevScore}" min="0" max="${q.score}" step="0.5" oninput="calcTotalGrade()">
+                    </div>
+                `;
+            });
+            body.innerHTML += `<div style="font-weight:bold; font-size:1.2rem; text-align:center; margin-top:20px;" id="total-grade-display">نمره کل: 0 از 20</div>`;
+
+            document.getElementById('grade-exam-modal').style.display = 'flex';
+            calcTotalGrade(); // محاسبه اولیه در صورت وجود مقادیر قبلی
+        }
+
+        function calcTotalGrade() {
+            let raw = 0;
+            document.querySelectorAll('.grade-input').forEach(input => {
+                raw += parseFloat(input.value) || 0;
+            });
+            
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            const sub = submissions.find(s => s.id === currentGradeSubId);
+            let examTotalScore = 0;
+            sub.questions.forEach(q => examTotalScore += q.score);
+
+            let final = raw;
+            if(examTotalScore !== 20 && examTotalScore > 0) {
+                final = (raw / examTotalScore) * 20;
+            }
+            final = Math.round(final * 10) / 10;
+
+            document.getElementById('total-grade-display').innerText = `نمره کل: ${final} از 20`;
+        }
+
+        async function saveGrades() {
+            let raw = 0;
+            let qScores = [];
+            document.querySelectorAll('.grade-input').forEach(input => {
+                let val = parseFloat(input.value) || 0;
+                raw += val;
+                qScores.push(val);
+            });
+
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            const idx = submissions.findIndex(s => s.id === currentGradeSubId);
+            
+            if(idx > -1) {
+                let examTotalScore = 0;
+                submissions[idx].questions.forEach(q => examTotalScore += q.score);
+                let final = raw;
+                if(examTotalScore !== 20 && examTotalScore > 0) {
+                    final = (raw / examTotalScore) * 20;
+                }
+                submissions[idx].finalScore = Math.round(final * 10) / 10;
+                submissions[idx].qScores = qScores; // ذخیره نمرات تک تک سوالات
+                submissions[idx].status = 'graded'; // برگشت به حالت تصحیح شده
+                localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
+                try {
+                    if (!databaseReady) initSupabase();
+                    await dbUpsertSubmission(submissions[idx]);
+                    alert('نمرات با موفقیت در دیتابیس ثبت شد!');
+                } catch (error) {
+                    console.error(error);
+                    alert('نمرات روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
+                }
+                
+                
+                closeModal('grade-exam-modal');
+                renderAdminGrading();
+            }
+        }
+
+        // ==================== نمودار پیشرفت (دانش آموز) ====================
+        let myChart = null;
+        function renderProgressChart() {
+            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+            let mySubs = submissions.filter(s => s.studentId === 'KHATI' && s.status === 'graded');
+            
+            mySubs.sort((a,b) => a.id - b.id);
+
+            const labels = mySubs.map((s, i) => `آزمون ${i+1}`);
+            const data = mySubs.map(s => s.finalScore);
+
+            const ctx = document.getElementById('progressChart').getContext('2d');
+            
+            if (myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels.length ? labels : ['هنوز آزمونی نداده‌اید'],
+                    datasets: [{
+                        label: 'نمره از 20',
+                        data: data.length ? data : [0],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#4f46e5',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 20, ticks: { stepSize: 5 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('nav-exam').addEventListener('click', () => {
+            if(localStorage.getItem('khatmin_user') === 'student') {
+                setTimeout(renderProgressChart, 100);
+            }
+        });
+
+    </script>
+</body>
+</html>
