@@ -22,7 +22,9 @@
         :root {
             --primary: #4f46e5;
             --primary-hover: #4338ca;
+            --chat-purple: #7c3aed;
             --bg-color: #f8fafc;
+            --chat-bg: #f3f0ff;
             --card-bg: #ffffff;
             --text-main: #1e293b;
             --text-muted: #64748b;
@@ -665,6 +667,678 @@
             border-radius: 8px; margin-bottom: 10px;
             font-size: 0.9rem;
         }
+
+        /* ==================== پیام‌رسان (UI جدید شبیه عکس) ==================== */
+        #chat-page {
+            position: fixed;
+            inset: 0;
+            z-index: 250;
+            display: none;
+            flex-direction: column;
+            background: var(--chat-bg);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+        #chat-page.open { display: flex; animation: slideInRight 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        #chat-list-view, #chat-conversation-view {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            width: 100%;
+        }
+
+        /* هدر جدید */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: transparent;
+            gap: 12px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .chat-header-pill {
+            background: #fff;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            padding: 8px 15px;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+            gap: 12px;
+        }
+        
+        .chat-back-btn {
+            background: transparent;
+            border: none;
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; color: var(--chat-purple);
+            font-size: 1.2rem;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .chat-back-btn:active { transform: scale(0.9); }
+
+        .chat-contact {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            min-width: 0;
+        }
+        .chat-contact-info { min-width: 0; flex: 1; }
+        .chat-contact-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #111827;
+        }
+        .chat-contact-status {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .chat-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0 center/cover;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+        .chat-avatar.online::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 10px; height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        .chat-header-actions { display: flex; gap: 8px; }
+        .chat-action-btn {
+            background: #f3f4f6;
+            border: none;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--chat-purple);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* لیست چت‌ها */
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-list-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            background: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .chat-list-item:active { transform: scale(0.98); }
+
+        .chat-list-item-info { flex: 1; min-width: 0; }
+        .chat-list-item-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .chat-list-item-preview {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-list-item-time {
+            font-size: 0.7rem;
+            color: #9ca3af;
+            flex-shrink: 0;
+            direction: ltr;
+        }
+
+        /* صفحه پیام‌ها */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+        .chat-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 50px 20px;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .message-bubble {
+            max-width: 82%;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            animation: messagePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+        }
+        @keyframes messagePop {
+            from { opacity: 0; transform: translateY(10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .message-bubble.sent {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: #fff;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2);
+        }
+        .message-bubble.received {
+            align-self: flex-start;
+            background: #ffffff;
+            color: var(--text-main);
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        
+        .message-text { white-space: pre-wrap; margin-bottom: 2px; }
+        .message-time {
+            font-size: 0.65rem;
+            opacity: 0.7;
+            align-self: flex-end;
+            direction: ltr;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .message-bubble.sent .message-time { color: #e9d5ff; }
+        .message-bubble.received .message-time { color: #9ca3af; }
+
+        /* باکس کد در چت */
+        .chat-code-box {
+            background: #0f172a;
+            border-radius: 12px;
+            margin-top: 8px;
+            overflow: hidden;
+            width: 100%;
+            direction: ltr;
+            text-align: left;
+        }
+        .chat-code-header {
+            background: #1e293b;
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-family: var(--font-code);
+        }
+        .chat-code-content {
+            padding: 10px;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* نوار تایپ */
+        .chat-input-bar {
+            display: flex;
+            gap: 10px;
+            padding: 10px 16px;
+            padding-bottom: max(15px, env(safe-area-inset-bottom));
+            background: transparent;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+        .chat-input-container {
+            flex: 1;
+            background: #fff;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            padding: 5px 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            gap: 10px;
+        }
+        
+        #chat-input {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            background: transparent;
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            color: var(--text-main);
+            resize: none;
+            outline: none;
+            max-height: 110px;
+            min-height: 24px;
+            line-height: 1.4;
+            direction: rtl;
+        }
+        #chat-input::placeholder { color: #9ca3af; }
+
+        .chat-input-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .chat-circle-btn {
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            background: #fff;
+            color: var(--chat-purple);
+            border: none;
+            cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .chat-circle-btn:active { transform: scale(0.9); }
+        
+        .chat-circle-btn.send {
+            background: var(--chat-purple);
+            color: white;
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        /* منوی کشویی پایین (Bottom Sheet) */
+        .bottom-sheet-overlay {
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 300;
+            display: none;
+            align-items: flex-end;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .bottom-sheet-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+        .bottom-sheet {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            border-radius: 30px 30px 0 0;
+            padding: 20px;
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+        }
+        .bottom-sheet-overlay.open .bottom-sheet {
+            transform: translateY(0);
+        }
+        
+        .sheet-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            width: 70px;
+        }
+        .sheet-icon {
+            width: 60px; height: 60px;
+            border-radius: 20px;
+            background: #f3f4f6;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.6rem;
+            color: #4b5563;
+            transition: 0.2s;
+        }
+        .sheet-icon:hover { background: #e5e7eb; }
+        .sheet-option span { font-size: 0.8rem; font-weight: 600; color: #4b5563; }
+
+        /* مودال اجرای کد */
+        #code-editor-modal {
+            position: fixed; inset: 0;
+            background: #0f172a;
+            z-index: 310;
+            display: none;
+            flex-direction: column;
+        }
+        #code-editor-modal.open { display: flex; animation: slideUp 0.3s ease; }
+        
+        .code-editor-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px; background: #1e293b; color: #fff;
+        }
+        .code-editor-header h3 { font-size: 1rem; font-family: var(--font-code); color: #94a3b8; }
+        .code-editor-body { flex: 1; display: flex; flex-direction: column; }
+        #chat-code-input {
+            flex: 1; width: 100%; padding: 15px;
+            background: transparent; color: #e2e8f0; border: none;
+            font-family: var(--font-code); font-size: 0.95rem;
+            outline: none; resize: none; direction: ltr; text-align: left;
+        }
+        .code-editor-output {
+            height: 30%; background: #000; color: #10b981;
+            padding: 10px; font-family: var(--font-code); font-size: 0.85rem;
+            overflow-y: auto; white-space: pre-wrap; border-top: 1px solid #334155;
+            direction: ltr; text-align: left;
+        }
+
+        /* منوی ویرایش/حذف پیام */
+        #message-actions-modal {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(2px);
+            z-index: 290;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        #message-actions-modal.open { display: flex; }
+        .message-actions-menu {
+            background: #fff;
+            border-radius: 20px;
+            padding: 10px;
+            width: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        
+        .msg-action-btn {
+            padding: 12px;
+            border: none; background: transparent;
+            text-align: right; border-radius: 12px;
+            font-family: var(--font-main); font-size: 0.95rem;
+            cursor: pointer; display: flex; align-items: center; gap: 10px;
+            transition: 0.2s;
+        }
+        .msg-action-btn:hover { background: #f3f4f6; }
+        .msg-action-btn.edit { color: #3b82f6; }
+        .msg-action-btn.delete { color: #ef4444; }
+
+        /* حالت ویرایش */
+        .edit-preview-bar {
+            position: absolute;
+            top: -40px;
+            left: 16px; right: 16px;
+            background: #fff;
+            padding: 8px 15px;
+            border-radius: 12px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--chat-purple);
+            border-right: 3px solid var(--chat-purple);
+        }
+        .edit-preview-bar.show { display: flex; }
+
+        /* مودال پروفایل مخاطب */
+        #chat-profile-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 260;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        #chat-profile-modal.open { display: flex; animation: fadeIn 0.25s ease; }
+
+        .chat-profile-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 32px 25px 26px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .chat-profile-close {
+            position: absolute;
+            top: 14px; left: 14px;
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: rgba(241, 245, 249, 0.9);
+            border: none;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .chat-profile-avatar {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 16px;
+            display: block;
+            border: 4px solid #fff;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .chat-profile-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .chat-profile-bio {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            min-height: 44px;
+        }
+        .chat-profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .chat-profile-stats > div { text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+        .chat-profile-stats strong { font-size: 1.3rem; color: var(--primary); display: block; margin-bottom: 4px; }
+
+        /* ==================== ترمینال پایتون ==================== */
+        #python-page {
+            position: fixed;
+            inset: 0;
+            z-index: 250;
+            display: none;
+            flex-direction: column;
+            background: #0d1117;
+            color: #c9d1d9;
+            font-family: var(--font-code);
+        }
+        #python-page.open { display: flex; animation: slideInRight 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        .python-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: #161b22;
+            border-bottom: 1px solid #21262d;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .python-header h3 {
+            flex: 1;
+            text-align: center;
+            color: #c9d1d9;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .python-back-btn {
+            background: #21262d;
+            border: 1px solid #30363d;
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer; color: #c9d1d9;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .python-back-btn:hover { background: #30363d; }
+
+        .btn-run {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.88rem;
+            transition: 0.2s;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .btn-run:hover:not(:disabled) { transform: translateY(-1px); }
+        .btn-run:active:not(:disabled) { transform: scale(0.97); }
+        .btn-run:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .python-editor-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            border-bottom: 1px solid #21262d;
+        }
+        .python-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background: #161b22;
+            color: #8b949e;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #21262d;
+            flex-shrink: 0;
+        }
+        .python-panel-header .clear-btn {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+        .python-panel-header .clear-btn:hover { background: #21262d; color: #c9d1d9; }
+
+        #python-input {
+            flex: 1;
+            width: 100%;
+            padding: 15px;
+            background: #0d1117;
+            color: #c9d1d9;
+            border: none;
+            outline: none;
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            resize: none;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .python-output-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        #python-output {
+            flex: 1;
+            margin: 0;
+            padding: 15px;
+            background: #0d1117;
+            color: #7ee787;
+            overflow-y: auto;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            direction: ltr;
+            text-align: left;
+        }
+        #python-output .err { color: #ff7b72; }
     </style>
 </head>
 <body>
@@ -699,7 +1373,10 @@
         <!-- هدر بالا -->
         <div class="top-header">
             <div class="brand-logo">KHATMIN</div>
-            <button class="header-icon" onclick="alert('اعلان جدیدی ندارید!')"><i class="far fa-bell"></i></button>
+            <div style="display:flex; gap:10px;">
+                <button class="header-icon" onclick="openChat()" title="پیام‌ها"><i class="far fa-bell"></i></button>
+                <button class="header-icon" onclick="openPython()" style="color:#3776ab;" title="ترمینال پایتون"><i class="fas fa-terminal"></i></button>
+            </div>
         </div>
 
         <div class="content-area">
@@ -931,6 +1608,140 @@
         </div>
     </div>
 
+    <!-- ==================== صفحه پیام‌رسان (UI جدید) ==================== -->
+    <div id="chat-page">
+        <!-- لیست مکالمات -->
+        <div id="chat-list-view">
+            <div class="chat-header">
+                <div class="chat-header-pill" style="justify-content:center;">
+                    <h3 style="flex:1; text-align:center; font-size:1.1rem; font-weight:800; color:var(--chat-purple);">پیام‌ها</h3>
+                    <button class="chat-back-btn" onclick="closeChat()" style="position:absolute; right:15px;"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+            <div class="chat-list" id="chat-list"></div>
+        </div>
+
+        <!-- صفحه مکالمه -->
+        <div id="chat-conversation-view" style="display:none;">
+            <div class="chat-header">
+                <div class="chat-header-pill">
+                    <button class="chat-back-btn" onclick="backToChatList()"><i class="fas fa-arrow-right"></i></button>
+                    <div class="chat-contact" onclick="openContactProfile()">
+                        <div class="chat-avatar online" id="chat-avatar"></div>
+                        <div class="chat-contact-info">
+                            <div class="chat-contact-name">
+                                <span id="chat-contact-name"></span>
+                                <span id="chat-contact-badge"></span>
+                            </div>
+                            <div class="chat-contact-status" id="chat-contact-status">آنلاین</div>
+                        </div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button class="chat-action-btn" onclick="alert('تماس صوتی (دمو)')"><i class="fas fa-phone"></i></button>
+                        <button class="chat-action-btn" onclick="alert('تماس تصویری (دمو)')"><i class="fas fa-video"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages"></div>
+            
+            <div class="chat-input-bar" style="position:relative;">
+                <div class="edit-preview-bar" id="edit-preview-bar">
+                    <span><i class="fas fa-edit"></i> در حال ویرایش پیام...</span>
+                    <button onclick="cancelEditMessage()" style="background:none;border:none;color:#ef4444;cursor:pointer;"><i class="fas fa-times"></i></button>
+                </div>
+
+                <button class="chat-circle-btn" onclick="openBottomSheet()"><i class="fas fa-plus"></i></button>
+                <div class="chat-input-container">
+                    <textarea id="chat-input" placeholder="پیام خود را بنویسید..." rows="1"></textarea>
+                    <div class="chat-input-actions">
+                        <button class="chat-circle-btn" id="btn-voice" onclick="toggleVoiceRecording()" style="background:transparent; box-shadow:none; width:30px; height:30px; color:#9ca3af; font-size:1.2rem;"><i class="fas fa-microphone"></i></button>
+                        <button class="chat-circle-btn" id="btn-send" onclick="sendChatMessage()" style="background:transparent; box-shadow:none; width:30px; height:30px; color:var(--chat-purple); font-size:1.2rem; display:none;"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تب شناور پایین (Bottom Sheet) -->
+    <div class="bottom-sheet-overlay" id="bottom-sheet-overlay" onclick="closeBottomSheet(event)">
+        <div class="bottom-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-option" onclick="triggerImageUpload()">
+                <div class="sheet-icon" style="color:#10b981; background:#ecfdf5;"><i class="fas fa-image"></i></div>
+                <span>ارسال عکس</span>
+            </div>
+            <div class="sheet-option" onclick="openCodeEditor()">
+                <div class="sheet-icon" style="color:#3b82f6; background:#eff6ff;"><i class="fas fa-code"></i></div>
+                <span>ارسال کد</span>
+            </div>
+            <input type="file" id="chat-image-input" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+        </div>
+    </div>
+
+    <!-- مودال ارسال و اجرای کد -->
+    <div id="code-editor-modal">
+        <div class="code-editor-header">
+            <button class="chat-back-btn" onclick="closeCodeEditor()" style="color: #fff;"><i class="fas fa-times"></i></button>
+            <h3><i class="fas fa-terminal"></i> کد پایتون</h3>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-run" onclick="runCodeFromChat()" id="btn-run-chat"><i class="fas fa-play"></i> اجرا</button>
+                <button class="btn-run" onclick="sendCodeMessage()" style="background:var(--chat-purple); box-shadow:0 4px 12px rgba(124,58,237,0.3);"><i class="fas fa-paper-plane"></i> ارسال</button>
+            </div>
+        </div>
+        <div class="code-editor-body">
+            <textarea id="chat-code-input" spellcheck="false" placeholder="# کد خود را اینجا بنویسید...">print('Hello KHATMIN!')</textarea>
+            <div class="code-editor-output" id="chat-code-output">خروجی اینجا نمایش داده می‌شود...</div>
+        </div>
+    </div>
+
+    <!-- منوی ویرایش/حذف پیام -->
+    <div id="message-actions-modal" onclick="closeMessageActions(event)">
+        <div class="message-actions-menu" onclick="event.stopPropagation()">
+            <button class="msg-action-btn edit" onclick="editCurrentMessage()"><i class="fas fa-edit"></i> ویرایش پیام</button>
+            <button class="msg-action-btn delete" onclick="deleteCurrentMessage()"><i class="fas fa-trash"></i> حذف برای همه</button>
+        </div>
+    </div>
+
+    <!-- مودال پروفایل مخاطب در پیام‌رسان -->
+    <div id="chat-profile-modal" onclick="closeContactProfile()">
+        <div class="chat-profile-card" onclick="event.stopPropagation()">
+            <button class="chat-profile-close" onclick="closeContactProfile()"><i class="fas fa-times"></i></button>
+            <img class="chat-profile-avatar" id="cp-avatar" src="">
+            <div class="chat-profile-name">
+                <span id="cp-name"></span>
+                <span id="cp-badge"></span>
+            </div>
+            <div class="chat-profile-bio" id="cp-bio"></div>
+            <div class="chat-profile-stats" id="cp-stats"></div>
+        </div>
+    </div>
+
+    <!-- ==================== ترمینال پایتون ==================== -->
+    <div id="python-page">
+        <div class="python-header">
+            <button class="python-back-btn" onclick="closePython()"><i class="fas fa-arrow-right"></i></button>
+            <h3><i class="fab fa-python" style="color:#3776ab;"></i> ترمینال پایتون</h3>
+            <button class="btn-run" id="run-btn" onclick="runPython()">
+                <i class="fas fa-play"></i> اجرا
+            </button>
+        </div>
+        <div class="python-editor-wrapper">
+            <div class="python-panel-header">
+                <span><i class="fab fa-python" style="color:#3776ab;"></i> main.py</span>
+                <span style="font-size:0.7rem; opacity:0.7;">Python 3.11 (Pyodide)</span>
+            </div>
+            <textarea id="python-input" spellcheck="false" placeholder="# کد پایتون خود را اینجا بنویسید...">print("Hello, KHATMIN!")
+</textarea>
+        </div>
+        <div class="python-output-wrapper">
+            <div class="python-panel-header">
+                <span><i class="fas fa-terminal"></i> خروجی</span>
+                <button class="clear-btn" onclick="document.getElementById('python-output').textContent = ''">پاک کردن</button>
+            </div>
+            <pre id="python-output">آماده اجرا... (برای اولین اجرا، محیط پایتون بارگذاری می‌شود)</pre>
+        </div>
+    </div>
+
     <script>
         // ==================== اتصال به Supabase ====================
         const SUPABASE_URL = 'https://onozjnbyjokmdhyvxqdp.supabase.co';
@@ -965,6 +1776,31 @@
             const { data, error } = await supabaseClient.from('profiles').select('*').eq('role', role).maybeSingle();
             if (error) throw error;
             return data;
+        }
+
+        async function dbFetchProfilesAll() {
+            if (!databaseReady) return [];
+            const { data, error } = await supabaseClient.from('profiles').select('*');
+            if (error) throw error;
+            return data || [];
+        }
+
+        async function syncChatProfilesFromDatabase() {
+            if (!databaseReady) return;
+            try {
+                const rows = await dbFetchProfilesAll();
+                rows.forEach(row => {
+                    if (!row || !row.role) return;
+                    setLocal(`khatmin_profile_${row.role}`, {
+                        name: row.name || row.role,
+                        bio: row.bio || '',
+                        avatar: row.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || row.role)}&background=random&color=fff&bold=true`,
+                        badge: row.badge || 'none'
+                    });
+                });
+            } catch (error) {
+                console.warn('Chat profiles sync failed:', error);
+            }
         }
 
         async function dbUpsertProfile(role, profile) {
@@ -1086,7 +1922,6 @@
             try {
                 const role = localStorage.getItem('khatmin_user');
 
-                // پروفایل: اگر دیتابیس خالی باشد، اطلاعات فعلی مرورگر به دیتابیس منتقل می‌شود.
                 if (role) {
                     const dbProfile = await dbFetchProfiles(role);
                     const localProfile = localStorage.getItem(`khatmin_profile_${role}`);
@@ -1101,6 +1936,18 @@
                         await dbUpsertProfile(role, JSON.parse(localProfile));
                     }
                 }
+
+                // پروفایل هر دو کاربر را برای پیام‌رسان دریافت می‌کنیم، نه فقط کاربر فعلی.
+                const allProfiles = await dbFetchProfilesAll();
+                allProfiles.forEach(profile => {
+                    if (!profile || !profile.role) return;
+                    setLocal(`khatmin_profile_${profile.role}`, {
+                        name: profile.name || profile.role,
+                        bio: profile.bio || '',
+                        avatar: profile.avatar || '',
+                        badge: profile.badge || 'none'
+                    });
+                });
 
                 const [dbLessons, dbExams, dbSubmissions] = await Promise.all([
                     dbFetchAll('lessons'),
@@ -1132,7 +1979,6 @@
                 console.log('Supabase: همگام‌سازی با موفقیت انجام شد.');
             } catch (error) {
                 console.error('Supabase sync error:', error);
-                // در صورت خطای شبکه/دیتابیس، سایت با داده‌های localStorage ادامه می‌دهد.
             }
         }
 
@@ -1143,6 +1989,31 @@
             const user = localStorage.getItem('khatmin_user');
             if (user) {
                 showApp(user);
+            }
+
+            // مدیریت اینپوت چت
+            const chatInput = document.getElementById('chat-input');
+            if (chatInput) {
+                chatInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendChatMessage();
+                    }
+                });
+                chatInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+                    
+                    const sendBtn = document.getElementById('btn-send');
+                    const voiceBtn = document.getElementById('btn-voice');
+                    if (this.value.trim().length > 0) {
+                        sendBtn.style.display = 'flex';
+                        voiceBtn.style.display = 'none';
+                    } else {
+                        sendBtn.style.display = 'none';
+                        voiceBtn.style.display = 'flex';
+                    }
+                });
             }
         });
 
@@ -1761,7 +2632,6 @@
             });
         }
 
-        // ==================== لیست آزمون‌های دانش‌آموز (با اعمال تغییرات) ====================
         function renderStudentExams() {
             const list = document.getElementById('student-exam-list');
             list.innerHTML = '';
@@ -1788,7 +2658,7 @@
                         statusColor = '#16a34a';
                     } else if (hasTaken.status === 'pending') {
                         statusText = 'در انتظار تصحیح';
-                        statusColor = '#f59e0b'; // نارنجی
+                        statusColor = '#f59e0b';
                     } else if (hasTaken.status === 'graded') {
                         statusText = `نمره: ${hasTaken.finalScore} از 20`;
                         statusColor = '#16a34a';
@@ -1799,7 +2669,7 @@
                         }
                     } else if (hasTaken.status === 'appealed') {
                         statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore})`;
-                        statusColor = '#3b82f6'; // آبی
+                        statusColor = '#3b82f6';
                     }
 
                     card.innerHTML = `
@@ -1831,7 +2701,6 @@
             });
         }
 
-        // تابع اعتراض دانش‌آموز
         async function appealGrade(submissionId) {
             if(!confirm('آیا به این نمره اعتراض دارید؟ (فقط یک بار امکان‌پذیر است)')) return;
             let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
@@ -1943,7 +2812,7 @@
                     rawScore: rawScore,
                     finalScore: exam.type === 'mc' ? finalScore : 0,
                     status: exam.type === 'mc' ? 'graded' : 'pending',
-                    appealed: false // فیلد جدید برای اعتراض
+                    appealed: false
                 };
                 submissions.push(newSubmission);
                 localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
@@ -1969,7 +2838,6 @@
             section.innerHTML = '<h3 class="section-title" style="margin-top:20px;"><i class="fas fa-pen-nib"></i> تصحیح و بررسی اعتراضات</h3>';
             
             let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
-            // نمایش هر دو حالت در انتظار تصحیح و اعتراض شده
             let pending = submissions.filter(s => s.status === 'pending' || s.status === 'appealed');
 
             if (pending.length === 0) {
@@ -2010,7 +2878,6 @@
 
             sub.questions.forEach((q, i) => {
                 const answer = sub.answers[i] || '';
-                // اگر قبلا نمره داده شده، مقدار قبلی را پر کن
                 const prevScore = sub.qScores && sub.qScores[i] !== undefined ? sub.qScores[i] : '';
 
                 body.innerHTML += `
@@ -2026,7 +2893,7 @@
             body.innerHTML += `<div style="font-weight:bold; font-size:1.2rem; text-align:center; margin-top:20px;" id="total-grade-display">نمره کل: 0 از 20</div>`;
 
             document.getElementById('grade-exam-modal').style.display = 'flex';
-            calcTotalGrade(); // محاسبه اولیه در صورت وجود مقادیر قبلی
+            calcTotalGrade();
         }
 
         function calcTotalGrade() {
@@ -2069,8 +2936,8 @@
                     final = (raw / examTotalScore) * 20;
                 }
                 submissions[idx].finalScore = Math.round(final * 10) / 10;
-                submissions[idx].qScores = qScores; // ذخیره نمرات تک تک سوالات
-                submissions[idx].status = 'graded'; // برگشت به حالت تصحیح شده
+                submissions[idx].qScores = qScores;
+                submissions[idx].status = 'graded';
                 localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
                 try {
                     if (!databaseReady) initSupabase();
@@ -2080,7 +2947,6 @@
                     console.error(error);
                     alert('نمرات روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
                 }
-                
                 
                 closeModal('grade-exam-modal');
                 renderAdminGrading();
@@ -2138,6 +3004,594 @@
             }
         });
 
+        // ==================== سیستم پیام‌رسان جدید ====================
+        let currentChatTarget = null;
+        let editingMessageId = null;
+
+        function getMyRole() { return localStorage.getItem('khatmin_user') || 'student'; }
+        function getOtherRole() { return getMyRole() === 'admin' ? 'student' : 'admin'; }
+
+        function getProfileForRole(role) {
+            const defaultNames = { admin: 'ADMIN', student: 'KHATI' };
+            const defaults = {
+                name: defaultNames[role] || role,
+                bio: 'بیوگرافی ثبت نشده.',
+                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(defaultNames[role] || role)}&background=random&color=fff&bold=true`,
+                badge: 'none'
+            };
+            const saved = getLocal(`khatmin_profile_${role}`, {});
+            return { ...defaults, ...(saved || {}) };
+        }
+
+        async function ensureChatProfilesLoaded() {
+            if (!databaseReady) initSupabase();
+            if (!databaseReady) return;
+            await syncChatProfilesFromDatabase();
+
+            // اگر پروفایل فعلی هنوز در دیتابیس نیست، همان اطلاعات محلی را به DB می‌فرستیم.
+            const myRole = getMyRole();
+            const myProfile = getLocal(`khatmin_profile_${myRole}`, null);
+            if (myProfile) {
+                try {
+                    const remote = await dbFetchProfiles(myRole);
+                    if (!remote) await dbUpsertProfile(myRole, myProfile);
+                } catch (error) {
+                    console.warn('Current profile upload failed:', error);
+                }
+            }
+
+            // دوباره دریافت می‌کنیم تا پروفایل‌های تازه‌ذخیره‌شده روی دستگاه‌های دیگر هم بیایند.
+            await syncChatProfilesFromDatabase();
+        }
+
+        function getMessages() { return getLocal('khatmin_messages', []); }
+        function saveMessages(msgs) { setLocal('khatmin_messages', msgs); }
+
+        function getBadgeIconById(id) {
+            if (!id || id === 'none') return '';
+            const badge = badgesList.find(b => b.id === id);
+            return badge ? badge.icon : '';
+        }
+
+        function formatTime(ts) {
+            const d = new Date(ts);
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = String(str || '');
+            return div.innerHTML;
+        }
+
+        async function openChat() {
+            document.getElementById('chat-page').classList.add('open');
+            await showChatListView();
+        }
+
+        function closeChat() {
+            document.getElementById('chat-page').classList.remove('open');
+            currentChatTarget = null;
+        }
+
+        async function showChatListView() {
+            document.getElementById('chat-list-view').style.display = 'flex';
+            document.getElementById('chat-conversation-view').style.display = 'none';
+            await ensureChatProfilesLoaded();
+            renderChatList();
+        }
+
+        function backToChatList() {
+            currentChatTarget = null;
+            showChatListView();
+        }
+
+        function renderChatList() {
+            const myRole = getMyRole();
+            const otherRole = getOtherRole();
+            const otherProfile = getProfileForRole(otherRole);
+            const messages = getMessages();
+            const container = document.getElementById('chat-list');
+
+            const withOther = messages.filter(m =>
+                (m.from === myRole && m.to === otherRole) ||
+                (m.from === otherRole && m.to === myRole)
+            ).sort((a, b) => a.time - b.time);
+            const lastOther = withOther.length ? withOther[withOther.length - 1] : null;
+            let otherPreview = 'شروع مکالمه...';
+            if (lastOther) {
+                if (lastOther.type === 'code') otherPreview = '📦 کد ارسال شد';
+                else if (lastOther.type === 'image') otherPreview = '🖼️ عکس ارسال شد';
+                else if (lastOther.type === 'voice') otherPreview = '🎤 پیام صوتی';
+                else otherPreview = lastOther.text;
+            }
+
+            const saved = messages.filter(m => m.from === myRole && m.to === myRole)
+                .sort((a, b) => a.time - b.time);
+            const lastSaved = saved.length ? saved[saved.length - 1] : null;
+            const savedPreview = lastSaved ? lastSaved.text : 'یادداشت‌های شخصی شما';
+
+            container.innerHTML = `
+                <div class="chat-list-item" onclick="openConversation('${otherRole}')">
+                    <div class="chat-avatar online" style="background-image:url('${otherProfile.avatar}');"></div>
+                    <div class="chat-list-item-info">
+                        <div class="chat-list-item-name">
+                            <span>${escapeHtml(otherProfile.name)}</span>
+                            ${getBadgeIconById(otherProfile.badge)}
+                        </div>
+                        <div class="chat-list-item-preview">${escapeHtml(otherPreview.substring(0, 60))}</div>
+                    </div>
+                    ${lastOther ? `<div class="chat-list-item-time">${formatTime(lastOther.time)}</div>` : ''}
+                </div>
+
+                <div class="chat-list-item" onclick="openConversation('self')">
+                    <div class="chat-avatar" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+                        <i class="fas fa-bookmark"></i>
+                    </div>
+                    <div class="chat-list-item-info">
+                        <div class="chat-list-item-name"><span>پیام‌های ذخیره شده</span></div>
+                        <div class="chat-list-item-preview">${escapeHtml(savedPreview.substring(0, 60))}</div>
+                    </div>
+                    ${lastSaved ? `<div class="chat-list-item-time">${formatTime(lastSaved.time)}</div>` : ''}
+                </div>
+            `;
+        }
+
+        async function openConversation(target) {
+            currentChatTarget = target;
+            await ensureChatProfilesLoaded();
+            const targetRole = target === 'self' ? getMyRole() : target;
+            const profile = getProfileForRole(targetRole);
+
+            const avatarEl = document.getElementById('chat-avatar');
+            if (target === 'self') {
+                avatarEl.style.backgroundImage = 'none';
+                avatarEl.style.background = 'linear-gradient(135deg, #7c3aed, #6d28d9)';
+                avatarEl.innerHTML = '<i class="fas fa-bookmark"></i>';
+                avatarEl.classList.remove('online');
+                document.getElementById('chat-contact-name').textContent = 'پیام‌های ذخیره شده';
+                document.getElementById('chat-contact-badge').innerHTML = '';
+                document.getElementById('chat-contact-status').textContent = 'یادداشت شخصی';
+            } else {
+                avatarEl.style.backgroundImage = `url('${profile.avatar}')`;
+                avatarEl.style.background = `url('${profile.avatar}') center/cover`;
+                avatarEl.innerHTML = '';
+                avatarEl.classList.add('online');
+                document.getElementById('chat-contact-name').textContent = profile.name;
+                document.getElementById('chat-contact-badge').innerHTML = getBadgeIconById(profile.badge);
+                document.getElementById('chat-contact-status').textContent = 'آنلاین';
+            }
+
+            document.getElementById('chat-list-view').style.display = 'none';
+            document.getElementById('chat-conversation-view').style.display = 'flex';
+            renderMessages();
+
+            setTimeout(() => {
+                const input = document.getElementById('chat-input');
+                if (input && window.innerWidth > 768) input.focus();
+            }, 300);
+        }
+
+        function renderMessages() {
+            const myRole = getMyRole();
+            const messages = getMessages();
+            let filtered;
+
+            if (currentChatTarget === 'self') {
+                filtered = messages.filter(m => m.from === myRole && m.to === myRole);
+            } else {
+                filtered = messages.filter(m =>
+                    (m.from === myRole && m.to === currentChatTarget) ||
+                    (m.from === currentChatTarget && m.to === myRole)
+                );
+            }
+
+            filtered.sort((a, b) => a.time - b.time);
+            const container = document.getElementById('chat-messages');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="chat-empty">
+                        <i class="fas fa-comments"></i>
+                        <div>هنوز پیامی ارسال نشده.</div>
+                        <div style="font-size:0.85rem;">اولین پیام را بفرستید!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            filtered.forEach(msg => {
+                const isMine = msg.from === myRole;
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble ' + (isMine ? 'sent' : 'received');
+                bubble.onclick = () => showMessageActions(msg.id, isMine);
+                
+                let contentHtml = '';
+                if (msg.type === 'code') {
+                    contentHtml = `
+                        <div class="chat-code-box">
+                            <div class="chat-code-header"><span>Python</span><i class="fas fa-code"></i></div>
+                            <div class="chat-code-content">${escapeHtml(msg.text)}</div>
+                        </div>
+                    `;
+                } else if (msg.type === 'image') {
+                    contentHtml = `<img src="${msg.text}" style="width:100%; border-radius:12px; margin-bottom:4px;">`;
+                } else if (msg.type === 'voice') {
+                    contentHtml = `<div style="display:flex; align-items:center; gap:10px; padding:5px;"><i class="fas fa-play-circle" style="font-size:1.5rem;"></i><div style="flex:1; height:3px; background:rgba(255,255,255,0.3); border-radius:2px;"></div><span style="font-size:0.7rem;">0:05</span></div>`;
+                } else {
+                    contentHtml = `<div class="message-text">${escapeHtml(msg.text)}</div>`;
+                }
+
+                bubble.innerHTML = `
+                    ${contentHtml}
+                    <div class="message-time">
+                        <span>${formatTime(msg.time)}</span>
+                        ${isMine ? '<i class="fas fa-check-double"></i>' : ''}
+                    </div>
+                `;
+                container.appendChild(bubble);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text || !currentChatTarget) return;
+
+            const myRole = getMyRole();
+            const to = currentChatTarget === 'self' ? myRole : currentChatTarget;
+            let messages = getMessages();
+
+            if (editingMessageId) {
+                const idx = messages.findIndex(m => m.id === editingMessageId);
+                if (idx > -1) {
+                    messages[idx].text = text;
+                    messages[idx].edited = true;
+                }
+                editingMessageId = null;
+                document.getElementById('edit-preview-bar').classList.remove('show');
+            } else {
+                const msg = {
+                    id: Date.now() + Math.random(),
+                    from: myRole,
+                    to: to,
+                    text: text,
+                    type: 'text',
+                    time: Date.now()
+                };
+                messages.push(msg);
+            }
+            
+            saveMessages(messages);
+            input.value = '';
+            input.style.height = '24px';
+            document.getElementById('btn-send').style.display = 'none';
+            document.getElementById('btn-voice').style.display = 'flex';
+            renderMessages();
+        }
+
+        // منوی اکشن پیام (ویرایش/حذف)
+        let currentActionMsgId = null;
+        function showMessageActions(msgId, isMine) {
+            if (!isMine) return; // فقط پیام‌های خودم
+            const messages = getMessages();
+            const msg = messages.find(m => m.id === msgId);
+            if (!msg || msg.type !== 'text') return; // فقط متن ویرایش میشه
+
+            currentActionMsgId = msgId;
+            document.getElementById('message-actions-modal').classList.add('open');
+        }
+        
+        function closeMessageActions(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('message-actions-modal').classList.remove('open');
+        }
+
+        function editCurrentMessage() {
+            const messages = getMessages();
+            const msg = messages.find(m => m.id === currentActionMsgId);
+            if (!msg) return;
+
+            editingMessageId = msg.id;
+            document.getElementById('chat-input').value = msg.text;
+            document.getElementById('chat-input').focus();
+            document.getElementById('edit-preview-bar').classList.add('show');
+            document.getElementById('btn-send').style.display = 'flex';
+            document.getElementById('btn-voice').style.display = 'none';
+            
+            closeMessageActions();
+        }
+
+        function cancelEditMessage() {
+            editingMessageId = null;
+            document.getElementById('chat-input').value = '';
+            document.getElementById('edit-preview-bar').classList.remove('show');
+            document.getElementById('btn-send').style.display = 'none';
+            document.getElementById('btn-voice').style.display = 'flex';
+        }
+
+        function deleteCurrentMessage() {
+            if (!confirm('آیا از حذف این پیام برای همه مطمئن هستید؟')) return;
+            let messages = getMessages();
+            messages = messages.filter(m => m.id !== currentActionMsgId);
+            saveMessages(messages);
+            closeMessageActions();
+            renderMessages();
+        }
+
+        // تب شناور پایین
+        function openBottomSheet() {
+            document.getElementById('bottom-sheet-overlay').classList.add('open');
+        }
+        function closeBottomSheet(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('bottom-sheet-overlay').classList.remove('open');
+        }
+
+        // ارسال عکس
+        function triggerImageUpload() {
+            document.getElementById('chat-image-input').click();
+            closeBottomSheet();
+        }
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const myRole = getMyRole();
+                const to = currentChatTarget === 'self' ? myRole : currentChatTarget;
+                const messages = getMessages();
+                messages.push({
+                    id: Date.now() + Math.random(),
+                    from: myRole,
+                    to: to,
+                    text: evt.target.result,
+                    type: 'image',
+                    time: Date.now()
+                });
+                saveMessages(messages);
+                renderMessages();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ارسال کد (مودال)
+        function openCodeEditor() {
+            document.getElementById('code-editor-modal').classList.add('open');
+            closeBottomSheet();
+        }
+        function closeCodeEditor() {
+            document.getElementById('code-editor-modal').classList.remove('open');
+            document.getElementById('chat-code-output').textContent = 'خروجی اینجا نمایش داده می‌شود...';
+        }
+        
+        async function runCodeFromChat() {
+            const output = document.getElementById('chat-code-output');
+            const code = document.getElementById('chat-code-input').value;
+            const btn = document.getElementById('btn-run-chat');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> صبر کنید';
+            output.textContent = 'در حال اجرا...\n';
+            
+            try {
+                const py = await ensurePyodide();
+                py.setStdout({ batched: (msg) => output.textContent += msg + '\n' });
+                py.setStderr({ batched: (msg) => output.textContent += '[خطا] ' + msg + '\n' });
+                await py.runPythonAsync(code);
+                if (output.textContent === 'در حال اجرا...\n') {
+                    output.textContent += '(بدون خروجی)';
+                }
+            } catch (err) {
+                output.textContent += '\n[خطا]\n' + err.message;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-play"></i> اجرا';
+            }
+        }
+
+        function sendCodeMessage() {
+            const code = document.getElementById('chat-code-input').value;
+            if (!code.trim()) return alert('کدی نوشته نشده است!');
+
+            const myRole = getMyRole();
+            const to = currentChatTarget === 'self' ? myRole : currentChatTarget;
+            const messages = getMessages();
+            messages.push({
+                id: Date.now() + Math.random(),
+                from: myRole,
+                to: to,
+                text: code,
+                type: 'code',
+                time: Date.now()
+            });
+            saveMessages(messages);
+            closeCodeEditor();
+            renderMessages();
+        }
+
+        // ضبط ویس
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
+        async function toggleVoiceRecording() {
+            const btn = document.getElementById('btn-voice');
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            const myRole = getMyRole();
+                            const to = currentChatTarget === 'self' ? myRole : currentChatTarget;
+                            const messages = getMessages();
+                            messages.push({
+                                id: Date.now() + Math.random(),
+                                from: myRole,
+                                to: to,
+                                text: reader.result, // base64 audio
+                                type: 'voice',
+                                time: Date.now()
+                            });
+                            saveMessages(messages);
+                            renderMessages();
+                        };
+                        reader.readAsDataURL(audioBlob);
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.style.color = '#ef4444';
+                    btn.innerHTML = '<i class="fas fa-stop"></i>';
+                } catch (err) {
+                    alert('دسترسی به میکروفون داده نشد.');
+                }
+            } else {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(t => t.stop());
+                isRecording = false;
+                btn.style.color = '#9ca3af';
+                btn.innerHTML = '<i class="fas fa-microphone"></i>';
+            }
+        }
+
+        function openContactProfile() {
+            if (!currentChatTarget) return;
+            const targetRole = currentChatTarget === 'self' ? getMyRole() : currentChatTarget;
+            const profile = getProfileForRole(targetRole);
+
+            document.getElementById('cp-avatar').src = profile.avatar;
+            document.getElementById('cp-name').textContent = profile.name;
+            document.getElementById('cp-badge').innerHTML = getBadgeIconById(profile.badge);
+            document.getElementById('cp-bio').textContent = profile.bio || 'بیوگرافی ثبت نشده.';
+
+            const myRole = getMyRole();
+            const messages = getMessages();
+            let msgCount;
+            if (currentChatTarget === 'self') {
+                msgCount = messages.filter(m => m.from === myRole && m.to === myRole).length;
+                document.getElementById('cp-stats').innerHTML = `
+                    <div><strong>${msgCount}</strong>یادداشت</div>
+                    <div><strong>${currentChatTarget === 'self' ? 'شخصی' : '—'}</strong>نوع چت</div>
+                `;
+            } else {
+                msgCount = messages.filter(m =>
+                    (m.from === myRole && m.to === targetRole) ||
+                    (m.from === targetRole && m.to === myRole)
+                ).length;
+                document.getElementById('cp-stats').innerHTML = `
+                    <div><strong>${msgCount}</strong>پیام</div>
+                    <div><strong>آنلاین</strong>وضعیت</div>
+                `;
+            }
+
+            document.getElementById('chat-profile-modal').classList.add('open');
+        }
+
+        function closeContactProfile() {
+            document.getElementById('chat-profile-modal').classList.remove('open');
+        }
+
+        // ==================== ترمینال پایتون (Pyodide) ====================
+        let pyodideInstance = null;
+        let pyodideLoadingPromise = null;
+
+        function openPython() {
+            document.getElementById('python-page').classList.add('open');
+        }
+        function closePython() {
+            document.getElementById('python-page').classList.remove('open');
+        }
+
+        function loadExternalScript(src) {
+            return new Promise((resolve, reject) => {
+                const existing = document.querySelector(`script[src="${src}"]`);
+                if (existing) { resolve(); return; }
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('خطا در بارگذاری اسکریپت'));
+                document.head.appendChild(s);
+            });
+        }
+
+        async function ensurePyodide() {
+            if (pyodideInstance) return pyodideInstance;
+            if (pyodideLoadingPromise) return pyodideLoadingPromise;
+
+            pyodideLoadingPromise = (async () => {
+                if (!window.loadPyodide) {
+                    await loadExternalScript('https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js');
+                }
+                pyodideInstance = await window.loadPyodide({
+                    indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/'
+                });
+                return pyodideInstance;
+            })();
+
+            try {
+                return await pyodideLoadingPromise;
+            } finally {
+                pyodideLoadingPromise = null;
+            }
+        }
+
+        async function runPython() {
+            const output = document.getElementById('python-output');
+            const runBtn = document.getElementById('run-btn');
+            const code = document.getElementById('python-input').value;
+
+            if (!code.trim()) {
+                output.textContent = 'کدی برای اجرا وجود ندارد.';
+                return;
+            }
+
+            runBtn.disabled = true;
+            const originalBtnHtml = runBtn.innerHTML;
+            runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال اجرا';
+            output.innerHTML = '';
+
+            let captured = '';
+            const writeOut = (txt, isErr = false) => {
+                const span = document.createElement('span');
+                if (isErr) span.className = 'err';
+                span.textContent = txt;
+                output.appendChild(span);
+                output.scrollTop = output.scrollHeight;
+            };
+
+            try {
+                if (!pyodideInstance) {
+                    writeOut('⏳ در حال بارگذاری محیط پایتون... (بار اول ۱۰-۲۰ ثانیه)\n\n');
+                }
+                const py = await ensurePyodide();
+
+                py.setStdout({ batched: (msg) => writeOut(msg + '\n') });
+                py.setStderr({ batched: (msg) => writeOut(msg + '\n', true) });
+
+                if (output.textContent.startsWith('⏳')) output.innerHTML = '';
+
+                await py.runPythonAsync(code);
+
+                if (!output.textContent.trim()) {
+                    writeOut('(برنامه بدون خروجی اجرا شد)');
+                }
+            } catch (err) {
+                writeOut('\n[خطا]\n' + (err.message || String(err)), true);
+            } finally {
+                runBtn.disabled = false;
+                runBtn.innerHTML = originalBtnHtml;
+            }
+        }
     </script>
 </body>
 </html>
