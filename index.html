@@ -637,6 +637,12 @@
             background: #f8fafc; border: 1px solid #e2e8f0;
             padding: 15px; border-radius: 15px; margin-bottom: 15px;
         }
+        .q-text {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
         .question-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
         .option-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
         
@@ -1795,7 +1801,8 @@
                         name: row.name || row.role,
                         bio: row.bio || '',
                         avatar: row.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || row.role)}&background=random&color=fff&bold=true`,
-                        badge: row.badge || 'none'
+                        badge: row.badge || 'none',
+                        last_seen: row.last_seen || null
                     });
                 });
             } catch (error) {
@@ -1805,15 +1812,66 @@
 
         async function dbUpsertProfile(role, profile) {
             if (!databaseReady) return false;
-            const { error } = await supabaseClient.from('profiles').upsert({
+            const row = {
                 role,
                 name: profile.name || '',
                 bio: profile.bio || '',
                 avatar: profile.avatar || '',
                 badge: profile.badge || 'none'
-            }, { onConflict: 'role' });
+            };
+            if (profile.last_seen) row.last_seen = profile.last_seen;
+            const { error } = await supabaseClient.from('profiles').upsert(row, { onConflict: 'role' });
             if (error) throw error;
             return true;
+        }
+
+        async function dbUpdateLastSeen(role) {
+            if (!databaseReady) return false;
+            const lastSeen = new Date().toISOString();
+            const localProfile = getLocal(`khatmin_profile_${role}`, {});
+
+            // با upsert انجام می‌دهیم تا اگر ردیف پروفایل هنوز وجود نداشت،
+            // آخرین بازدید هم بتواند برای همان کاربر ثبت شود.
+            const row = {
+                role,
+                name: localProfile.name || role,
+                bio: localProfile.bio || '',
+                avatar: localProfile.avatar || '',
+                badge: localProfile.badge || 'none',
+                last_seen: lastSeen
+            };
+
+            const { error } = await supabaseClient
+                .from('profiles')
+                .upsert(row, { onConflict: 'role' });
+            if (error) throw error;
+
+            localProfile.last_seen = lastSeen;
+            setLocal(`khatmin_profile_${role}`, localProfile);
+            return true;
+        }
+
+        function formatLastSeen(value) {
+            if (!value) return 'آخرین بازدید ثبت نشده';
+            const d = new Date(value);
+            if (Number.isNaN(d.getTime())) return 'آخرین بازدید ثبت نشده';
+
+            const now = new Date();
+            const sameDay = d.getFullYear() === now.getFullYear() &&
+                d.getMonth() === now.getMonth() &&
+                d.getDate() === now.getDate();
+
+            const time = d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            if (sameDay) return `آخرین بازدید امروز ساعت ${time}`;
+
+            const yesterday = new Date(now);
+            yesterday.setDate(now.getDate() - 1);
+            const isYesterday = d.getFullYear() === yesterday.getFullYear() &&
+                d.getMonth() === yesterday.getMonth() &&
+                d.getDate() === yesterday.getDate();
+            if (isYesterday) return `آخرین بازدید دیروز ساعت ${time}`;
+
+            return `آخرین بازدید ${d.toLocaleDateString('fa-IR')} ساعت ${time}`;
         }
 
         async function dbFetchAll(table) {
@@ -1909,11 +1967,157 @@
             return true;
         }
 
+        async function dbDeleteExam(id) {
+            if (!databaseReady) return false;
+
+            // پاسخ‌های وابسته نیز حذف می‌شوند تا آزمون به‌صورت کامل حذف شود.
+            const { error: submissionsError } = await supabaseClient
+                .from('submissions')
+                .delete()
+                .eq('exam_id', Number(id));
+            if (submissionsError) throw submissionsError;
+
+            const { error: examError } = await supabaseClient
+                .from('exams')
+                .delete()
+                .eq('id', Number(id));
+            if (examError) throw examError;
+
+            return true;
+        }
+
         async function dbUpsertSubmission(submission) {
             if (!databaseReady) return false;
             const { error } = await supabaseClient.from('submissions').upsert(mapSubmissionToDb(submission), { onConflict: 'id' });
             if (error) throw error;
             return true;
+        }
+
+        // ==================== پیام‌رسان: اتصال واقعی به Supabase ====================
+        function mapMessageToDb(message) {
+            return {
+                id: String(message.id),
+                sender_role: message.from || '',
+                recipient_role: message.to || '',
+                message_text: message.text || '',
+                message_type: message.type || 'text',
+                time_ms: Number(message.time) || Date.now(),
+                edited: !!message.edited
+            };
+        }
+
+        function mapMessageFromDb(row) {
+            return {
+                id: row.id,
+                from: row.sender_role || '',
+                to: row.recipient_role || '',
+                text: row.message_text || '',
+                type: row.message_type || 'text',
+                time: Number(row.time_ms) || Date.now(),
+                edited: !!row.edited
+            };
+        }
+
+        async function dbFetchMessages() {
+            if (!databaseReady) return [];
+            const { data, error } = await supabaseClient
+                .from('messages')
+                .select('id,sender_role,recipient_role,message_text,message_type,time_ms,edited')
+                .order('time_ms', { ascending: true });
+            if (error) throw error;
+            return (data || []).map(mapMessageFromDb);
+        }
+
+        async function dbUpsertMessage(message) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient
+                .from('messages')
+                .upsert(mapMessageToDb(message), { onConflict: 'id' });
+            if (error) throw error;
+            return true;
+        }
+
+        async function dbDeleteMessage(messageId) {
+            if (!databaseReady) return false;
+            const { error } = await supabaseClient
+                .from('messages')
+                .delete()
+                .eq('id', String(messageId));
+            if (error) throw error;
+            return true;
+        }
+
+        function mergeMessages(localMessages, remoteMessages) {
+            const byId = new Map();
+            [...localMessages, ...remoteMessages].forEach(message => {
+                if (!message || message.id === undefined || message.id === null) return;
+                byId.set(String(message.id), message);
+            });
+            return Array.from(byId.values()).sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
+        }
+
+        async function syncChatMessagesFromDatabase() {
+            if (!databaseReady) initSupabase();
+            if (!databaseReady) return;
+            try {
+                let remoteMessages = await dbFetchMessages();
+                const localMessages = getLocal('khatmin_messages', []);
+
+                // پیام‌های محلی که هنوز در DB نیستند را یک‌بار به DB می‌فرستیم.
+                const remoteIds = new Set(remoteMessages.map(m => String(m.id)));
+                const localOnly = localMessages.filter(m => !remoteIds.has(String(m.id)));
+                if (localOnly.length) {
+                    await Promise.all(localOnly.map(dbUpsertMessage));
+                    remoteMessages = await dbFetchMessages();
+                }
+
+                // بعد از همگام‌سازی، DB منبع اصلی پیام‌هاست؛ بنابراین هر دو دستگاه
+                // دقیقاً یک مجموعه پیام را می‌بینند.
+                setLocal('khatmin_messages', remoteMessages);
+            } catch (error) {
+                console.warn('Chat messages sync failed:', error);
+            }
+        }
+
+        let chatMessagesSyncTimer = null;
+        let chatRealtimeChannel = null;
+
+        async function startChatDatabaseSync() {
+            await syncChatMessagesFromDatabase();
+
+            if (chatMessagesSyncTimer) clearInterval(chatMessagesSyncTimer);
+            chatMessagesSyncTimer = setInterval(async () => {
+                if (!document.getElementById('chat-page')?.classList.contains('open')) return;
+                await syncChatMessagesFromDatabase();
+                if (currentChatTarget) renderMessages();
+                else renderChatList();
+            }, 2500);
+
+            // اگر Realtime برای جدول messages در پروژه فعال باشد، پیام تقریباً فوری نمایش داده می‌شود.
+            try {
+                if (chatRealtimeChannel) await supabaseClient.removeChannel(chatRealtimeChannel);
+                chatRealtimeChannel = supabaseClient
+                    .channel('khatmin-messages-live')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async () => {
+                        await syncChatMessagesFromDatabase();
+                        if (currentChatTarget) renderMessages();
+                        else renderChatList();
+                    })
+                    .subscribe();
+            } catch (error) {
+                console.warn('Chat Realtime unavailable; polling remains active.', error);
+            }
+        }
+
+        async function persistMessageToDatabase(message) {
+            try {
+                if (!databaseReady) initSupabase();
+                if (!databaseReady) throw new Error('اتصال Supabase برقرار نیست.');
+                await dbUpsertMessage(message);
+            } catch (error) {
+                console.error('Message DB save failed:', error);
+                alert('پیام روی دستگاه ذخیره شد، اما در دیتابیس ذخیره نشد. اتصال Supabase یا Policy جدول messages را بررسی کنید.');
+            }
         }
 
         async function syncDatabaseToLocalStorage() {
@@ -1930,7 +2134,8 @@
                             name: dbProfile.name || '',
                             bio: dbProfile.bio || '',
                             avatar: dbProfile.avatar || '',
-                            badge: dbProfile.badge || 'none'
+                            badge: dbProfile.badge || 'none',
+                            last_seen: dbProfile.last_seen || null
                         });
                     } else if (localProfile) {
                         await dbUpsertProfile(role, JSON.parse(localProfile));
@@ -1945,7 +2150,8 @@
                         name: profile.name || profile.role,
                         bio: profile.bio || '',
                         avatar: profile.avatar || '',
-                        badge: profile.badge || 'none'
+                        badge: profile.badge || 'none',
+                        last_seen: profile.last_seen || null
                     });
                 });
 
@@ -2079,6 +2285,12 @@
                 }
                 
                 loadProfile();
+                try {
+                    if (!databaseReady) initSupabase();
+                    if (databaseReady) await dbUpdateLastSeen(role);
+                } catch (error) {
+                    console.warn('Last seen update failed:', error);
+                }
                 switchTab('book');
             }, 400);
         }
@@ -2521,7 +2733,7 @@
                     <strong>سوال ${questionCount}</strong>
                     <button onclick="document.getElementById('q-block-${questionCount}').remove(); updateTotalScore();" style="background:none; border:none; color:red; cursor:pointer;"><i class="fas fa-trash"></i></button>
                 </div>
-                <input type="text" class="form-control q-text" placeholder="متن سوال..." style="margin-bottom: 10px;">
+                <textarea class="form-control q-text" placeholder="متن سوال را بنویسید... برای رفتن به خط بعدی Enter بزنید." style="margin-bottom: 10px;"></textarea>
                 <div style="display:flex; gap:10px; margin-bottom:10px;">
                     <input type="number" class="form-control q-score" placeholder="بارم (نمره)" min="0" step="0.5" oninput="updateTotalScore()">
                     <div class="file-upload" onclick="document.getElementById('q-img-${questionCount}').click()" style="flex:1;">
@@ -2551,6 +2763,28 @@
             });
         });
 
+        // پیش‌نمایش عکس سؤال؛ تصویر به صورت Data URL داخل questions
+        // نگه‌داری می‌شود و همراه آزمون در دیتابیس ذخیره خواهد شد.
+        function previewImage(input, previewId) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (!file.type.startsWith('image/')) {
+                    input.value = '';
+                    return alert('لطفاً یک فایل تصویری انتخاب کنید.');
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById(previewId);
+                    if (!preview) return;
+                    preview.src = e.target.result;
+                    preview.dataset.imageData = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
         function updateTotalScore() {
             let total = 0;
             document.querySelectorAll('.q-score').forEach(input => {
@@ -2578,7 +2812,7 @@
                 
                 if (type === 'mc') {
                     block.querySelectorAll('.opt-text').forEach(opt => options.push(opt.value));
-                    const radio = block.querySelector(`input[name="correct-${index+1}"]:checked`);
+                    const radio = block.querySelector('input[type="radio"]:checked');
                     if (radio) correctIdx = parseInt(radio.value);
                 }
 
@@ -2627,9 +2861,47 @@
                             <div style="font-size: 0.8rem; color: var(--text-muted);">${exam.type === 'mc' ? 'تستی' : 'تشریحی'} | ${exam.time} دقیقه</div>
                         </div>
                     </div>
+                    <div class="action-btns">
+                        <button class="btn-icon btn-delete" title="حذف دائمی آزمون" onclick="event.stopPropagation(); deleteExam(${exam.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
                 `;
                 list.appendChild(card);
             });
+        }
+
+        async function deleteExam(id) {
+            const exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            const exam = exams.find(e => e.id === id);
+            if (!exam) return;
+
+            const confirmed = confirm(
+                `آیا از حذف دائمی آزمون «${exam.title}» مطمئنید؟\n\nتمام اطلاعات آزمون و پاسخ‌های ثبت‌شده برای آن نیز حذف می‌شوند. این عملیات قابل بازگشت نیست.`
+            );
+            if (!confirmed) return;
+
+            // حذف دائمی باید از دیتابیس هم انجام شود؛ در صورت نبودن اتصال،
+            // برای جلوگیری از ناهماهنگی، نسخه محلی هم حذف نمی‌شود.
+            try {
+                if (!databaseReady) initSupabase();
+                if (!databaseReady) throw new Error('اتصال به دیتابیس برقرار نیست.');
+
+                await dbDeleteExam(id);
+
+                const updatedExams = exams.filter(e => e.id !== id);
+                localStorage.setItem('khatmin_exams', JSON.stringify(updatedExams));
+
+                let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
+                submissions = submissions.filter(s => s.examId !== id);
+                localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
+
+                alert('آزمون و پاسخ‌های وابسته به آن به‌صورت دائمی حذف شدند.');
+                renderAdminExams();
+            } catch (error) {
+                console.error('Exam deletion failed:', error);
+                alert('حذف دائمی آزمون انجام نشد. اتصال دیتابیس یا مجوز حذف را بررسی کنید.\n\nآزمون از دستگاه هم حذف نشد تا اطلاعات با دیتابیس ناهماهنگ نشود.');
+            }
         }
 
         function renderStudentExams() {
@@ -2735,7 +3007,7 @@
             let body = '';
             exam.questions.forEach((q, i) => {
                 body += `<div class="question-block">
-                    <strong>سوال ${i+1} (${q.score} نمره):</strong> <p style="margin: 10px 0;">${q.text}</p>
+                    <strong>سوال ${i+1} (${q.score} نمره):</strong> <p style="margin: 10px 0; white-space: pre-wrap; line-height: 1.8;">${q.text}</p>
                     ${q.image ? `<img src="${q.image}" style="width:100%; border-radius:10px; margin-bottom:10px;">` : ''}
                 `;
                 if (exam.type === 'mc') {
@@ -3017,7 +3289,8 @@
                 name: defaultNames[role] || role,
                 bio: 'بیوگرافی ثبت نشده.',
                 avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(defaultNames[role] || role)}&background=random&color=fff&bold=true`,
-                badge: 'none'
+                badge: 'none',
+                last_seen: null
             };
             const saved = getLocal(`khatmin_profile_${role}`, {});
             return { ...defaults, ...(saved || {}) };
@@ -3045,7 +3318,12 @@
         }
 
         function getMessages() { return getLocal('khatmin_messages', []); }
-        function saveMessages(msgs) { setLocal('khatmin_messages', msgs); }
+        function saveMessages(msgs) {
+            setLocal('khatmin_messages', msgs);
+            // هر پیام جدید/ویرایش‌شده علاوه بر حافظه دستگاه، در Supabase هم ثبت می‌شود.
+            const latest = msgs && msgs.length ? msgs[msgs.length - 1] : null;
+            if (latest) persistMessageToDatabase(latest);
+        }
 
         function getBadgeIconById(id) {
             if (!id || id === 'none') return '';
@@ -3078,6 +3356,7 @@
             document.getElementById('chat-list-view').style.display = 'flex';
             document.getElementById('chat-conversation-view').style.display = 'none';
             await ensureChatProfilesLoaded();
+            await startChatDatabaseSync();
             renderChatList();
         }
 
@@ -3119,7 +3398,7 @@
                             <span>${escapeHtml(otherProfile.name)}</span>
                             ${getBadgeIconById(otherProfile.badge)}
                         </div>
-                        <div class="chat-list-item-preview">${escapeHtml(otherPreview.substring(0, 60))}</div>
+                        <div class="chat-list-item-preview">${escapeHtml(formatLastSeen(otherProfile.last_seen))}</div>
                     </div>
                     ${lastOther ? `<div class="chat-list-item-time">${formatTime(lastOther.time)}</div>` : ''}
                 </div>
@@ -3140,6 +3419,7 @@
         async function openConversation(target) {
             currentChatTarget = target;
             await ensureChatProfilesLoaded();
+            await syncChatMessagesFromDatabase();
             const targetRole = target === 'self' ? getMyRole() : target;
             const profile = getProfileForRole(targetRole);
 
@@ -3156,10 +3436,10 @@
                 avatarEl.style.backgroundImage = `url('${profile.avatar}')`;
                 avatarEl.style.background = `url('${profile.avatar}') center/cover`;
                 avatarEl.innerHTML = '';
-                avatarEl.classList.add('online');
+                avatarEl.classList.remove('online');
                 document.getElementById('chat-contact-name').textContent = profile.name;
                 document.getElementById('chat-contact-badge').innerHTML = getBadgeIconById(profile.badge);
-                document.getElementById('chat-contact-status').textContent = 'آنلاین';
+                document.getElementById('chat-contact-status').textContent = formatLastSeen(profile.last_seen);
             }
 
             document.getElementById('chat-list-view').style.display = 'none';
@@ -3236,7 +3516,7 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        function sendChatMessage() {
+        async function sendChatMessage() {
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text || !currentChatTarget) return;
@@ -3244,29 +3524,32 @@
             const myRole = getMyRole();
             const to = currentChatTarget === 'self' ? myRole : currentChatTarget;
             let messages = getMessages();
+            let messageToPersist = null;
 
             if (editingMessageId) {
-                const idx = messages.findIndex(m => m.id === editingMessageId);
+                const idx = messages.findIndex(m => String(m.id) === String(editingMessageId));
                 if (idx > -1) {
                     messages[idx].text = text;
                     messages[idx].edited = true;
+                    messageToPersist = messages[idx];
                 }
                 editingMessageId = null;
                 document.getElementById('edit-preview-bar').classList.remove('show');
             } else {
-                const msg = {
-                    id: Date.now() + Math.random(),
+                messageToPersist = {
+                    id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8),
                     from: myRole,
                     to: to,
                     text: text,
                     type: 'text',
-                    time: Date.now()
+                    time: Date.now(),
+                    edited: false
                 };
-                messages.push(msg);
+                messages.push(messageToPersist);
             }
             
-            saveMessages(messages);
-            input.value = '';
+            setLocal('khatmin_messages', messages);
+            await persistMessageToDatabase(messageToPersist);
             input.style.height = '24px';
             document.getElementById('btn-send').style.display = 'none';
             document.getElementById('btn-voice').style.display = 'flex';
@@ -3313,11 +3596,19 @@
             document.getElementById('btn-voice').style.display = 'flex';
         }
 
-        function deleteCurrentMessage() {
+        async function deleteCurrentMessage() {
             if (!confirm('آیا از حذف این پیام برای همه مطمئن هستید؟')) return;
+            const deletedId = currentActionMsgId;
             let messages = getMessages();
-            messages = messages.filter(m => m.id !== currentActionMsgId);
+            messages = messages.filter(m => String(m.id) !== String(deletedId));
             saveMessages(messages);
+            try {
+                if (!databaseReady) initSupabase();
+                if (databaseReady) await dbDeleteMessage(deletedId);
+            } catch (error) {
+                console.error('Message DB delete failed:', error);
+                alert('پیام از دستگاه حذف شد، اما حذف آن از دیتابیس انجام نشد.');
+            }
             closeMessageActions();
             renderMessages();
         }
@@ -3490,7 +3781,6 @@
                 ).length;
                 document.getElementById('cp-stats').innerHTML = `
                     <div><strong>${msgCount}</strong>پیام</div>
-                    <div><strong>آنلاین</strong>وضعیت</div>
                 `;
             }
 
