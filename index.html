@@ -230,6 +230,69 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.02);
         }
 
+        /* نشان پیام‌های خوانده‌نشده روی زنگوله */
+        .header-notification-wrap {
+            position: relative;
+            width: 45px;
+            height: 45px;
+        }
+
+        .header-notification-wrap .header-icon {
+            width: 45px;
+            height: 45px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ef4444, #ec4899);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 900;
+            line-height: 20px;
+            text-align: center;
+            border: 2px solid #fff;
+            box-shadow: 0 5px 14px rgba(236, 72, 153, 0.35);
+            pointer-events: none;
+            transform: scale(0);
+            opacity: 0;
+            transform-origin: 50% 50%;
+            z-index: 3;
+        }
+
+        .notification-badge.show {
+            opacity: 1;
+            animation: notificationBadgeIn 0.55s cubic-bezier(0.16, 1.35, 0.45, 1) forwards,
+                       notificationBadgePulse 2.4s ease-in-out 0.55s infinite;
+        }
+
+        .notification-badge.bump {
+            animation: notificationBadgeBump 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+        }
+
+        @keyframes notificationBadgeIn {
+            0% { transform: scale(0) rotate(-18deg); opacity: 0; }
+            60% { transform: scale(1.18) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes notificationBadgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes notificationBadgeBump {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.25) rotate(-6deg); }
+            70% { transform: scale(0.94) rotate(4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
         .content-area {
             flex: 1;
             overflow-y: auto;
@@ -1345,6 +1408,186 @@
             text-align: left;
         }
         #python-output .err { color: #ff7b72; }
+
+        /* ==================== بهینه‌سازی اسکرول و آپلود فایل ==================== */
+        html, body {
+            overscroll-behavior: none;
+        }
+
+        .content-area {
+            min-height: 0;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            scrollbar-width: thin;
+        }
+
+        .tab-pane {
+            height: auto;
+            min-height: 100%;
+        }
+
+        .profile-container {
+            min-height: 100%;
+            padding-bottom: 180px;
+        }
+
+        .file-upload {
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .file-upload:active {
+            transform: scale(0.99);
+            border-color: var(--primary);
+        }
+
+        .chat-messages {
+            scroll-behavior: auto;
+            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ==================== پخش‌کننده ویس ==================== */
+        .voice-player {
+            width: min(310px, 100%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 2px;
+        }
+
+        .voice-play-btn {
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.18);
+            color: currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex: 0 0 auto;
+            font-size: 1rem;
+        }
+
+        .message-bubble.received .voice-play-btn {
+            background: #f3f4f6;
+            color: #7c3aed;
+        }
+
+        .voice-track {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 34px;
+        }
+
+        .voice-bar {
+            width: 3px;
+            border-radius: 4px;
+            background: currentColor;
+            opacity: 0.7;
+            transform-origin: center;
+            animation: voiceBars 1s ease-in-out infinite;
+            animation-play-state: paused;
+        }
+
+        .voice-bar:nth-child(1) { height: 10px; animation-delay: -0.9s; }
+        .voice-bar:nth-child(2) { height: 17px; animation-delay: -0.7s; }
+        .voice-bar:nth-child(3) { height: 24px; animation-delay: -0.5s; }
+        .voice-bar:nth-child(4) { height: 14px; animation-delay: -0.3s; }
+        .voice-bar:nth-child(5) { height: 28px; animation-delay: -0.1s; }
+        .voice-bar:nth-child(6) { height: 19px; animation-delay: -0.8s; }
+        .voice-bar:nth-child(7) { height: 12px; animation-delay: -0.6s; }
+        .voice-bar:nth-child(8) { height: 25px; animation-delay: -0.4s; }
+        .voice-bar:nth-child(9) { height: 16px; animation-delay: -0.2s; }
+        .voice-bar:nth-child(10) { height: 22px; animation-delay: -0.75s; }
+
+        .voice-player.playing .voice-bar {
+            animation-play-state: running;
+        }
+
+        @keyframes voiceBars {
+            0%, 100% { transform: scaleY(0.55); opacity: 0.45; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .voice-time {
+            min-width: 38px;
+            font-size: 0.68rem;
+            opacity: 0.75;
+            text-align: center;
+            direction: ltr;
+        }
+
+        .voice-progress {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 1px;
+            height: 1px;
+        }
+
+        @media (max-width: 599px) {
+            .content-area {
+                padding-left: 14px;
+                padding-right: 14px;
+                padding-bottom: 120px;
+            }
+
+            .profile-container {
+                padding-bottom: 200px;
+            }
+
+            #tab-content-exam {
+                min-height: max-content;
+            }
+
+            .chart-container {
+                min-height: 250px;
+            }
+
+            .student-exam-view,
+            #student-exam-list {
+                padding-bottom: 30px;
+            }
+        }
+
+
+        @media (max-width: 599px) {
+            #lesson-builder-modal .modal-content,
+            #create-exam-modal .modal-content,
+            #view-lesson-modal .modal-content {
+                height: 100dvh;
+                max-height: 100dvh;
+                border-radius: 0;
+            }
+
+            #lesson-builder-modal .modal-body,
+            #create-exam-modal .modal-body,
+            #view-lesson-modal .modal-body {
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -1380,7 +1623,12 @@
         <div class="top-header">
             <div class="brand-logo">KHATMIN</div>
             <div style="display:flex; gap:10px;">
-                <button class="header-icon" onclick="openChat()" title="پیام‌ها"><i class="far fa-bell"></i></button>
+                <div class="header-notification-wrap">
+                    <button class="header-icon" onclick="openChat()" title="پیام‌ها" aria-label="پیام‌ها">
+                        <i class="far fa-bell"></i>
+                    </button>
+                    <span id="chat-notification-badge" class="notification-badge" aria-hidden="true">0</span>
+                </div>
                 <button class="header-icon" onclick="openPython()" style="color:#3776ab;" title="ترمینال پایتون"><i class="fas fa-terminal"></i></button>
             </div>
         </div>
@@ -1503,10 +1751,10 @@
 
                 <div class="form-group">
                     <label>پروفایل جلسه (عکس کاور)</label>
-                    <div class="file-upload" onclick="document.getElementById('cover-input').click()">
+                    <label class="file-upload" for="cover-input">
                         <i class="fas fa-image"></i> <span id="cover-text">آپلود عکس کاور</span>
                         <input type="file" id="cover-input" accept="image/*" onchange="previewCover(this)">
-                    </div>
+                    </label>
                     <img id="cover-preview" style="display:none; width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; margin-top: 10px;">
                 </div>
 
@@ -2006,26 +2254,49 @@
             };
         }
 
+        function normalizeChatRole(role) {
+            const value = String(role || '').trim().toLowerCase();
+            if (value === 'admin' || value === 'arm' || value === 'minak') return 'admin';
+            if (value === 'student' || value === 'khati' || value === 'khati_user') return 'student';
+            return String(role || '').trim();
+        }
+
         function mapMessageFromDb(row) {
             return {
                 id: row.id,
-                from: row.sender_role || '',
-                to: row.recipient_role || '',
-                text: row.message_text || '',
-                type: row.message_type || 'text',
-                time: Number(row.time_ms) || Date.now(),
+                from: normalizeChatRole(row.sender_role || row.from || row.sender || ''),
+                to: normalizeChatRole(row.recipient_role || row.to || row.recipient || ''),
+                text: row.message_text ?? row.text ?? row.message ?? '',
+                type: row.message_type || row.type || 'text',
+                time: Number(row.time_ms ?? row.time ?? row.created_at_ms) || (row.created_at ? new Date(row.created_at).getTime() : Date.now()),
                 edited: !!row.edited
             };
         }
 
         async function dbFetchMessages() {
             if (!databaseReady) return [];
-            const { data, error } = await supabaseClient
-                .from('messages')
-                .select('id,sender_role,recipient_role,message_text,message_type,time_ms,edited')
-                .order('time_ms', { ascending: true });
+
+            // تاریخچه قدیمی ممکن است در نسخه‌های قبلی جدول با ستون زمان متفاوت ذخیره شده باشد.
+            // بنابراین دریافت را بدون وابستگی به time_ms انجام می‌دهیم و بعد داخل مرورگر مرتب می‌کنیم.
+            let data = null;
+            let error = null;
+
+            try {
+                const result = await supabaseClient
+                    .from('messages')
+                    .select('*');
+                data = result.data;
+                error = result.error;
+            } catch (e) {
+                error = e;
+            }
+
             if (error) throw error;
-            return (data || []).map(mapMessageFromDb);
+
+            return (data || [])
+                .map(mapMessageFromDb)
+                .filter(m => m.id !== undefined && m.id !== null && m.id !== '')
+                .sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
         }
 
         async function dbUpsertMessage(message) {
@@ -2049,33 +2320,80 @@
 
         function mergeMessages(localMessages, remoteMessages) {
             const byId = new Map();
-            [...localMessages, ...remoteMessages].forEach(message => {
+            [...(Array.isArray(localMessages) ? localMessages : []), ...(Array.isArray(remoteMessages) ? remoteMessages : [])].forEach(message => {
                 if (!message || message.id === undefined || message.id === null) return;
-                byId.set(String(message.id), message);
+                const normalized = {
+                    ...message,
+                    id: String(message.id),
+                    from: normalizeChatRole(message.from),
+                    to: normalizeChatRole(message.to),
+                    type: message.type || 'text',
+                    time: Number(message.time) || Date.now()
+                };
+                const key = String(normalized.id);
+                // نسخه دیتابیس را به عنوان نسخه مرجع نگه می‌داریم، ولی اگر یکی از نسخه‌ها کامل‌تر بود، فیلدهای خالی را از دیگری می‌گیریم.
+                const previous = byId.get(key);
+                if (!previous) {
+                    byId.set(key, normalized);
+                } else {
+                    byId.set(key, {
+                        ...previous,
+                        ...normalized,
+                        text: normalized.text !== '' ? normalized.text : previous.text,
+                        time: Number(normalized.time) || Number(previous.time) || Date.now()
+                    });
+                }
             });
             return Array.from(byId.values()).sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
         }
 
         async function syncChatMessagesFromDatabase() {
             if (!databaseReady) initSupabase();
-            if (!databaseReady) return;
-            try {
-                let remoteMessages = await dbFetchMessages();
-                const localMessages = getLocal('khatmin_messages', []);
+            if (!databaseReady) return false;
 
-                // پیام‌های محلی که هنوز در DB نیستند را یک‌بار به DB می‌فرستیم.
+            try {
+                const localMessages = normalizeStoredMessages(getLocal('khatmin_messages', []));
+                let remoteMessages = normalizeStoredMessages(await dbFetchMessages());
+
+                // هیچ‌وقت حافظه محلی را با یک پاسخ ناقص/خالی دیتابیس جایگزین نمی‌کنیم.
+                // ابتدا تاریخچه محلی و دیتابیس را با هم ادغام می‌کنیم تا پیام‌های قبلی باقی بمانند.
+                let mergedMessages = mergeMessages(localMessages, remoteMessages);
+
+                // پیام‌هایی که روی دستگاه هستند ولی هنوز در DB وجود ندارند، در پس‌زمینه ذخیره می‌شوند.
                 const remoteIds = new Set(remoteMessages.map(m => String(m.id)));
                 const localOnly = localMessages.filter(m => !remoteIds.has(String(m.id)));
+
                 if (localOnly.length) {
                     await Promise.all(localOnly.map(dbUpsertMessage));
                     remoteMessages = await dbFetchMessages();
+                    // بعد از دریافت دوباره DB هم ادغام را انجام می‌دهیم؛
+                    // بنابراین حتی اگر DB بعضی پیام‌ها را برنگرداند، تاریخچه محلی حذف نمی‌شود.
+                    mergedMessages = mergeMessages(mergedMessages, remoteMessages);
                 }
 
-                // بعد از همگام‌سازی، DB منبع اصلی پیام‌هاست؛ بنابراین هر دو دستگاه
-                // دقیقاً یک مجموعه پیام را می‌بینند.
-                setLocal('khatmin_messages', remoteMessages);
+                const before = JSON.stringify(localMessages);
+                const after = JSON.stringify(mergedMessages);
+
+                // تاریخچه کاملِ دریافت‌شده از دیتابیس را در یک کش جداگانه هم نگه می‌داریم؛
+                // بنابراین حتی اگر localStorage اصلی در نسخه‌ای از سایت خالی شده باشد،
+                // با ورود بعدی می‌توانیم تاریخچه را از این کش برگردانیم.
+                if (mergedMessages.length) {
+                    setLocal('khatmin_messages_cache_v2', { savedAt: Date.now(), messages: mergedMessages });
+                }
+
+                if (before !== after) {
+                    setLocal('khatmin_messages', mergedMessages);
+                    refreshChatNotificationState(true);
+                    return true;
+                }
+
+                // حتی اگر ساختار پیام‌ها تغییری نکرده باشد، تعداد اعلان را تازه نگه می‌داریم.
+                refreshChatNotificationState(false);
+                return false;
             } catch (error) {
-                console.warn('Chat messages sync failed:', error);
+                // در صورت قطعی/خطای DB، تاریخچه محلی دست‌نخورده باقی می‌ماند.
+                console.warn('Chat messages sync failed; local history preserved:', error);
+                return false;
             }
         }
 
@@ -2083,29 +2401,40 @@
         let chatRealtimeChannel = null;
 
         async function startChatDatabaseSync() {
-            await syncChatMessagesFromDatabase();
+            // همگام‌سازی اولیه در پس‌زمینه انجام می‌شود و UI را معطل نمی‌کند.
+            const changed = await syncChatMessagesFromDatabase();
+            if (changed) {
+                if (currentChatTarget) renderMessages(false);
+                else renderChatList();
+            }
 
             if (chatMessagesSyncTimer) clearInterval(chatMessagesSyncTimer);
             chatMessagesSyncTimer = setInterval(async () => {
-                if (!document.getElementById('chat-page')?.classList.contains('open')) return;
-                await syncChatMessagesFromDatabase();
-                if (currentChatTarget) renderMessages();
-                else renderChatList();
-            }, 2500);
+                // اعلان پیام‌ها باید حتی وقتی پنجره چت بسته است هم فعال بماند.
+                if (!document.getElementById('main-app')?.style.display || document.getElementById('main-app')?.style.display === 'none') return;
 
-            // اگر Realtime برای جدول messages در پروژه فعال باشد، پیام تقریباً فوری نمایش داده می‌شود.
+                const changed = await syncChatMessagesFromDatabase();
+                if (changed) {
+                    if (currentChatTarget) renderMessages(false);
+                    else renderChatList();
+                }
+            }, 15000);
+
+            // اگر Realtime فعال باشد، پیام جدید بدون انتظار برای polling نمایش داده می‌شود.
             try {
                 if (chatRealtimeChannel) await supabaseClient.removeChannel(chatRealtimeChannel);
                 chatRealtimeChannel = supabaseClient
                     .channel('khatmin-messages-live')
                     .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, async () => {
-                        await syncChatMessagesFromDatabase();
-                        if (currentChatTarget) renderMessages();
-                        else renderChatList();
+                        const changed = await syncChatMessagesFromDatabase();
+                        if (changed) {
+                            if (currentChatTarget) renderMessages(false);
+                            else renderChatList();
+                        }
                     })
                     .subscribe();
             } catch (error) {
-                console.warn('Chat Realtime unavailable; polling remains active.', error);
+                console.warn('Chat Realtime unavailable; background polling remains active.', error);
             }
         }
 
@@ -2266,6 +2595,9 @@
                 await syncDatabaseToLocalStorage();
                 document.getElementById('login-page').style.display = 'none';
                 document.getElementById('main-app').style.display = 'flex';
+                initializeChatNotificationState();
+                // پیام‌های جدید حتی وقتی صفحه چت بسته است هم در پس‌زمینه بررسی می‌شوند.
+                startChatDatabaseSync();
                 
                 if (role === 'admin') {
                     document.getElementById('admin-book-view').style.display = 'block';
@@ -2513,9 +2845,9 @@
                 `;
             } else if (type === 'image') {
                 contentDiv.innerHTML += `
-                    <div class="file-upload" style="padding: 20px;">
+                    <div class="file-upload" style="padding: 20px;" onclick="this.querySelector('input[type=file]').click()">
                         <i class="fas fa-image"></i> <span>کلیک برای آپلود عکس</span>
-                        <input type="file" accept="image/*" onchange="previewBlockImage(this)">
+                        <input type="file" accept="image/*" onchange="previewBlockImage(this)" onclick="event.stopPropagation()">
                     </div>
                     <img class="block-img-preview" src="${content}" style="display: ${content ? 'block' : 'none'}; width:100%; border-radius:10px; margin-top:10px;">
                 `;
@@ -3280,7 +3612,7 @@
         let currentChatTarget = null;
         let editingMessageId = null;
 
-        function getMyRole() { return localStorage.getItem('khatmin_user') || 'student'; }
+        function getMyRole() { return normalizeChatRole(localStorage.getItem('khatmin_user') || 'student'); }
         function getOtherRole() { return getMyRole() === 'admin' ? 'student' : 'admin'; }
 
         function getProfileForRole(role) {
@@ -3297,27 +3629,117 @@
         }
 
         async function ensureChatProfilesLoaded() {
-            if (!databaseReady) initSupabase();
-            if (!databaseReady) return;
-            await syncChatProfilesFromDatabase();
+            // پروفایل‌های قبلی از localStorage فوراً در دسترس هستند؛
+            // بنابراین باز کردن زنگوله منتظر دیتابیس نمی‌ماند.
+            const cached = getLocal('khatmin_chat_profiles_cache', null);
+            const cacheIsFresh = cached && cached.savedAt && (Date.now() - Number(cached.savedAt) < 10 * 60 * 1000);
 
-            // اگر پروفایل فعلی هنوز در دیتابیس نیست، همان اطلاعات محلی را به DB می‌فرستیم.
-            const myRole = getMyRole();
-            const myProfile = getLocal(`khatmin_profile_${myRole}`, null);
-            if (myProfile) {
-                try {
-                    const remote = await dbFetchProfiles(myRole);
-                    if (!remote) await dbUpsertProfile(myRole, myProfile);
-                } catch (error) {
-                    console.warn('Current profile upload failed:', error);
-                }
+            if (cached && cached.profiles) {
+                Object.entries(cached.profiles).forEach(([role, profile]) => {
+                    setLocal(`khatmin_profile_${role}`, profile);
+                });
             }
 
-            // دوباره دریافت می‌کنیم تا پروفایل‌های تازه‌ذخیره‌شده روی دستگاه‌های دیگر هم بیایند.
-            await syncChatProfilesFromDatabase();
+            if (cacheIsFresh) return;
+
+            if (!databaseReady) initSupabase();
+            if (!databaseReady) return;
+
+            try {
+                const rows = await dbFetchProfilesAll();
+                const profiles = {};
+                rows.forEach(row => {
+                    if (!row || !row.role) return;
+                    const profile = {
+                        name: row.name || row.role,
+                        bio: row.bio || '',
+                        avatar: row.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || row.role)}&background=random&color=fff&bold=true`,
+                        badge: row.badge || 'none',
+                        last_seen: row.last_seen || null
+                    };
+                    profiles[row.role] = profile;
+                    setLocal(`khatmin_profile_${row.role}`, profile);
+                });
+
+                setLocal('khatmin_chat_profiles_cache', {
+                    savedAt: Date.now(),
+                    profiles
+                });
+
+                // اگر پروفایل فعلی هنوز در دیتابیس نیست، اطلاعات محلی را ارسال می‌کنیم.
+                const myRole = getMyRole();
+                const myProfile = getLocal(`khatmin_profile_${myRole}`, null);
+                if (myProfile && !rows.some(row => row.role === myRole)) {
+                    await dbUpsertProfile(myRole, myProfile);
+                    profiles[myRole] = myProfile;
+                    setLocal('khatmin_chat_profiles_cache', {
+                        savedAt: Date.now(),
+                        profiles
+                    });
+                }
+
+                renderChatList();
+            } catch (error) {
+                console.warn('Chat profiles background sync failed:', error);
+            }
         }
 
-        function getMessages() { return getLocal('khatmin_messages', []); }
+        function normalizeStoredMessage(message) {
+            if (!message) return null;
+            const normalized = mapMessageFromDb(message);
+            normalized.id = String(normalized.id ?? message.id ?? '');
+            normalized.from = normalizeChatRole(normalized.from || message.sender_role || message.from);
+            normalized.to = normalizeChatRole(normalized.to || message.recipient_role || message.to);
+            normalized.type = normalized.type || 'text';
+            normalized.time = Number(normalized.time) || Date.now();
+            normalized.text = normalized.text ?? '';
+            return normalized.id ? normalized : null;
+        }
+
+        function normalizeStoredMessages(messages) {
+            if (!Array.isArray(messages)) return [];
+            const normalized = messages.map(normalizeStoredMessage).filter(Boolean);
+            return mergeMessages([], normalized);
+        }
+
+        function getMessages() {
+            let localMessages = normalizeStoredMessages(getLocal('khatmin_messages', []));
+            if (localMessages.length) {
+                setLocal('khatmin_messages', localMessages);
+                return localMessages;
+            }
+
+            const cached = getLocal('khatmin_messages_cache_v2', null);
+            if (cached && Array.isArray(cached.messages) && cached.messages.length) {
+                const restored = normalizeStoredMessages(cached.messages);
+                if (restored.length) {
+                    setLocal('khatmin_messages', restored);
+                    return restored;
+                }
+            }
+            return [];
+        }
+        async function recoverChatHistoryFromDatabase() {
+            try {
+                if (!databaseReady) initSupabase();
+                if (!databaseReady) throw new Error('Supabase آماده نیست.');
+                const remote = normalizeStoredMessages(await dbFetchMessages());
+                if (!remote.length) {
+                    console.warn('Chat history recovery returned 0 rows. This can be caused by Supabase RLS/policies.');
+                    return 0;
+                }
+                const merged = mergeMessages(getMessages(), remote);
+                setLocal('khatmin_messages', merged);
+                setLocal('khatmin_messages_cache_v2', { savedAt: Date.now(), messages: merged });
+                if (currentChatTarget) renderMessages(true);
+                else renderChatList();
+                return remote.length;
+            } catch (error) {
+                console.error('Chat history recovery failed:', error);
+                return -1;
+            }
+        }
+
         function saveMessages(msgs) {
             setLocal('khatmin_messages', msgs);
             // هر پیام جدید/ویرایش‌شده علاوه بر حافظه دستگاه، در Supabase هم ثبت می‌شود.
@@ -3342,22 +3764,133 @@
             return div.innerHTML;
         }
 
+        // ==================== اعلان پیام‌های جدید ====================
+        const CHAT_READ_IDS_KEY = 'khatmin_chat_read_message_ids';
+        const CHAT_NOTIFICATION_INIT_KEY = 'khatmin_chat_notification_initialized';
+
+        function getChatReadMessageIds() {
+            const saved = getLocal(CHAT_READ_IDS_KEY, []);
+            return new Set(Array.isArray(saved) ? saved.map(String) : []);
+        }
+
+        function saveChatReadMessageIds(ids) {
+            // برای جلوگیری از رشد بی‌نهایت localStorage فقط آخرین 1000 شناسه را نگه می‌داریم.
+            const list = Array.from(ids).map(String).slice(-1000);
+            setLocal(CHAT_READ_IDS_KEY, list);
+        }
+
+        function isIncomingChatMessage(message) {
+            if (!message) return false;
+            const myRole = normalizeChatRole(getMyRole());
+            return normalizeChatRole(message.to) === myRole && normalizeChatRole(message.from) !== myRole;
+        }
+
+        function getUnreadChatMessages() {
+            const messages = normalizeStoredMessages(getMessages());
+            const readIds = getChatReadMessageIds();
+            return messages.filter(message =>
+                isIncomingChatMessage(message) && !readIds.has(String(message.id))
+            );
+        }
+
+        function updateChatNotificationBadge(animate = false) {
+            const badge = document.getElementById('chat-notification-badge');
+            if (!badge) return;
+
+            const unreadCount = getUnreadChatMessages().length;
+            const previousCount = Number(badge.dataset.count || 0);
+            badge.dataset.count = String(unreadCount);
+
+            if (unreadCount <= 0) {
+                badge.classList.remove('show', 'bump');
+                badge.setAttribute('aria-hidden', 'true');
+                badge.textContent = '0';
+                return;
+            }
+
+            badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+            badge.setAttribute('aria-hidden', 'false');
+
+            if (!badge.classList.contains('show')) {
+                // اولین نمایش: انیمیشن نرم ورود
+                badge.classList.remove('bump');
+                void badge.offsetWidth;
+                badge.classList.add('show');
+            } else if (animate && unreadCount > previousCount) {
+                // اگر پیام جدیدی اضافه شد، خود عدد یک ضربه‌ی نرم می‌زند.
+                badge.classList.remove('bump');
+                void badge.offsetWidth;
+                badge.classList.add('bump');
+            }
+        }
+
+        function markChatMessagesAsRead(targetRole = null) {
+            const myRole = normalizeChatRole(getMyRole());
+            const readIds = getChatReadMessageIds();
+            const messages = normalizeStoredMessages(getMessages());
+
+            messages.forEach(message => {
+                if (!isIncomingChatMessage(message)) return;
+                if (targetRole && normalizeChatRole(message.from) !== normalizeChatRole(targetRole)) return;
+                readIds.add(String(message.id));
+            });
+
+            saveChatReadMessageIds(readIds);
+            updateChatNotificationBadge(false);
+        }
+
+        function initializeChatNotificationState() {
+            if (getLocal(CHAT_NOTIFICATION_INIT_KEY, false)) {
+                updateChatNotificationBadge(false);
+                return;
+            }
+
+            // فقط در اولین اجرای این نسخه، پیام‌های قدیمی را خوانده‌شده در نظر می‌گیریم؛
+            // از این به بعد هر پیام تازه به‌صورت واقعی اعلان می‌شود.
+            const readIds = getChatReadMessageIds();
+            normalizeStoredMessages(getMessages()).forEach(message => {
+                if (isIncomingChatMessage(message)) readIds.add(String(message.id));
+            });
+            saveChatReadMessageIds(readIds);
+            setLocal(CHAT_NOTIFICATION_INIT_KEY, true);
+            updateChatNotificationBadge(false);
+        }
+
+        function refreshChatNotificationState(animate = false) {
+            if (!getLocal(CHAT_NOTIFICATION_INIT_KEY, false)) {
+                initializeChatNotificationState();
+                return;
+            }
+            updateChatNotificationBadge(animate);
+        }
+
         async function openChat() {
             document.getElementById('chat-page').classList.add('open');
+            // با باز کردن پیام‌ها، اعلان‌های فعلی خوانده‌شده محسوب می‌شوند.
+            markChatMessagesAsRead();
             await showChatListView();
         }
 
         function closeChat() {
             document.getElementById('chat-page').classList.remove('open');
             currentChatTarget = null;
+            stopActiveVoice();
+            if (chatMessagesSyncTimer) {
+                clearInterval(chatMessagesSyncTimer);
+                chatMessagesSyncTimer = null;
+            }
         }
 
         async function showChatListView() {
             document.getElementById('chat-list-view').style.display = 'flex';
             document.getElementById('chat-conversation-view').style.display = 'none';
+
+            // اول cache محلی را نشان بده.
             await ensureChatProfilesLoaded();
-            await startChatDatabaseSync();
             renderChatList();
+
+            // سپس در پس‌زمینه دیتابیس را بررسی کن.
+            startChatDatabaseSync();
         }
 
         function backToChatList() {
@@ -3366,10 +3899,10 @@
         }
 
         function renderChatList() {
-            const myRole = getMyRole();
-            const otherRole = getOtherRole();
+            const myRole = normalizeChatRole(getMyRole());
+            const otherRole = normalizeChatRole(getOtherRole());
             const otherProfile = getProfileForRole(otherRole);
-            const messages = getMessages();
+            const messages = normalizeStoredMessages(getMessages());
             const container = document.getElementById('chat-list');
 
             const withOther = messages.filter(m =>
@@ -3388,7 +3921,7 @@
             const saved = messages.filter(m => m.from === myRole && m.to === myRole)
                 .sort((a, b) => a.time - b.time);
             const lastSaved = saved.length ? saved[saved.length - 1] : null;
-            const savedPreview = lastSaved ? lastSaved.text : 'یادداشت‌های شخصی شما';
+            const savedPreview = lastSaved ? String(lastSaved.text || '') : 'یادداشت‌های شخصی شما';
 
             container.innerHTML = `
                 <div class="chat-list-item" onclick="openConversation('${otherRole}')">
@@ -3418,8 +3951,9 @@
 
         async function openConversation(target) {
             currentChatTarget = target;
+
+            // اطلاعات ذخیره‌شده در مرورگر فوراً نمایش داده می‌شوند.
             await ensureChatProfilesLoaded();
-            await syncChatMessagesFromDatabase();
             const targetRole = target === 'self' ? getMyRole() : target;
             const profile = getProfileForRole(targetRole);
 
@@ -3444,7 +3978,7 @@
 
             document.getElementById('chat-list-view').style.display = 'none';
             document.getElementById('chat-conversation-view').style.display = 'flex';
-            renderMessages();
+            renderMessages(true);
 
             setTimeout(() => {
                 const input = document.getElementById('chat-input');
@@ -3452,22 +3986,122 @@
             }, 300);
         }
 
-        function renderMessages() {
-            const myRole = getMyRole();
+        let chatLastRenderedSignature = '';
+        let activeVoiceAudio = null;
+        let activeVoiceMessageId = null;
+
+        function formatDuration(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function stopActiveVoice() {
+            if (activeVoiceAudio) {
+                try { activeVoiceAudio.pause(); } catch (_) {}
+                activeVoiceAudio.currentTime = 0;
+            }
+            document.querySelectorAll('.voice-player.playing').forEach(el => el.classList.remove('playing'));
+            document.querySelectorAll('.voice-play-btn i').forEach(icon => {
+                icon.className = 'fas fa-play';
+            });
+            activeVoiceAudio = null;
+            activeVoiceMessageId = null;
+        }
+
+        function toggleVoicePlayback(messageId) {
             const messages = getMessages();
+            const msg = messages.find(m => String(m.id) === String(messageId));
+            if (!msg || msg.type !== 'voice' || !msg.text) return;
+
+            if (activeVoiceMessageId === String(messageId) && activeVoiceAudio) {
+                if (activeVoiceAudio.paused) {
+                    activeVoiceAudio.play().catch(() => {});
+                } else {
+                    activeVoiceAudio.pause();
+                }
+                return;
+            }
+
+            stopActiveVoice();
+
+            try {
+                const audio = new Audio(msg.text);
+                activeVoiceAudio = audio;
+                activeVoiceMessageId = String(messageId);
+
+                const player = document.querySelector(`.voice-player[data-message-id="${CSS.escape(String(messageId))}"]`);
+                const playIcon = player?.querySelector('.voice-play-btn i');
+                const timeEl = player?.querySelector('.voice-time');
+
+                audio.addEventListener('loadedmetadata', () => {
+                    if (timeEl) timeEl.textContent = formatDuration(audio.duration);
+                });
+
+                audio.addEventListener('timeupdate', () => {
+                    if (timeEl) timeEl.textContent = formatDuration(audio.currentTime);
+                });
+
+                audio.addEventListener('play', () => {
+                    player?.classList.add('playing');
+                    if (playIcon) playIcon.className = 'fas fa-pause';
+                });
+
+                audio.addEventListener('pause', () => {
+                    player?.classList.remove('playing');
+                    if (playIcon) playIcon.className = 'fas fa-play';
+                });
+
+                audio.addEventListener('ended', () => {
+                    if (timeEl) timeEl.textContent = formatDuration(audio.duration);
+                    player?.classList.remove('playing');
+                    if (playIcon) playIcon.className = 'fas fa-play';
+                    activeVoiceAudio = null;
+                    activeVoiceMessageId = null;
+                });
+
+                audio.play().catch(err => {
+                    console.warn('Voice playback failed:', err);
+                    stopActiveVoice();
+                    alert('پخش این پیام صوتی در مرورگر انجام نشد. اگر فایل از دستگاه دیگری ارسال شده، دوباره پیام صوتی را ارسال کنید.');
+                });
+            } catch (error) {
+                console.error('Voice player error:', error);
+            }
+        }
+
+        function renderMessages(forceScroll = false) {
+            const myRole = normalizeChatRole(getMyRole());
+            const messages = normalizeStoredMessages(getMessages());
             let filtered;
 
             if (currentChatTarget === 'self') {
-                filtered = messages.filter(m => m.from === myRole && m.to === myRole);
+                filtered = messages.filter(m => normalizeChatRole(m.from) === myRole && normalizeChatRole(m.to) === myRole);
             } else {
+                const targetRole = normalizeChatRole(currentChatTarget);
                 filtered = messages.filter(m =>
-                    (m.from === myRole && m.to === currentChatTarget) ||
-                    (m.from === currentChatTarget && m.to === myRole)
+                    (normalizeChatRole(m.from) === myRole && normalizeChatRole(m.to) === targetRole) ||
+                    (normalizeChatRole(m.from) === targetRole && normalizeChatRole(m.to) === myRole)
                 );
             }
 
-            filtered.sort((a, b) => a.time - b.time);
+            filtered.sort((a, b) => (Number(a.time) || 0) - (Number(b.time) || 0));
             const container = document.getElementById('chat-messages');
+            if (!container) return;
+
+            const signature = filtered.map(m =>
+                `${m.id}|${m.time}|${m.type}|${m.edited ? 1 : 0}|${String(m.text || '').length}`
+            ).join('||');
+
+            // اگر دیتابیس همان پیام‌ها را برگردانده، DOM را دوباره نساز.
+            // همین کار جلوی چشمک‌زدن پیام‌ها و پرش اسکرول را می‌گیرد.
+            if (!forceScroll && signature === chatLastRenderedSignature) return;
+
+            const wasNearBottom =
+                container.scrollHeight - container.scrollTop - container.clientHeight < 90;
+
+            chatLastRenderedSignature = signature;
 
             if (filtered.length === 0) {
                 container.innerHTML = `
@@ -3477,17 +4111,24 @@
                         <div style="font-size:0.85rem;">اولین پیام را بفرستید!</div>
                     </div>
                 `;
+                if (forceScroll || wasNearBottom) container.scrollTop = container.scrollHeight;
                 return;
             }
 
+            // هنگام رندر مجدد، اگر کاربر وسط پیام‌های قدیمی است، موقعیتش حفظ می‌شود.
+            const previousScrollHeight = container.scrollHeight;
+            const previousScrollTop = container.scrollTop;
+
             container.innerHTML = '';
+
             filtered.forEach(msg => {
                 const isMine = msg.from === myRole;
                 const bubble = document.createElement('div');
                 bubble.className = 'message-bubble ' + (isMine ? 'sent' : 'received');
                 bubble.onclick = () => showMessageActions(msg.id, isMine);
-                
+
                 let contentHtml = '';
+
                 if (msg.type === 'code') {
                     contentHtml = `
                         <div class="chat-code-box">
@@ -3496,9 +4137,22 @@
                         </div>
                     `;
                 } else if (msg.type === 'image') {
-                    contentHtml = `<img src="${msg.text}" style="width:100%; border-radius:12px; margin-bottom:4px;">`;
+                    contentHtml = `<img src="${escapeHtml(msg.text)}" style="width:100%; border-radius:12px; margin-bottom:4px;" loading="lazy">`;
                 } else if (msg.type === 'voice') {
-                    contentHtml = `<div style="display:flex; align-items:center; gap:10px; padding:5px;"><i class="fas fa-play-circle" style="font-size:1.5rem;"></i><div style="flex:1; height:3px; background:rgba(255,255,255,0.3); border-radius:2px;"></div><span style="font-size:0.7rem;">0:05</span></div>`;
+                    contentHtml = `
+                        <div class="voice-player" data-message-id="${escapeHtml(String(msg.id))}">
+                            <button class="voice-play-btn" type="button" onclick="event.stopPropagation(); toggleVoicePlayback('${escapeHtml(String(msg.id))}')">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <div class="voice-track" aria-label="پیام صوتی">
+                                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+                                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+                                <span class="voice-bar"></span><span class="voice-bar"></span><span class="voice-bar"></span>
+                                <span class="voice-bar"></span>
+                            </div>
+                            <span class="voice-time">0:00</span>
+                        </div>
+                    `;
                 } else {
                     contentHtml = `<div class="message-text">${escapeHtml(msg.text)}</div>`;
                 }
@@ -3513,7 +4167,13 @@
                 container.appendChild(bubble);
             });
 
-            container.scrollTop = container.scrollHeight;
+            if (forceScroll || wasNearBottom) {
+                container.scrollTop = container.scrollHeight;
+            } else {
+                // حفظ موقع خواندن کاربر در صورت به‌روزرسانی پس‌زمینه
+                const heightDelta = container.scrollHeight - previousScrollHeight;
+                container.scrollTop = previousScrollTop + Math.max(0, heightDelta);
+            }
         }
 
         async function sendChatMessage() {
@@ -3550,10 +4210,14 @@
             
             setLocal('khatmin_messages', messages);
             await persistMessageToDatabase(messageToPersist);
+
+            // بعد از ارسال موفق، متن باکس باید کاملاً پاک شود.
+            // این خط عمداً بعد از ذخیره پیام قرار گرفته تا متن قبل از ارسال از بین نرود.
+            input.value = '';
             input.style.height = '24px';
             document.getElementById('btn-send').style.display = 'none';
             document.getElementById('btn-voice').style.display = 'flex';
-            renderMessages();
+            renderMessages(true);
         }
 
         // منوی اکشن پیام (ویرایش/حذف)
@@ -3644,7 +4308,8 @@
                     time: Date.now()
                 });
                 saveMessages(messages);
-                renderMessages();
+                renderMessages(true);
+                e.target.value = '';
             };
             reader.readAsDataURL(file);
         }
@@ -3709,49 +4374,87 @@
         let audioChunks = [];
         let isRecording = false;
 
+        function getSupportedAudioMimeType() {
+            const candidates = [
+                'audio/webm;codecs=opus',
+                'audio/webm',
+                'audio/ogg;codecs=opus',
+                'audio/ogg'
+            ];
+            return candidates.find(type => window.MediaRecorder && MediaRecorder.isTypeSupported(type)) || '';
+        }
+
         async function toggleVoiceRecording() {
             const btn = document.getElementById('btn-voice');
             if (!isRecording) {
                 try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Microphone API unavailable');
+                    }
+
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    mediaRecorder = new MediaRecorder(stream);
+                    const mimeType = getSupportedAudioMimeType();
+                    mediaRecorder = mimeType
+                        ? new MediaRecorder(stream, { mimeType })
+                        : new MediaRecorder(stream);
+
                     audioChunks = [];
-                    
-                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-                    mediaRecorder.onstop = () => {
-                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+
+                    mediaRecorder.ondataavailable = e => {
+                        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const finalType = mediaRecorder.mimeType || mimeType || 'audio/webm';
+                        const audioBlob = new Blob(audioChunks, { type: finalType });
                         const reader = new FileReader();
-                        reader.onloadend = () => {
+
+                        reader.onloadend = async () => {
                             const myRole = getMyRole();
                             const to = currentChatTarget === 'self' ? myRole : currentChatTarget;
-                            const messages = getMessages();
-                            messages.push({
-                                id: Date.now() + Math.random(),
+
+                            const message = {
+                                id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8),
                                 from: myRole,
                                 to: to,
-                                text: reader.result, // base64 audio
+                                text: reader.result,
                                 type: 'voice',
-                                time: Date.now()
-                            });
-                            saveMessages(messages);
-                            renderMessages();
+                                time: Date.now(),
+                                edited: false
+                            };
+
+                            const messages = getMessages();
+                            messages.push(message);
+                            setLocal('khatmin_messages', messages);
+
+                            // هم در localStorage و هم در Supabase ذخیره می‌شود.
+                            await persistMessageToDatabase(message);
+                            renderMessages(true);
                         };
+
                         reader.readAsDataURL(audioBlob);
+                        audioChunks = [];
                     };
-                    
-                    mediaRecorder.start();
+
+                    mediaRecorder.start(250);
                     isRecording = true;
                     btn.style.color = '#ef4444';
                     btn.innerHTML = '<i class="fas fa-stop"></i>';
+                    btn.title = 'توقف ضبط';
                 } catch (err) {
-                    alert('دسترسی به میکروفون داده نشد.');
+                    console.error('Voice recording failed:', err);
+                    alert('دسترسی به میکروفون داده نشد یا مرورگر از ضبط صدا پشتیبانی نمی‌کند.');
                 }
             } else {
-                mediaRecorder.stop();
-                mediaRecorder.stream.getTracks().forEach(t => t.stop());
+                try {
+                    mediaRecorder.stop();
+                    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+                } catch (_) {}
+
                 isRecording = false;
                 btn.style.color = '#9ca3af';
                 btn.innerHTML = '<i class="fas fa-microphone"></i>';
+                btn.title = 'ضبط ویس';
             }
         }
 
