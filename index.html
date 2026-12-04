@@ -14,6 +14,17 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- نمودار -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- ویرایشگر حرفه‌ای پایتون -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
@@ -432,11 +443,59 @@
             position: relative;
             border-radius: 20px;
         }
+        .profile-hero {
+            width: min(100%, 390px);
+            height: 158px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin: 0 auto 22px;
+            border-radius: 25px;
+            overflow: visible;
+            background: var(--profile-banner, transparent);
+            background-size: cover;
+            background-position: center;
+            border: 1px solid rgba(148,163,184,.12);
+            box-shadow: 0 8px 24px rgba(51,65,85,.06);
+        }
+        .profile-hero.texture-empty { background: transparent; border-color: transparent; box-shadow: none; }
+        .profile-hero:not(.texture-empty)::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 18% 35%, rgba(255,255,255,.48), transparent 34%),
+                radial-gradient(ellipse at 82% 68%, rgba(255,255,255,.32), transparent 38%),
+                linear-gradient(112deg, transparent 25%, rgba(255,255,255,.34) 48%, transparent 68%);
+            background-size: 150% 150%, 160% 160%, 220% 100%;
+            animation: profileTextureFlow 9s ease-in-out infinite alternate;
+            mix-blend-mode: screen;
+        }
+        .profile-hero > * { position: relative; z-index: 1; }
+        @keyframes profileTextureFlow {
+            0% { background-position: 0% 20%, 100% 80%, -120% 0; opacity: .48; }
+            50% { opacity: .82; }
+            100% { background-position: 100% 80%, 0% 20%, 120% 0; opacity: .62; }
+        }
+
+        .profile-banner-edit {
+            position: absolute; top: 10px; left: 10px; z-index: 4;
+            width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.9);
+            border-radius: 14px; display:flex; align-items:center; justify-content:center;
+            color:#5b4acb; background:rgba(255,255,255,.72);
+            backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%);
+            box-shadow:0 5px 18px rgba(49,46,129,.13); cursor:pointer;
+        }
         .avatar-wrapper {
             position: relative;
             width: 130px; height: 130px;
-            margin-bottom: 20px;
+            margin-bottom: -20px;
             cursor: pointer;
+            z-index: 2;
         }
         .avatar-img {
             width: 100%; height: 100%;
@@ -492,87 +551,103 @@
         .badges-title {
             font-weight: 700; margin-bottom: 15px; text-align: center;
         }
+        /* یک کانتینر شیشه‌ای یکپارچه برای تمام نشان‌ها */
         .badges-row-1 {
-            display: flex; justify-content: center; gap: 15px; margin-bottom: 10px;
-        }
-        .badges-drawer {
-            display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;
-            max-height: 0; overflow: hidden; transition: max-height 0.4s ease-in-out;
-            opacity: 0;
-        }
-        .badges-drawer.open {
-            max-height: 500px; opacity: 1; margin-top: 15px;
-        }
-        .badges-row-1,
-        .badges-drawer {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 13px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 18px;
+            max-height: 190px;
+            overflow: hidden;
+            border-radius: 26px;
             position: relative;
+            perspective: 1000px;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(255,255,255,.92), transparent 38%),
+                radial-gradient(circle at 88% 90%, rgba(139,92,246,.20), transparent 48%),
+                linear-gradient(140deg, rgba(255,255,255,.72), rgba(238,242,255,.34));
+            border: 1px solid rgba(255,255,255,.88);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            box-shadow: 0 18px 45px rgba(99,102,241,.16), inset 0 1px 0 #fff, inset 0 -18px 36px rgba(139,92,246,.07);
+            transition: max-height .55s cubic-bezier(.16,1,.3,1), padding .35s ease;
         }
-
+        .badges-row-1.expanded { max-height: 1200px; }
+        .badges-drawer { display: none !important; }
         .badge-option {
-            width: 56px;
-            height: 56px;
-            border-radius: 18px;
-            border: 2px solid #e2e8f0;
-            background: linear-gradient(135deg, #f8fafc, #eef2ff);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            font-size: 1.6rem;
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: visible;
-            will-change: transform;
+            width: 100%; min-width: 0; aspect-ratio: 1 / 1;
+            border-radius: 19px;
+            border: 1px solid rgba(255,255,255,.96);
+            background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(239,242,255,.62));
+            backdrop-filter: blur(13px) saturate(170%);
+            -webkit-backdrop-filter: blur(13px) saturate(170%);
+            box-shadow: 0 8px 18px rgba(79,70,229,.12), inset 0 2px 3px #fff, inset 0 -8px 16px rgba(139,92,246,.09);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: clamp(1.35rem, 5vw, 1.8rem);
+            position: relative; overflow: visible; transform-style: preserve-3d;
+            transition: transform .28s ease, box-shadow .28s ease, background .28s ease;
         }
-
         .badge-option::before {
-            content: '';
-            position: absolute;
-            inset: -3px;
-            border-radius: inherit;
-            background: linear-gradient(135deg, #8b5cf6, #ec4899, #f59e0b, #3b82f6, #8b5cf6);
-            background-size: 300% 300%;
+            content: ''; position: absolute; inset: -2px; border-radius: inherit;
+            background: conic-gradient(#8b5cf6,#ec4899,#f59e0b,#38bdf8,#10b981,#8b5cf6);
+            opacity: 0; z-index: -1; filter: blur(5px); transition: opacity .25s ease;
+        }
+        .badge-option::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit;
+            background: linear-gradient(155deg, rgba(255,255,255,.72), transparent 54%);
+            pointer-events: none;
+        }
+        .badge-option:hover { transform: translateY(-4px) scale(1.035); box-shadow: 0 15px 25px rgba(99,102,241,.2), inset 0 2px 3px #fff; }
+        .badge-option.selected { transform: translateY(-2px) scale(1.04); border-color: rgba(139,92,246,.55); box-shadow: 0 0 0 2px rgba(139,92,246,.22), 0 12px 24px rgba(139,92,246,.22), inset 0 2px 3px #fff; }
+        .badge-option.selected::before { opacity: .8; }
+        .badge-option > i, .badge-option > svg { position: relative; z-index: 2; display: inline-block; max-width: 78%; max-height: 78%; }
+        @media (max-width: 380px) {
+            .badges-row-1 { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; padding: 13px; }
+            .badge-option { border-radius: 16px; }
+        }
+
+        #profile-save-toast {
+            position: fixed;
+            top: max(14px, env(safe-area-inset-top));
+            left: 50%;
+            z-index: 9999;
+            transform: translate(-50%, -18px);
             opacity: 0;
-            z-index: -1;
-            transition: opacity 0.35s;
-            animation: badgeBorderFlow 4s linear infinite;
+            pointer-events: none;
+            padding: 12px 19px;
+            border-radius: 18px;
+            color: #334155;
+            font-size: .9rem;
+            font-weight: 700;
+            white-space: nowrap;
+            background: rgba(255,255,255,.88);
+            border: 1px solid rgba(255,255,255,.95);
+            box-shadow: 0 12px 34px rgba(79,70,229,.16), inset 0 1px 0 #fff;
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            transition: opacity .28s ease, transform .38s cubic-bezier(.16,1,.3,1);
         }
-
-        @keyframes badgeBorderFlow {
-            0%   { background-position: 0% 50%; }
-            100% { background-position: 300% 50%; }
+        #profile-save-toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .profile-badge.badge-impact { animation: badgeImpact .62s cubic-bezier(.18,.9,.28,1.35); }
+        @keyframes badgeImpact {
+            0% { transform: translateY(-18px) scale(1.8) rotate(-24deg); filter: blur(2px); }
+            58% { transform: translateY(5px) scale(.78) rotate(9deg); filter: blur(0); }
+            78% { transform: translateY(-3px) scale(1.15) rotate(-4deg); }
+            100% { transform: translateY(2px) scale(1) rotate(0); }
         }
-
-        .badge-option:hover {
-            transform: translateY(-4px) scale(1.06);
-            box-shadow: 0 12px 28px rgba(139, 92, 246, 0.22);
-            border-color: rgba(139, 92, 246, 0.4);
+        .badge-flight-clone {
+            position: fixed !important;
+            z-index: 10000 !important;
+            margin: 0 !important;
+            pointer-events: none !important;
+            transform-origin: center;
+            filter: drop-shadow(0 10px 12px rgba(99,102,241,.25));
         }
-
-        .badge-option.selected {
-            border-color: transparent;
-            background: linear-gradient(135deg, #ffffff, #f5f3ff);
-            transform: scale(1.14);
-            box-shadow:
-                0 10px 30px rgba(139, 92, 246, 0.4),
-                0 0 0 4px rgba(139, 92, 246, 0.15);
-        }
-
-        .badge-option.selected::before {
-            opacity: 1;
-        }
-
-        .badge-option i,
-        .profile-badge i {
-            position: relative;
-            z-index: 1;
-            display: inline-block;
-            transition: transform 0.3s;
-            will-change: transform, filter;
-        }
-
-        .badge-option:hover i {
-            transform: scale(1.15) !important;
+        @media (prefers-reduced-motion: reduce) {
+            .profile-hero:not(.texture-empty)::after, .chat-profile-banner::after { animation: none !important; }
+            .profile-badge.badge-impact { animation: none !important; }
         }
 
         .profile-badge {
@@ -594,92 +669,124 @@
 
         [data-badge="feather"] i::before { content: "\f52d"; font-family: "Font Awesome 6 Free"; font-weight: 900; }
 
-        /* ==================== انیمیشن‌های گرافیکی نشان‌های سفارشی ==================== */
-        [data-badge="wand"] .custom-wand-badge { display:inline-block; width:1.35em; height:1.35em; overflow:visible; transform-origin:50% 70%; animation: magicWandDance 2.4s ease-in-out infinite; filter: drop-shadow(0 0 7px rgba(168,85,247,.8)); }
-        @keyframes magicWandDance { 0%,100% { transform:rotate(-8deg) translateY(0) scale(1); } 25% { transform:rotate(8deg) translateY(-2px) scale(1.04); } 50% { transform:rotate(-3deg) translateY(-1px) scale(1.02); } 75% { transform:rotate(12deg) translateY(-3px) scale(1.05); } }
-        [data-badge="lipstick"] .custom-lipstick-badge { display:inline-block; width:1.35em; height:1.35em; overflow:visible; transform-origin:50% 80%; animation: lipstickShine 2.8s ease-in-out infinite; filter:drop-shadow(0 0 7px rgba(244,63,94,.7)); }
-        @keyframes lipstickShine { 0%,100% { transform:rotate(-3deg) translateY(0); } 50% { transform:rotate(4deg) translateY(-2px); filter:drop-shadow(0 0 12px rgba(244,63,94,.95)); } }
-        [data-badge="motorcycle"] .custom-motorcycle-badge { display:inline-block; width:1.45em; height:1.35em; overflow:visible; animation: motorcycleRide 2.1s ease-in-out infinite; filter:drop-shadow(0 0 7px rgba(236,72,153,.65)); }
-        @keyframes motorcycleRide { 0%,100% { transform:translateX(0) rotate(0deg); } 25% { transform:translateX(-1px) rotate(-2deg); } 50% { transform:translateX(2px) rotate(1deg); } 75% { transform:translateX(-2px) rotate(-1deg); } }
-        [data-badge="high-heels"] .custom-high-heels-badge { display:inline-block; width:1.45em; height:1.35em; overflow:visible; transform-origin:50% 85%; animation: heelsGlam 2.7s ease-in-out infinite; filter:drop-shadow(0 0 8px rgba(220,38,38,.75)); }
-        @keyframes heelsGlam { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-3px) rotate(3deg); filter:drop-shadow(0 0 13px rgba(244,63,94,.95)); } }
+        /* ==================== انیمیشن‌های 3D نشان‌های سفارشی ==================== */
+        [data-badge="wand"] .custom-wand-badge {
+            width: 1.4em; height: 1.4em; overflow: visible;
+            transform-origin: 50% 70%;
+            animation: magicWandDance 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(168,85,247,0.85));
+        }
+        @keyframes magicWandDance {
+            0%,100% { transform: rotateZ(-10deg) rotateY(-10deg) translateY(0) scale(1); filter: drop-shadow(0 0 8px rgba(168,85,247,.8)); }
+            25% { transform: rotateZ(10deg) rotateY(20deg) translateY(-3px) scale(1.06); filter: drop-shadow(0 0 16px rgba(168,85,247,1)); }
+            50% { transform: rotateZ(-4deg) rotateY(-20deg) translateY(-1px) scale(1.03); filter: drop-shadow(0 0 10px rgba(168,85,247,.9)); }
+            75% { transform: rotateZ(14deg) rotateY(20deg) translateY(-4px) scale(1.08); filter: drop-shadow(0 0 18px rgba(168,85,247,1)); }
+        }
+        [data-badge="lipstick"] .custom-lipstick-badge {
+            width: 1.4em; height: 1.4em; overflow: visible;
+            transform-origin: 50% 80%; animation: lipstickShine 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(244,63,94,0.75));
+        }
+        @keyframes lipstickShine {
+            0%,100% { transform: rotateZ(-4deg) rotateY(0) translateY(0); filter: drop-shadow(0 0 8px rgba(244,63,94,.7)); }
+            50% { transform: rotateZ(6deg) rotateY(20deg) translateY(-3px); filter: drop-shadow(0 0 16px rgba(244,63,94,1)); }
+        }
+        [data-badge="motorcycle"] .custom-motorcycle-badge {
+            width: 1.5em; height: 1.4em; overflow: visible;
+            animation: motorcycleRide 2.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(236,72,153,.7));
+        }
+        @keyframes motorcycleRide {
+            0%,100% { transform: translateX(0) rotateY(0) rotateZ(0); filter: drop-shadow(0 0 8px rgba(236,72,153,.7)); }
+            25% { transform: translateX(-2px) rotateY(15deg) rotateZ(-3deg); filter: drop-shadow(0 0 12px rgba(236,72,153,.9)); }
+            50% { transform: translateX(3px) rotateY(0) rotateZ(2deg); filter: drop-shadow(0 0 10px rgba(236,72,153,.8)); }
+            75% { transform: translateX(-3px) rotateY(-15deg) rotateZ(-2deg); filter: drop-shadow(0 0 14px rgba(236,72,153,1)); }
+        }
+        [data-badge="high-heels"] .custom-high-heels-badge {
+            width: 1.5em; height: 1.4em; overflow: visible;
+            transform-origin: 50% 85%; animation: heelsGlam 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(220,38,38,.75));
+        }
+        @keyframes heelsGlam {
+            0%,100% { transform: translateY(0) rotateZ(-3deg) rotateY(0); filter: drop-shadow(0 0 8px rgba(220,38,38,.7)); }
+            50% { transform: translateY(-4px) rotateZ(4deg) rotateY(15deg); filter: drop-shadow(0 0 18px rgba(244,63,94,1)); }
+        }
+        [data-badge="boy"] .custom-boy-badge {
+            width: 1.6em; height: 1.6em; vertical-align: middle;
+            animation: boyBadgeBounce 2.6s ease-in-out infinite;
+            transform-origin: 50% 70%;
+        }
+        @keyframes boyBadgeBounce {
+            0%,100% { transform: translateY(0) rotateZ(-2deg) rotateX(0); filter: drop-shadow(0 4px 5px rgba(15,23,42,.28)); }
+            50% { transform: translateY(-6px) rotateZ(2deg) rotateX(10deg); filter: drop-shadow(0 8px 10px rgba(15,23,42,.35)); }
+        }
 
-        /* ==================== نشان پسرانه جدید ==================== */
-[data-badge="boy"] .custom-boy-badge {
-  width: 1.55em; height: 1.55em; vertical-align: middle;
-  filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .28));
-  animation: boyBadgeBounce 2.4s ease-in-out infinite;
-  transform-origin: 50% 70%;
-}
-@keyframes boyBadgeBounce {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-4px) rotate(1deg); }
-}
-
-/* ==================== انیمیشن‌های اختصاصی نشان‌ها ==================== */
-
-        /* انیمیشن‌های نشان‌های قدیمی */
-        [data-badge="blue"] i { animation: badgeSoftPulse 2.2s ease-in-out infinite; }
-        [data-badge="cat"] i { animation: badgeCatReal 2.8s ease-in-out infinite; transform-origin: 50% 78%; }
-        [data-badge="cry"] i { animation: badgeCryWobble 2.5s ease-in-out infinite; }
+/* ==================== انیمیشن‌های 3D آیکون‌ها ==================== */
+        [data-badge="blue"] i { animation: badgeBlueOrb 3.4s ease-in-out infinite; }
+        [data-badge="cat"] i { animation: badgeCatReal 3s ease-in-out infinite; transform-origin: 50% 78%; }
+        [data-badge="cry"] i { animation: badgeCryWobble 2.6s ease-in-out infinite; }
         [data-badge="heart"] i,
-        [data-badge="purple-heart"] i { animation: badgeHeartBeat 1.5s ease-in-out infinite; }
-        [data-badge="code"] i { animation: badgeCodePulse 1.8s ease-in-out infinite; }
-        [data-badge="tulip"] i { animation: badgePlantSway 2.6s ease-in-out infinite; transform-origin: bottom center; }
+        [data-badge="purple-heart"] i { animation: badgeHeartBeat 1.7s ease-in-out infinite; }
+        [data-badge="code"] i { animation: badgeCodePulse 2.2s ease-in-out infinite; }
+        [data-badge="tulip"] i { animation: badgePlantSway 2.8s ease-in-out infinite; transform-origin: bottom center; }
         [data-badge="rose"] i { animation: badgeRoseSpin 6s linear infinite; }
-        [data-badge="human-heart"] i { animation: badgeHeartBeatStrong 1.6s ease-in-out infinite; }
-        [data-badge="pen"] i { animation: badgePenFloat 2.2s ease-in-out infinite; }
-        [data-badge="star"] i { animation: badgeStarPulse 1.8s ease-in-out infinite; }
-        
+        [data-badge="human-heart"] i { animation: badgeHeartBeatStrong 1.8s ease-in-out infinite; }
+        [data-badge="pen"] i { animation: badgePenFloat 2.4s ease-in-out infinite; }
+        [data-badge="star"] i { animation: badgeStarPulse 2.6s ease-in-out infinite; }
 
-        @keyframes badgeSoftPulse {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px currentColor); }
-            50% { transform: scale(1.12); filter: drop-shadow(0 0 11px currentColor); }
+        @keyframes badgeBlueOrb {
+            0% { transform: rotateY(0deg) scale(1); filter: drop-shadow(0 0 5px #1DA1F2) drop-shadow(0 3px 4px rgba(0,0,0,.18)); }
+            50% { transform: rotateY(180deg) scale(1.16); filter: drop-shadow(0 0 16px #1DA1F2) drop-shadow(0 0 28px rgba(29,161,242,.55)); }
+            100% { transform: rotateY(360deg) scale(1); filter: drop-shadow(0 0 5px #1DA1F2) drop-shadow(0 3px 4px rgba(0,0,0,.18)); }
         }
         @keyframes badgeCatReal {
-            0%, 100% { transform: translateY(0) rotate(-5deg) scale(1); filter: drop-shadow(0 0 4px rgba(244,114,182,0.35)); }
-            18% { transform: translateY(-2px) rotate(4deg) scale(1.04); filter: drop-shadow(0 0 8px rgba(244,114,182,0.6)); }
-            36% { transform: translateY(0) rotate(1deg) scale(1); }
-            52% { transform: translateY(-5px) rotate(-3deg) scale(1.09); filter: drop-shadow(0 0 12px rgba(244,114,182,0.85)); }
-            68% { transform: translateY(0) rotate(5deg) scale(1.02); }
-            82% { transform: translateY(-1px) rotate(-2deg) scale(1.01); }
+            0%,100% { transform: translateY(0) rotateZ(-6deg) rotateX(0) scale(1); filter: drop-shadow(0 2px 3px rgba(244,114,182,.35)); }
+            20% { transform: translateY(-4px) rotateZ(5deg) rotateX(15deg) scale(1.06); filter: drop-shadow(0 4px 8px rgba(244,114,182,.55)); }
+            40% { transform: translateY(0) rotateZ(-2deg) rotateX(0) scale(1); }
+            60% { transform: translateY(-8px) rotateZ(4deg) rotateX(-15deg) scale(1.12); filter: drop-shadow(0 6px 14px rgba(244,114,182,.85)); }
+            80% { transform: translateY(0) rotateZ(-3deg) rotateX(0) scale(1.02); }
         }
         @keyframes badgeCryWobble {
-            0%, 100% { transform: rotate(-5deg); filter: drop-shadow(0 0 4px currentColor); }
-            50% { transform: rotate(5deg) translateY(-2px); filter: drop-shadow(0 0 10px currentColor); }
+            0%,100% { transform: rotateZ(-6deg) rotateY(0); filter: drop-shadow(0 0 6px currentColor); }
+            50% { transform: rotateZ(6deg) rotateY(20deg) translateY(-3px); filter: drop-shadow(0 0 14px currentColor); }
         }
         @keyframes badgeHeartBeat {
-            0%, 100% { transform: scale(1); }
-            20% { transform: scale(1.22); }
-            35% { transform: scale(1); }
-            50% { transform: scale(1.12); }
+            0%,100% { transform: scale(1) rotateZ(0); filter: drop-shadow(0 2px 4px rgba(239,68,68,.3)); }
+            15% { transform: scale(1.28) rotateZ(-4deg); filter: drop-shadow(0 6px 12px rgba(239,68,68,.6)); }
+            30% { transform: scale(1) rotateZ(0); }
+            45% { transform: scale(1.16) rotateZ(4deg); filter: drop-shadow(0 4px 8px rgba(239,68,68,.5)); }
+            60% { transform: scale(1) rotateZ(0); }
         }
         @keyframes badgeHeartBeatStrong {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px currentColor); }
-            25% { transform: scale(1.25); filter: drop-shadow(0 0 13px currentColor); }
-            45% { transform: scale(0.96); }
-            65% { transform: scale(1.12); }
+            0%,100% { transform: scale(1); filter: drop-shadow(0 0 6px currentColor); }
+            20% { transform: scale(1.3); filter: drop-shadow(0 0 18px currentColor); }
+            40% { transform: scale(.94); filter: drop-shadow(0 0 8px currentColor); }
+            60% { transform: scale(1.14); filter: drop-shadow(0 0 14px currentColor); }
+            80% { transform: scale(1); }
         }
         @keyframes badgeCodePulse {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px currentColor); }
-            50% { transform: scale(1.1); filter: drop-shadow(0 0 12px currentColor); }
+            0%,100% { transform: rotateY(0) scale(1); filter: drop-shadow(0 0 6px #4f46e5); }
+            50% { transform: rotateY(25deg) scale(1.14); filter: drop-shadow(0 0 16px #4f46e5) drop-shadow(0 0 30px rgba(79,70,229,.5)); }
         }
         @keyframes badgePlantSway {
-            0%, 100% { transform: rotate(-7deg); }
-            50% { transform: rotate(7deg) scale(1.06); }
+            0%,100% { transform: rotateZ(-8deg) rotateX(0); filter: drop-shadow(0 2px 4px rgba(34,197,94,.35)); }
+            50% { transform: rotateZ(8deg) rotateX(10deg) scale(1.08); filter: drop-shadow(0 4px 10px rgba(34,197,94,.6)); }
         }
-        @keyframes badgeRoseSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes badgeRoseSpin {
+            0% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 5px #e11d48); }
+            50% { transform: rotate(180deg) scale(1.1); filter: drop-shadow(0 0 15px #e11d48); }
+            100% { transform: rotate(360deg) scale(1); filter: drop-shadow(0 0 5px #e11d48); }
+        }
         @keyframes badgePenFloat {
-            0%, 100% { transform: rotate(-5deg) translateY(0); }
-            50% { transform: rotate(5deg) translateY(-3px); }
+            0%,100% { transform: rotateZ(-6deg) translateY(0); filter: drop-shadow(0 3px 4px rgba(15,23,42,.3)); }
+            50% { transform: rotateZ(6deg) translateY(-4px); filter: drop-shadow(0 8px 12px rgba(15,23,42,.5)); }
         }
         @keyframes badgeStarPulse {
-            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 4px currentColor); }
-            50% { transform: scale(1.18) rotate(12deg); filter: drop-shadow(0 0 12px currentColor); }
-        }
-        @keyframes badgeRocketFloat {
-            0%, 100% { transform: translateY(0) rotate(-3deg); }
-            50% { transform: translateY(-4px) rotate(3deg); }
+            0% { transform: rotateY(0) scale(1) rotateZ(0); filter: drop-shadow(0 0 6px #eab308); }
+            25% { transform: rotateY(90deg) scale(1.2) rotateZ(45deg); filter: drop-shadow(0 0 15px #eab308) drop-shadow(0 0 25px rgba(234,179,8,.6)); }
+            50% { transform: rotateY(180deg) scale(1.3) rotateZ(180deg); filter: drop-shadow(0 0 20px #eab308) drop-shadow(0 0 40px rgba(234,179,8,.7)); }
+            75% { transform: rotateY(270deg) scale(1.2) rotateZ(270deg); filter: drop-shadow(0 0 15px #eab308); }
+            100% { transform: rotateY(360deg) scale(1) rotateZ(360deg); filter: drop-shadow(0 0 6px #eab308); }
         }
 
         /* نشان پاپیون */
@@ -697,18 +804,16 @@
             50% { transform: translateY(-4px) rotate(2deg) scale(1.08); filter: drop-shadow(0 5px 12px rgba(236, 72, 153, 0.8)); }
         }
 
-        /* تاج */
+        /* تاج (ارتقا) */
         [data-badge="crown"] i {
             display: inline-block;
             position: relative;
-            filter: drop-shadow(0 2px 6px rgba(234, 179, 8, 0.6));
+            filter: drop-shadow(0 3px 8px rgba(234,179,8,.7));
             animation: crownSway 3.2s ease-in-out infinite;
             transform-origin: 50% 90%;
         }
         [data-badge="crown"] i::before {
-            background: linear-gradient(110deg,
-                #ca8a04 0%, #eab308 30%, #fef08a 42%, #ffffff 50%,
-                #fef08a 58%, #eab308 70%, #ca8a04 100%);
+            background: linear-gradient(110deg, #ca8a04 0%, #eab308 30%, #fef08a 42%, #ffffff 50%, #fef08a 58%, #eab308 70%, #ca8a04 100%);
             background-size: 280% 100%;
             background-position: 100% 0;
             -webkit-background-clip: text;
@@ -717,63 +822,98 @@
             animation: crownShine 3.4s linear infinite;
         }
         @keyframes crownSway {
-            0%, 100% { transform: rotate(-6deg); }
-            50%      { transform: rotate(6deg); }
+            0%,100% { transform: rotateZ(-7deg) rotateY(0); }
+            50% { transform: rotateZ(7deg) rotateY(20deg); }
         }
-        @keyframes crownShine {
-            0%   { background-position: 150% 0; }
-            100% { background-position: -50% 0; }
-        }
+        @keyframes crownShine { 0% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
 
-        /* لپ‌تاپ */
+        /* لپ‌تاپ (بدون تغییر ساختاری — فقط نگه داشتن ظاهر فعلی) */
         [data-badge="laptop"] i {
-            display: inline-block;
-            position: relative;
+            display: inline-block; position: relative;
             animation: laptopHue 4s linear infinite;
-            filter: drop-shadow(0 0 8px currentColor);
-            z-index: 1;
+            filter: drop-shadow(0 0 8px currentColor); z-index: 1;
         }
         @keyframes laptopHue {
-            0%   { color: #38bdf8; }
-            25%  { color: #8b5cf6; }
-            50%  { color: #ec4899; }
-            75%  { color: #f59e0b; }
+            0% { color: #38bdf8; } 25% { color: #8b5cf6; }
+            50% { color: #ec4899; } 75% { color: #f59e0b; }
             100% { color: #38bdf8; }
         }
         [data-badge="laptop"] i::after {
-            content: '';
-            position: absolute;
-            top: 12%; left: 14%; right: 14%; bottom: 24%;
-            border-radius: 3px;
-            background: linear-gradient(180deg,
-                transparent 0%, rgba(255, 255, 255, 0.85) 46%,
-                rgba(139, 92, 246, 0.9) 50%, rgba(255, 255, 255, 0.85) 54%, transparent 100%);
-            background-size: 100% 220%;
-            background-position: 0 -110%;
-            mix-blend-mode: screen;
-            animation: laptopScan 2s linear infinite;
-            pointer-events: none;
+            content: ''; position: absolute;
+            top: 12%; left: 14%; right: 14%; bottom: 24%; border-radius: 3px;
+            background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.85) 46%, rgba(139,92,246,0.9) 50%, rgba(255,255,255,0.85) 54%, transparent 100%);
+            background-size: 100% 220%; background-position: 0 -110%;
+            mix-blend-mode: screen; animation: laptopScan 2s linear infinite; pointer-events: none;
         }
-        @keyframes laptopScan {
-            0%   { background-position: 0 -110%; }
-            100% { background-position: 0 110%; }
-        }
+        @keyframes laptopScan { 0% { background-position: 0 -110%; } 100% { background-position: 0 110%; } }
 
-        /* ribbon */
+        /* روبان */
         [data-badge="ribbon"] i {
-            color: #ec4899 !important;
-            display: inline-block;
-            animation: ribbonSwing 2.6s ease-in-out infinite;
-            transform-origin: 50% 20%;
-            filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.6));
+            color: #ec4899 !important; display: inline-block;
+            animation: ribbonSwing 2.8s ease-in-out infinite;
+            transform-origin: 50% 20%; filter: drop-shadow(0 0 8px rgba(236,72,153,.6));
         }
-        @keyframes ribbonSwing { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+        @keyframes ribbonSwing {
+            0%,100% { transform: rotate(-14deg) rotateY(0); filter: drop-shadow(0 0 8px rgba(236,72,153,.6)); }
+            50% { transform: rotate(14deg) rotateY(20deg); filter: drop-shadow(0 0 16px rgba(236,72,153,1)); }
+        }
 
-        /* sparkles */
-        [data-badge="sparkles"] i { color: #f59e0b !important; display: inline-block; animation: sparklesTwinkle 1.6s ease-in-out infinite; }
+        /* اسپارکل */
+        [data-badge="sparkles"] i {
+            color: #f59e0b !important; display: inline-block;
+            animation: sparklesTwinkle 1.9s ease-in-out infinite;
+        }
         @keyframes sparklesTwinkle {
-            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 4px rgba(245,158,11,0.5)); }
-            50% { transform: scale(1.2) rotate(180deg); filter: drop-shadow(0 0 14px rgba(245,158,11,1)); }
+            0%,100% { transform: scale(1) rotateZ(0) rotateY(0); filter: drop-shadow(0 0 6px rgba(245,158,11,.6)); }
+            50% { transform: scale(1.22) rotateZ(180deg) rotateY(180deg); filter: drop-shadow(0 0 18px rgba(245,158,11,1)); }
+        }
+
+        /* کیک */
+        [data-badge="cake"] i {
+            color: #ec4899 !important; display: inline-block;
+            animation: cakeWiggle 2.2s ease-in-out infinite;
+            transform-origin: 50% 90%; filter: drop-shadow(0 0 6px rgba(236,72,153,.6));
+        }
+        @keyframes cakeWiggle {
+            0%,100% { transform: rotateZ(-6deg) rotateY(0); filter: drop-shadow(0 0 6px rgba(236,72,153,.6)); }
+            25% { transform: rotateZ(6deg) rotateY(15deg) translateY(-3px); filter: drop-shadow(0 0 12px rgba(236,72,153,.85)); }
+            50% { transform: rotateZ(-4deg) rotateY(0); filter: drop-shadow(0 0 8px rgba(236,72,153,.7)); }
+            75% { transform: rotateZ(4deg) rotateY(-15deg) translateY(-2px); filter: drop-shadow(0 0 10px rgba(236,72,153,.8)); }
+        }
+
+        /* ماه */
+        [data-badge="moon"] i {
+            color: #a5b4fc !important; display: inline-block;
+            animation: moonReal 4.5s ease-in-out infinite; transform-origin: 55% 55%;
+        }
+        @keyframes moonReal {
+            0%,100% { transform: translateY(1px) rotateZ(-8deg) rotateY(0) scale(1); filter: drop-shadow(0 0 6px rgba(165,180,252,.6)); }
+            25% { transform: translateY(-3px) rotateZ(-3deg) rotateY(20deg) scale(1.05); filter: drop-shadow(0 0 12px rgba(165,180,252,.85)); }
+            50% { transform: translateY(-6px) rotateZ(4deg) rotateY(0) scale(1.1); filter: drop-shadow(0 0 20px rgba(165,180,252,1)); }
+            75% { transform: translateY(-2px) rotateZ(1deg) rotateY(-20deg) scale(1.05); filter: drop-shadow(0 0 12px rgba(165,180,252,.85)); }
+        }
+
+        /* برف */
+        [data-badge="snow"] i {
+            color: #38bdf8 !important; display: inline-block;
+            animation: snowSpin 5s linear infinite; filter: drop-shadow(0 0 6px rgba(56,189,248,.7));
+        }
+        @keyframes snowSpin {
+            0% { transform: rotate(0) scale(1); filter: drop-shadow(0 0 6px rgba(56,189,248,.7)); }
+            50% { transform: rotate(180deg) scale(1.15); filter: drop-shadow(0 0 16px rgba(56,189,248,1)); }
+            100% { transform: rotate(360deg) scale(1); filter: drop-shadow(0 0 6px rgba(56,189,248,.7)); }
+        }
+
+        /* پر */
+        [data-badge="feather"] i {
+            color: #f472b6 !important; display: inline-block;
+            animation: featherReal 4s ease-in-out infinite; transform-origin: 45% 70%;
+        }
+        @keyframes featherReal {
+            0%,100% { transform: translate(0,1px) rotateZ(-12deg) rotateY(0); filter: drop-shadow(0 0 6px rgba(244,114,182,.5)); }
+            25% { transform: translate(3px,-3px) rotateZ(4deg) rotateY(20deg); filter: drop-shadow(0 0 10px rgba(244,114,182,.7)); }
+            50% { transform: translate(0,-8px) rotateZ(-6deg) rotateY(0); filter: drop-shadow(0 0 18px rgba(244,114,182,1)); }
+            75% { transform: translate(-4px,-12px) rotateZ(10deg) rotateY(-20deg); filter: drop-shadow(0 0 22px rgba(244,114,182,.95)); }
         }
 
         /* nail polish */
@@ -841,8 +981,6 @@
             80% { transform: translate(-1px, -4px) rotate(1deg); }
         }
 
-        50% { transform: translateX(3px) translateY(-3px); filter: drop-shadow(0 0 14px rgba(129,140,248,0.95)); }
-        }
 
         #chat-contact-badge {
             font-size: 0.95rem;
@@ -884,6 +1022,28 @@
             justify-content: center; align-items: center;
             gap: 10px; transition: 0.3s; margin-bottom: 20px;
         }
+
+        /* ویرایش ظاهر پروفایل */
+        /* پنل ظاهر پروفایل: همان حرکت نرم پنجره مشاهده جلسه، بدون تغییر در خود پنجره جلسه */
+        #profile-customize-sheet { z-index: 320; align-items:flex-end; }
+        #profile-customize-sheet .modal-content {
+            height:90vh; max-height:850px; border-radius:30px 30px 0 0;
+            animation:slideUpModal .4s cubic-bezier(.16,1,.3,1);
+            transform:translate3d(0,0,0); will-change:transform;
+        }
+        #profile-customize-sheet .modal-body { overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+        #profile-customize-sheet .modal-footer { padding-bottom:max(16px, env(safe-area-inset-bottom)); }
+        .texture-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .texture-choice { min-height:82px; border:2px solid rgba(226,232,240,.8); border-radius:18px; cursor:pointer; position:relative; overflow:hidden; box-shadow:0 4px 12px rgba(15,23,42,.05); }
+        .texture-choice.selected { border-color:#7c3aed; box-shadow:0 0 0 3px rgba(124,58,237,.12); }
+        .texture-choice.selected:after { content:'✓'; position:absolute; left:9px; top:8px; width:23px; height:23px; display:grid; place-items:center; border-radius:50%; color:#fff; background:#7c3aed; font-weight:900; }
+        .name-color-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:11px; }
+        .name-color-choice { width:100%; aspect-ratio:1; border-radius:50%; border:3px solid rgba(255,255,255,.95); box-shadow:0 3px 9px rgba(15,23,42,.12); cursor:pointer; position:relative; }
+        .name-color-choice.selected { outline:2px solid #7c3aed; outline-offset:3px; }
+        .name-color-choice.selected:after { content:'✓'; color:white; text-shadow:0 1px 4px #334155; position:absolute; inset:0; display:grid; place-items:center; font-weight:900; }
+        .customize-section-title { font-weight:900; color:#334155; margin:20px 0 12px; display:flex; align-items:center; gap:8px; }
+        .customize-section-title i { color:#8b5cf6; }
+        @media (min-width:600px) { #profile-customize-sheet { align-items:center; } #profile-customize-sheet .modal-content { border-radius:30px; height:85vh; } }
 
         /* ==================== مودال ها ==================== */
         .modal-overlay {
@@ -1063,21 +1223,42 @@
         }
 
         /* نمودار و نمرات */
-        .chart-container {
-            background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 50%, #fdf2f8 100%);
-            padding: 20px;
-            border-radius: 24px;
-            box-shadow:
-                0 10px 40px rgba(99, 102, 241, 0.12),
-                0 4px 12px rgba(0, 0, 0, 0.04),
-                inset 0 1px 0 rgba(255, 255, 255, 0.9);
-            margin-bottom: 20px;
-            height: 290px;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(139, 92, 246, 0.15);
+        .chart-summary-card {
+            display: flex; align-items: center; gap: 13px;
+            width: 100%; box-sizing: border-box; margin: 0 0 14px;
+            padding: 15px 17px; border-radius: 22px;
+            background: linear-gradient(135deg, rgba(255,255,255,.88), rgba(237,233,254,.72) 58%, rgba(252,231,243,.62));
+            border: 1px solid rgba(255,255,255,.92);
+            box-shadow: 0 14px 34px rgba(99,102,241,.13), inset 0 1px 0 #fff;
+            backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
         }
-
+        .chart-summary-icon { width: 48px; height: 48px; flex: 0 0 48px; display:grid; place-items:center; border-radius:16px; color:#fff; font-size:1.25rem; background:linear-gradient(145deg,#8b5cf6,#ec4899); box-shadow:0 8px 18px rgba(139,92,246,.28); }
+        .chart-summary-copy { display:flex; flex-direction:column; gap:1px; flex:1; min-width:0; }
+        .chart-summary-copy span { color:#64748b; font-size:.76rem; font-weight:700; }
+        .chart-summary-copy strong { color:#4f46e5; font-size:1.55rem; line-height:1.35; font-weight:900; }
+        .chart-summary-copy small { color:#94a3b8; font-size:.68rem; }
+        .chart-summary-ring { width:62px; height:62px; flex:0 0 62px; position:relative; isolation:isolate; border-radius:50%; display:flex; flex-direction:column; justify-content:center; align-items:center; background:conic-gradient(#8b5cf6 0 var(--progress,0%),rgba(139,92,246,.13) var(--progress,0%) 100%); box-shadow:0 5px 14px rgba(99,102,241,.12); color:#7c3aed; }
+        .chart-summary-ring::before { content:''; position:absolute; inset:4px; z-index:-1; border-radius:50%; background:linear-gradient(145deg,#fff,#f4f0ff); box-shadow:inset 0 2px 5px rgba(139,92,246,.08); }
+        .chart-summary-ring span { font-size:.82rem; font-weight:900; line-height:1.1; white-space:nowrap; }
+        .chart-summary-ring small { font-size:.52rem; color:#94a3b8; }
+        .chart-summary-count { min-width:74px; padding-right:13px; border-right:1px solid rgba(139,92,246,.16); display:flex; flex-direction:column; align-items:center; gap:2px; }
+        .chart-summary-count strong { font-size:1.35rem; line-height:1.3; color:#7c3aed; font-weight:900; }
+        .chart-summary-count span { color:#64748b; font-size:.65rem; font-weight:700; white-space:nowrap; }
+        .chart-type-toggle { position:absolute; z-index:8; top:50%; bottom:auto; right:14px; left:auto; transform:translateY(-50%); width:43px; height:43px; border:1px solid rgba(255,255,255,.95); border-radius:16px; display:grid; place-items:center; color:#fff; font-size:1.05rem; cursor:pointer; background:linear-gradient(145deg,#8b5cf6,#ec4899); box-shadow:0 8px 20px rgba(124,58,237,.28); transition:transform .25s,box-shadow .25s; }
+        .chart-type-toggle:hover { transform:translateY(calc(-50% - 3px)) rotate(-5deg); box-shadow:0 12px 25px rgba(124,58,237,.35); }
+        .chart-type-toggle:active { transform:translateY(-50%) scale(.92); }
+        #student-active-exam-list:empty::after { content:'فعلاً آزمون فعالی برای شرکت وجود ندارد.'; display:block; text-align:center; padding:18px; color:#94a3b8; background:#fff; border:1px dashed #cbd5e1; border-radius:18px; font-size:.85rem; }
+        @media(max-width:420px) { .chart-summary-card { gap:8px; } .chart-summary-count { min-width:62px; padding-right:8px; } .chart-summary-count strong { font-size:1.15rem; } .chart-summary-count span { font-size:.58rem; } }
+        .chart-container {
+            background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 55%, #fdf2f8 100%);
+            padding: 18px 14px 12px; border-radius: 25px;
+            box-shadow: 0 14px 38px rgba(99,102,241,.13), inset 0 1px 0 rgba(255,255,255,.95);
+            margin-bottom: 20px; height: 340px; min-height: 340px;
+            position: relative; overflow: hidden; box-sizing: border-box;
+            border: 1px solid rgba(139,92,246,.16);
+        }
+        .chart-heading { position:relative; z-index:3; display:flex; justify-content:space-between; align-items:center; padding:0 5px 5px; color:#475569; font-weight:800; font-size:.82rem; }
+        .chart-heading small { color:#a78bfa; font-size:.68rem; font-weight:700; }
         .chart-container::before {
             content: '';
             position: absolute;
@@ -1087,7 +1268,7 @@
                 radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.08), transparent 55%);
             pointer-events: none;
             z-index: 0;
-            animation: chartGlowShift 8s ease-in-out infinite alternate;
+            animation: none;
         }
 
         @keyframes chartGlowShift {
@@ -1103,7 +1284,7 @@
             width: 100%;
             height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-            animation: chartShimmer 5s ease-in-out infinite;
+            animation: none;
             pointer-events: none;
             z-index: 1;
         }
@@ -1113,10 +1294,10 @@
             50%      { left: 100%; }
         }
 
-        .chart-container canvas {
-            position: relative;
-            z-index: 2;
-        }
+        .chart-container::before, .chart-container::after { display:none !important; animation:none !important; }
+        .chart-canvas-wrap { position:relative; z-index:2; flex:1; min-height:0; width:100%; }
+        .chart-container { display:flex; flex-direction:column; }
+        .chart-canvas-wrap canvas { width:100% !important; height:100% !important; }
 
         .chart-average-badge {
             position: absolute;
@@ -1672,11 +1853,12 @@
             -webkit-backdrop-filter: blur(25px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 30px;
-            padding: 32px 25px 26px;
+            padding: 102px 25px 26px;
             width: 100%;
             max-width: 340px;
             text-align: center;
             position: relative;
+            isolation: isolate;
             box-shadow: 0 25px 60px rgba(0,0,0,0.25);
             animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
@@ -1685,37 +1867,104 @@
             top: 14px; left: 14px;
             width: 34px; height: 34px;
             border-radius: 50%;
-            background: rgba(241, 245, 249, 0.9);
-            border: none;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255,255,255,0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             display: flex; justify-content: center; align-items: center;
             cursor: pointer; color: var(--text-muted);
             font-size: 0.9rem;
+            z-index: 4;
+        }
+        .chat-profile-banner {
+            position: absolute;
+            z-index: 0;
+            top: 0; left: 0; right: 0;
+            /* تکسچر دقیقاً تا خط میانی دایره‌ی تصویر ادامه دارد */
+            height: 152px;
+            width: 100%;
+            margin: 0;
+            border-radius: 29px 29px 0 0;
+            background-size: cover;
+            background-position: center;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .chat-profile-banner::after {
+            content: "";
+            position: absolute;
+            inset: -15%;
+            background:
+                radial-gradient(ellipse at 20% 35%, rgba(255,255,255,.48), transparent 34%),
+                radial-gradient(ellipse at 78% 68%, rgba(255,255,255,.30), transparent 38%),
+                linear-gradient(112deg, transparent 25%, rgba(255,255,255,.30) 48%, transparent 68%);
+            background-size: 150% 150%, 160% 160%, 220% 100%;
+            animation: profileTextureFlow 9s ease-in-out infinite alternate;
+            mix-blend-mode: screen;
         }
         .chat-profile-avatar {
+            position: relative;
+            z-index: 2;
             width: 100px; height: 100px;
             border-radius: 50%;
             object-fit: cover;
             margin: 0 auto 16px;
             display: block;
-            border: 4px solid #fff;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            border: 4px solid rgba(255,255,255,0.98);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.16), 0 0 0 5px rgba(255,255,255,0.16);
         }
         .chat-profile-name {
+            position: relative;
+            z-index: 1;
+            isolation: isolate;
             font-size: 1.4rem;
             font-weight: 800;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
         }
+        /* هاله‌ی ابری لطیف پشت نام نمایشی */
+        .chat-profile-name::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            left: 50%;
+            top: 50%;
+            width: min(220px, 82vw);
+            height: 58px;
+            transform: translate(-50%, -50%);
+            border-radius: 999px;
+            background:
+                radial-gradient(ellipse at 28% 50%, rgba(196,181,253,0.38), transparent 62%),
+                radial-gradient(ellipse at 72% 48%, rgba(244,196,255,0.34), transparent 64%),
+                radial-gradient(ellipse at 50% 55%, rgba(255,255,255,0.82), transparent 72%);
+            filter: blur(13px);
+            opacity: .95;
+            pointer-events: none;
+        }
         .chat-profile-bio {
+            position: relative;
+            z-index: 1;
+            display: block;
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 auto 20px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.82);
+            background: linear-gradient(135deg, rgba(255,255,255,0.68), rgba(255,255,255,0.34));
+            box-shadow: 0 8px 24px rgba(100, 116, 139, 0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
             font-size: 0.92rem;
             color: var(--text-muted);
             line-height: 1.7;
-            margin-bottom: 20px;
-            min-height: 44px;
+            min-height: 0;
+            overflow-wrap: anywhere;
         }
+        .chat-profile-stats { position: relative; z-index: 1; }
         .chat-profile-stats {
             display: flex;
             justify-content: center;
@@ -1857,6 +2106,20 @@
             text-align: left;
         }
         #python-output .err { color: #ff7b72; }
+
+        .python-header-actions { display:flex; align-items:center; gap:8px; }
+        .btn-debug { border:1px solid rgba(56,189,248,.28); color:#7dd3fc; background:rgba(14,165,233,.12); padding:9px 12px; border-radius:10px; font:inherit; font-size:.78rem; cursor:pointer; }
+        .btn-debug:disabled { opacity:.55; cursor:wait; }
+        .python-editor-wrapper .CodeMirror { height:100%; flex:1; direction:ltr; text-align:left; font-family:var(--font-code); font-size:.92rem; line-height:1.7; background:#0d1117; }
+        .python-editor-wrapper .CodeMirror-gutters { background:#111827; border-right:1px solid #273244; }
+        .python-editor-wrapper .CodeMirror-linenumber { color:#64748b; }
+        .python-editor-wrapper .CodeMirror-cursor { border-left:2px solid #c4b5fd; }
+        .python-editor-wrapper .CodeMirror-selected { background:rgba(99,102,241,.28) !important; }
+        .python-editor-wrapper .CodeMirror-focused .CodeMirror-activeline-background { background:rgba(148,163,184,.08); }
+        .python-editor-wrapper .CodeMirror-scroll { min-height:100%; }
+        .python-editor-wrapper .CodeMirror-hints { z-index:400; background:#172033; color:#e2e8f0; border:1px solid #475569; }
+        .python-editor-wrapper .CodeMirror-hint-active { background:#4f46e5; color:#fff; }
+        @media (max-width:599px) { .python-header { padding:10px 9px; gap:7px; } .python-header-actions { gap:6px; } .btn-debug,.python-header .btn-run { padding:8px 9px; font-size:.72rem; } }
 
         /* ==================== بهینه‌سازی اسکرول و آپلود فایل ==================== */
         html, body {
@@ -2009,9 +2272,8 @@
                 min-height: max-content;
             }
 
-            .chart-container {
-                min-height: 250px;
-            }
+            .chart-container { height: 320px; min-height: 320px; padding: 16px 9px 10px; }
+            .chart-summary-card { padding: 13px; }
 
             .student-exam-view,
             #student-exam-list {
@@ -2037,6 +2299,21 @@
             }
         }
 
+
+        /* نشان ستاره و تیک آبی کاملاً ثابت هستند */
+        [data-badge="star"] i, [data-badge="blue"] i { animation: none !important; transform: none !important; filter: none !important; }
+        [data-badge="star"] i { color: #eab308 !important; }
+        [data-badge="blue"] i { color: #1DA1F2 !important; }
+        /* نشان پروانه جایگزین کفش؛ بال‌زدن نرم و درخشش ملایم */
+        [data-badge="high-heels"] .custom-butterfly-badge { width:1.65em; height:1.55em; overflow:visible; transform-origin:50% 50%; animation: butterflyFloat 2.8s ease-in-out infinite; filter:drop-shadow(0 5px 8px rgba(124,58,237,.32)); }
+        @keyframes butterflyFloat {
+            0%,100% { transform:translateY(1px) rotateZ(-4deg) scale(1); filter:drop-shadow(0 4px 7px rgba(124,58,237,.3)); }
+            50% { transform:translateY(-5px) rotateZ(4deg) scale(1.09); filter:drop-shadow(0 7px 14px rgba(56,189,248,.62)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .custom-butterfly-badge, .chart-container::before, .chart-container::after { animation:none !important; }
+            .badge-option, .badges-row-1 { transition:none !important; }
+        }
     </style>
 </head>
 <body>
@@ -2122,12 +2399,21 @@
 
                 <!-- بخش دانش آموز: آزمون -->
                 <div id="student-exam-view" style="display:none;">
-                    <div class="section-title"><i class="fas fa-chart-line"></i> پیشرفت من</div>
-                    <div class="chart-container">
-                        <canvas id="progressChart"></canvas>
+                    <div class="section-title"><i class="fas fa-hourglass-half"></i> آزمون‌های فعال</div>
+                    <div class="card-list" id="student-active-exam-list"></div>
+                    <div class="section-title" style="margin-top:24px;"><i class="fas fa-chart-line"></i> آمار و پیشرفت من</div>
+                    <div class="chart-summary-card" id="chart-summary" aria-live="polite">
+                        <div class="chart-summary-icon"><i class="fas fa-gauge-high"></i></div>
+                        <div class="chart-summary-copy"><span>میانگین نمرات</span><strong id="chart-average-value">—</strong><small id="chart-average-caption">با هر آزمون، پیشرفتت را دنبال کن</small></div>
+                        <div class="chart-summary-ring" id="chart-completion-ring" style="--progress:0%" role="img" aria-label="تعداد آزمون‌های شرکت‌شده"><span id="chart-completion-count">۰ از ۰</span><small>شرکت‌شده</small></div>
+                        <div class="chart-summary-count"><strong id="chart-exam-count">۰</strong><span>تعداد آزمون‌ها</span></div>
                     </div>
-
-                    <div class="section-title"><i class="fas fa-file-signature"></i> آزمون‌ها</div>
+                    <div class="chart-container">
+                        <div class="chart-heading"><span>روند پیشرفت</span><small>نمره‌ها از ۲۰</small></div>
+                        <button class="chart-type-toggle" id="chart-type-toggle" type="button" onclick="toggleProgressChart()" aria-label="تغییر نوع نمودار" title="تبدیل به نمودار ستونی"><i class="fas fa-chart-bar"></i></button>
+                        <div class="chart-canvas-wrap"><canvas id="progressChart"></canvas></div>
+                    </div>
+                    <div class="section-title"><i class="fas fa-history"></i> آزمون‌های گذشته</div>
                     <div class="card-list" id="student-exam-list"></div>
                 </div>
             </div>
@@ -2135,10 +2421,13 @@
             <!-- تب پروفایل -->
             <div id="tab-content-profile" class="tab-pane">
                 <div class="profile-container">
-                    <div class="avatar-wrapper" onclick="document.getElementById('avatar-input').click()">
-                        <img id="profile-avatar" class="avatar-img" src="https://ui-avatars.com/api/?name=KHATI&background=random" alt="Profile">
-                        <div class="avatar-edit-icon"><i class="fas fa-camera"></i></div>
-                        <input type="file" id="avatar-input" accept="image/*" style="display:none;" onchange="previewAvatar(this)">
+                    <div class="profile-hero texture-empty" id="profile-hero">
+                        <button type="button" class="profile-banner-edit" onclick="openProfileCustomize()" aria-label="ویرایش ظاهر پروفایل"><i class="fas fa-pen"></i></button>
+                        <div class="avatar-wrapper" onclick="document.getElementById('avatar-input').click()">
+                            <img id="profile-avatar" class="avatar-img" src="https://ui-avatars.com/api/?name=KHATI&background=random" alt="Profile">
+                            <div class="avatar-edit-icon"><i class="fas fa-camera"></i></div>
+                            <input type="file" id="avatar-input" accept="image/*" style="display:none;" onchange="previewAvatar(this)">
+                        </div>
                     </div>
                     
                     <div class="profile-name-wrapper">
@@ -2151,7 +2440,6 @@
                     <div class="badges-section">
                         <div class="badges-title">انتخاب نشان</div>
                         <div class="badges-row-1" id="badges-row-1"></div>
-                        <div class="badges-drawer" id="badges-drawer"></div>
                         <button class="badge-toggle-btn" id="badge-toggle-btn" onclick="toggleBadgesDrawer()">
                             <i class="fas fa-chevron-down"></i>
                         </button>
@@ -2405,10 +2693,32 @@
         </div>
     </div>
 
+    <div id="profile-save-toast" role="status" aria-live="polite"><i class="fas fa-check-circle" style="color:#10b981;margin-left:7px;"></i> تغییرات شما با موفقیت ثبت شد</div>
+
+    <!-- پنل شناور شخصی‌سازی پروفایل -->
+    <div id="profile-customize-sheet" class="modal-overlay" onclick="closeProfileCustomize()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3><i class="fas fa-wand-magic-sparkles"></i> ظاهر پروفایل</h3>
+                <button class="close-btn" onclick="closeProfileCustomize()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="customize-section-title" style="margin-top:4px;"><i class="fas fa-images"></i> تکسچر پروفایل</div>
+                <div class="texture-grid" id="profile-texture-grid"></div>
+                <div class="customize-section-title"><i class="fas fa-palette"></i> رنگ نام</div>
+                <div class="name-color-grid" id="profile-name-colors"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" style="margin:0;" onclick="saveProfileAppearance()"><i class="fas fa-check"></i> ذخیره</button>
+            </div>
+        </div>
+    </div>
+
     <!-- مودال پروفایل مخاطب در پیام‌رسان -->
     <div id="chat-profile-modal" onclick="closeContactProfile()">
         <div class="chat-profile-card" onclick="event.stopPropagation()">
             <button class="chat-profile-close" onclick="closeContactProfile()"><i class="fas fa-times"></i></button>
+            <div class="chat-profile-banner" id="cp-banner"></div>
             <img class="chat-profile-avatar" id="cp-avatar" src="">
             <div class="chat-profile-name">
                 <span id="cp-name"></span>
@@ -2424,9 +2734,10 @@
         <div class="python-header">
             <button class="python-back-btn" onclick="closePython()"><i class="fas fa-arrow-right"></i></button>
             <h3><i class="fab fa-python" style="color:#3776ab;"></i> ترمینال پایتون</h3>
-            <button class="btn-run" id="run-btn" onclick="runPython()">
-                <i class="fas fa-play"></i> اجرا
-            </button>
+            <div class="python-header-actions">
+                <button class="btn-debug" id="debug-btn" onclick="debugPython()"><i class="fas fa-bug"></i> دیباگ</button>
+                <button class="btn-run" id="run-btn" onclick="runPython()"><i class="fas fa-play"></i> اجرا</button>
+            </div>
         </div>
         <div class="python-editor-wrapper">
             <div class="python-panel-header">
@@ -2499,6 +2810,8 @@
                         bio: row.bio || '',
                         avatar: row.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || row.role)}&background=random&color=fff&bold=true`,
                         badge: row.badge || 'none',
+                        banner: row.banner || 'none',
+                        name_color: row.name_color || '#334155',
                         last_seen: row.last_seen || null
                     });
                 });
@@ -2514,7 +2827,9 @@
                 name: profile.name || '',
                 bio: profile.bio || '',
                 avatar: profile.avatar || '',
-                badge: profile.badge || 'none'
+                badge: profile.badge || 'none',
+                banner: profile.banner || 'none',
+                name_color: profile.name_color || '#334155'
             };
             if (profile.last_seen) row.last_seen = profile.last_seen;
             const { error } = await supabaseClient.from('profiles').upsert(row, { onConflict: 'role' });
@@ -2535,6 +2850,8 @@
                 bio: localProfile.bio || '',
                 avatar: localProfile.avatar || '',
                 badge: localProfile.badge || 'none',
+                banner: localProfile.banner || 'none',
+                name_color: localProfile.name_color || '#334155',
                 last_seen: lastSeen
             };
 
@@ -3124,37 +3441,34 @@
             { id: 'snow',       icon: '<i class="fas fa-snowflake" style="color:#38bdf8;"></i>' },
             { id: 'wand',       icon: '<svg class="custom-wand-badge" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wandStick" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6b21a8"/><stop offset=".5" stop-color="#c084fc"/><stop offset="1" stop-color="#f5d0fe"/></linearGradient><radialGradient id="wandStar"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs><path d="M14 52 43 23" stroke="#4c1d95" stroke-width="9" stroke-linecap="round" opacity=".35"/><path d="M14 50 43 21" stroke="url(#wandStick)" stroke-width="7" stroke-linecap="round"/><path d="M16 48 41 23" stroke="#fff" stroke-width="1.5" opacity=".7" stroke-linecap="round"/><path d="M47 8l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z" fill="url(#wandStar)" stroke="#f59e0b" stroke-width="1.5"/><circle cx="55" cy="29" r="2.5" fill="#f9a8d4"/><circle cx="43" cy="12" r="2" fill="#c4b5fd"/><circle cx="53" cy="42" r="2" fill="#fde68a"/><path d="M24 34l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#fbcfe8" opacity=".9"/></svg>' },
             { id: 'feather',    icon: '<i class="fas fa-feather" style="color:#f472b6;"></i>' },
-            { id: 'high-heels', icon: '<svg class="custom-high-heels-badge" viewBox="0 0 72 64" aria-hidden="true"><defs><linearGradient id="shoeRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset=".45" stop-color="#dc2626"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient><linearGradient id="shoeShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M9 43c9-4 15-12 18-25 1-4 5-6 8-3l8 13c4 6 10 8 19 9 4 1 5 5 2 8-4 4-13 6-22 6H17c-8 0-12-5-8-8Z" fill="url(#shoeRed)" stroke="#7f1d1d" stroke-width="2"/><path d="M47 35c2 6 1 12-1 17h8l2-14Z" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/><path d="M17 43c10 2 21 2 32-1" fill="none" stroke="url(#shoeShine)" stroke-width="3" stroke-linecap="round"/><path d="M27 21c4 5 7 10 12 13" fill="none" stroke="#fecdd3" stroke-width="2" opacity=".7"/><circle cx="58" cy="42" r="2" fill="#fff" opacity=".8"/><path d="M13 54h46" stroke="#450a0a" stroke-width="2" opacity=".5"/></svg>' }
+            { id: 'high-heels', icon: '<svg class="custom-butterfly-badge" viewBox="0 0 72 64" aria-hidden="true"><defs><linearGradient id="bfWingA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0abfc"/><stop offset=".48" stop-color="#a78bfa"/><stop offset="1" stop-color="#6366f1"/></linearGradient><linearGradient id="bfWingB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient><linearGradient id="bfBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs><path d="M34 29C20 4 4 10 8 28c2 10 12 16 25 10Z" fill="url(#bfWingA)" stroke="#7c3aed" stroke-width="1.8"/><path d="M38 29C52 4 68 10 64 28c-2 10-12 16-25 10Z" fill="url(#bfWingB)" stroke="#2563eb" stroke-width="1.8"/><path d="M34 36C18 28 10 40 18 51c6 8 15 5 17-9Z" fill="url(#bfWingB)" stroke="#2563eb" stroke-width="1.6"/><path d="M38 36c16-8 24 4 16 15-6 8-15 5-17-9Z" fill="url(#bfWingA)" stroke="#7c3aed" stroke-width="1.6"/><path d="M36 20c-4 9-4 25 0 34 4-9 4-25 0-34Z" fill="url(#bfBody)" stroke="#7c3aed" stroke-width="1.5"/><path d="M35 21c-4-9-9-10-12-10M37 21c4-9 9-10 12-10" fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-linecap="round"/><circle cx="22" cy="26" r="3" fill="#fff" opacity=".9"/><circle cx="50" cy="26" r="3" fill="#fff" opacity=".9"/><path d="M18 43c4 2 7 2 10 0M54 43c-4 2-7 2-10 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8" stroke-linecap="round"/></svg>' }
         ];
 
         let selectedBadgeId = 'none';
 
         function renderBadges() {
-            const row1 = document.getElementById('badges-row-1');
-            const drawer = document.getElementById('badges-drawer');
-            row1.innerHTML = '';
-            drawer.innerHTML = '';
-
-            badgesList.forEach((badge, index) => {
+            const container = document.getElementById('badges-row-1');
+            if (!container) return;
+            container.innerHTML = '';
+            badgesList.forEach((badge) => {
                 const div = document.createElement('div');
                 div.className = `badge-option ${selectedBadgeId === badge.id ? 'selected' : ''}`;
                 div.innerHTML = badge.icon;
                 div.dataset.badge = badge.id;
+                div.setAttribute('role', 'button');
+                div.setAttribute('aria-label', `انتخاب نشان ${badge.id}`);
                 div.onclick = () => selectBadge(badge.id, div);
-                
-                if (index < 5) {
-                    row1.appendChild(div);
-                } else {
-                    drawer.appendChild(div);
-                }
+                container.appendChild(div);
             });
         }
 
         function toggleBadgesDrawer() {
-            const drawer = document.getElementById('badges-drawer');
+            const container = document.getElementById('badges-row-1');
             const btn = document.getElementById('badge-toggle-btn');
-            drawer.classList.toggle('open');
-            btn.classList.toggle('rotated');
+            if (!container || !btn) return;
+            const expanded = container.classList.toggle('expanded');
+            btn.classList.toggle('rotated', expanded);
+            btn.setAttribute('aria-expanded', String(expanded));
         }
 
         function renderBadgeOn(span, badgeId) {
@@ -3177,11 +3491,54 @@
             }
         }
 
+        let profileToastTimer = null;
+        function showProfileToast(message = 'تغییرات شما با موفقیت ثبت شد', isError = false) {
+            const toast = document.getElementById('profile-save-toast');
+            if (!toast) return;
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}" style="color:${isError ? '#ef4444' : '#10b981'};margin-left:7px;"></i>${message}`;
+            toast.classList.remove('show');
+            clearTimeout(profileToastTimer);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            profileToastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function animateBadgeIntoProfile(source, target) {
+            if (!source || !target || !source.getBoundingClientRect || !target.getBoundingClientRect) return;
+            const a = source.getBoundingClientRect();
+            const b = target.getBoundingClientRect();
+            const clone = source.cloneNode(true);
+            clone.classList.add('badge-flight-clone');
+            clone.style.left = `${a.left}px`;
+            clone.style.top = `${a.top}px`;
+            clone.style.width = `${a.width}px`;
+            clone.style.height = `${a.height}px`;
+            document.body.appendChild(clone);
+            const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+            const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+            const animation = clone.animate([
+                { transform: 'translate(0,0) scale(1.35) rotate(-18deg)', opacity: 1 },
+                { transform: `translate(${dx * .72}px,${dy * .72 - 18}px) scale(.92) rotate(12deg)`, opacity: 1, offset: .72 },
+                { transform: `translate(${dx}px,${dy}px) scale(.72) rotate(0deg)`, opacity: .18 }
+            ], { duration: 680, easing: 'cubic-bezier(.18,.82,.24,1)', fill: 'forwards' });
+            animation.onfinish = () => clone.remove();
+            target.classList.remove('badge-impact');
+            void target.offsetWidth;
+            target.classList.add('badge-impact');
+            setTimeout(() => target.classList.remove('badge-impact'), 750);
+            if (navigator.vibrate) {
+                try { navigator.vibrate([28, 35, 55]); } catch (_) {}
+            }
+        }
+
         function selectBadge(id, el) {
             selectedBadgeId = id;
             document.querySelectorAll('.badge-option').forEach(opt => opt.classList.remove('selected'));
             if (el) el.classList.add('selected');
-            renderBadgeOn(document.getElementById('profile-badge'), id);
+            const target = document.getElementById('profile-badge');
+            renderBadgeOn(target, id);
+            if (el && id !== 'none') {
+                requestAnimationFrame(() => animateBadgeIntoProfile(el, target));
+            }
         }
 
         // ==================== پروفایل ====================
@@ -3193,14 +3550,21 @@
                 name: role === 'admin' ? 'ADMIN' : 'KHATI',
                 bio: 'بیوگرافی...',
                 avatar: `https://ui-avatars.com/api/?name=${role}&background=random`,
-                badge: 'none'
+                badge: 'none',
+                banner: 'none',
+                name_color: '#334155'
             };
 
             document.getElementById('profile-name-input').value = profile.name;
             document.getElementById('profile-bio').value = profile.bio;
             document.getElementById('profile-avatar').src = profile.avatar;
             currentAvatarBase64 = profile.avatar;
-            
+
+            // ظاهر ذخیره‌شده را هم هنگام بارگذاری صفحه بازیابی کن.
+            selectedProfileBanner = profile.banner || 'none';
+            selectedProfileNameColor = profile.name_color || '#334155';
+            applyProfileAppearance();
+
             selectedBadgeId = profile.badge;
             renderBadges();
             selectBadge(profile.badge, null);
@@ -3217,23 +3581,82 @@
             }
         }
 
+        const profileTextures = [
+            {id:'none',name:'بدون تکسچر',bg:'transparent'},
+            {id:'rose',name:'رز پاستلی',bg:'radial-gradient(circle at 18% 20%,rgba(255,255,255,.8) 0 7%,transparent 8%),radial-gradient(circle at 78% 72%,rgba(255,255,255,.55) 0 9%,transparent 10%),linear-gradient(125deg,#fce7f3,#fbcfe8 48%,#fdf2f8)'},
+            {id:'lavender',name:'اسطوخودوسی',bg:'radial-gradient(circle at 80% 20%,rgba(255,255,255,.65),transparent 32%),linear-gradient(130deg,#ede9fe,#c4b5fd,#f5f3ff)'},
+            {id:'peach',name:'هلویی',bg:'radial-gradient(circle at 75% 25%,rgba(255,255,255,.7),transparent 28%),linear-gradient(130deg,#ffedd5,#fed7aa,#fff1f2)'},
+            {id:'mint',name:'نعنایی',bg:'radial-gradient(circle at 20% 20%,rgba(255,255,255,.7),transparent 30%),linear-gradient(130deg,#d1fae5,#a7f3d0,#ecfdf5)'},
+            {id:'night',name:'شب کهکشانی',bg:'radial-gradient(circle at 20% 25%,rgba(255,255,255,.6) 0 1px,transparent 2px),radial-gradient(circle at 75% 60%,rgba(255,255,255,.6) 0 1px,transparent 2px),linear-gradient(130deg,#c7d2fe,#a5b4fc,#ddd6fe)'},
+            {id:'lemon',name:'لیمویی لطیف',bg:'radial-gradient(circle at 80% 20%,rgba(255,255,255,.75),transparent 30%),linear-gradient(130deg,#fef9c3,#fde68a,#fff7ed)'},
+            {id:'sky',name:'آسمان ابری',bg:'radial-gradient(ellipse at 30% 25%,rgba(255,255,255,.8),transparent 35%),linear-gradient(130deg,#dbeafe,#bfdbfe,#eff6ff)'}
+        ];
+        const profileNameColors = [
+            {name:'ذغالی',value:'#334155'},{name:'قرمز',value:'#e11d48'},
+            {name:'صورتی',value:'#db2777'},{name:'بنفش',value:'#7c3aed'},
+            {name:'آبی',value:'#2563eb'},{name:'فیروزه‌ای',value:'#0891b2'},
+            {name:'سبز',value:'#059669'},{name:'نارنجی',value:'#ea580c'},
+            {name:'قهوه‌ای',value:'#92400e'},{name:'سرمه‌ای',value:'#1e3a8a'},
+            {name:'یاسی',value:'#a855f7'},{name:'طلایی',value:'#b45309'}
+        ];
+        let selectedProfileBanner = 'none';
+        let selectedProfileNameColor = '#334155';
+        function profileBannerBackground(id) {
+            if(id==='ocean') id='none';
+            const item = profileTextures.find(x=>x.id===id);
+            return item && item.id!=='none' ? item.bg : 'transparent';
+        }
+        function applyProfileAppearance() {
+            const hero=document.getElementById('profile-hero');
+            if(hero) {
+                hero.style.background=profileBannerBackground(selectedProfileBanner);
+                hero.classList.toggle('texture-empty',selectedProfileBanner==='none');
+            }
+            const name=document.getElementById('profile-name-input');
+            if(name) name.style.color=selectedProfileNameColor;
+        }
+        function renderProfileAppearanceChoices() {
+            const textures=document.getElementById('profile-texture-grid');
+            const colors=document.getElementById('profile-name-colors');
+            if(!textures || !colors) return;
+            textures.innerHTML=profileTextures.map((t,i)=>`<button type="button" class="texture-choice ${t.id===selectedProfileBanner?'selected':''}" data-texture="${t.id}" aria-label="تکسچر ${i+1}" title="تکسچر ${i+1}" style="background:${t.id==='none'?'linear-gradient(135deg,#fff,#f1f5f9)':t.bg}"></button>`).join('');
+            colors.innerHTML=profileNameColors.map(c=>`<button type="button" class="name-color-choice ${c.value===selectedProfileNameColor?'selected':''}" title="${c.name}" aria-label="${c.name}" data-name-color="${c.value}" style="background:${c.value}"></button>`).join('');
+            textures.querySelectorAll('[data-texture]').forEach(el=>el.addEventListener('click',()=>{
+                selectedProfileBanner=el.dataset.texture; renderProfileAppearanceChoices(); applyProfileAppearance();
+            }));
+            colors.querySelectorAll('[data-name-color]').forEach(el=>el.addEventListener('click',()=>{
+                selectedProfileNameColor=el.dataset.nameColor; renderProfileAppearanceChoices(); applyProfileAppearance();
+            }));
+        }
+        function openProfileCustomize() {
+            renderProfileAppearanceChoices();
+            document.getElementById('profile-customize-sheet').style.display='flex';
+        }
+        function closeProfileCustomize() { document.getElementById('profile-customize-sheet').style.display='none'; }
+        async function saveProfileAppearance() {
+            applyProfileAppearance();
+            closeProfileCustomize();
+            await saveProfile();
+        }
+
         async function saveProfile() {
             const role = localStorage.getItem('khatmin_user');
             const name = document.getElementById('profile-name-input').value;
             const bio = document.getElementById('profile-bio').value;
             
             const profile = {
-                name, bio, avatar: currentAvatarBase64, badge: selectedBadgeId
+                name, bio, avatar: currentAvatarBase64, badge: selectedBadgeId,
+                banner: selectedProfileBanner, name_color: selectedProfileNameColor
             };
             
             localStorage.setItem(`khatmin_profile_${role}`, JSON.stringify(profile));
             try {
                 if (!databaseReady) initSupabase();
                 await dbUpsertProfile(role, profile);
-                alert('پروفایل با موفقیت در دیتابیس ذخیره شد!');
+                showProfileToast('تغییرات شما با موفقیت ثبت شد');
             } catch (error) {
                 console.error(error);
-                alert('پروفایل در دستگاه ذخیره شد، اما اتصال به دیتابیس برقرار نشد.');
+                showProfileToast('تغییرات در دستگاه ذخیره شد؛ اتصال دیتابیس ناموفق بود', true);
             }
         }
 
@@ -3708,72 +4131,41 @@
         }
 
         function renderStudentExams() {
-            const list = document.getElementById('student-exam-list');
-            list.innerHTML = '';
-            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
-            let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
-            
-            if (exams.length === 0) {
-                list.innerHTML = '<div style="text-align:center; color:#64748b;">آزمونی موجود نیست.</div>';
-                return;
-            }
+            const activeList = document.getElementById('student-active-exam-list');
+            const pastList = document.getElementById('student-exam-list');
+            activeList.innerHTML = '';
+            pastList.innerHTML = '';
+            const exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
+            const submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
 
             exams.forEach(exam => {
                 const hasTaken = submissions.find(s => s.examId === exam.id && s.studentId === 'KHATI');
                 const card = document.createElement('div');
                 card.className = 'item-card';
-                
-                if (hasTaken) {
-                    let statusText = '';
-                    let statusColor = '';
-                    let actionBtn = '';
-
-                    if (hasTaken.type === 'mc') {
-                        statusText = 'تصحیح خودکار';
-                        statusColor = '#16a34a';
-                    } else if (hasTaken.status === 'pending') {
-                        statusText = 'در انتظار تصحیح';
-                        statusColor = '#f59e0b';
-                    } else if (hasTaken.status === 'graded') {
-                        statusText = `نمره: ${hasTaken.finalScore} از 20`;
-                        statusColor = '#16a34a';
-                        if (!hasTaken.appealed) {
-                            actionBtn = `<button class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem; width: auto; margin: 0; background: #ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`;
-                        } else {
-                            actionBtn = `<span style="color: #64748b; font-size: 0.75rem;">اعتراض ثبت شده</span>`;
-                        }
-                    } else if (hasTaken.status === 'appealed') {
-                        statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore})`;
-                        statusColor = '#3b82f6';
-                    }
-
-                    card.innerHTML = `
-                        <div class="item-info">
-                            <div class="item-icon" style="background:#dcfce7; color:#16a34a;"><i class="fas fa-check"></i></div>
-                            <div>
-                                <div class="item-title">${exam.title}</div>
-                                <div style="font-size: 0.8rem; color: ${statusColor}; font-weight: bold;">${statusText}</div>
-                            </div>
-                        </div>
-                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
-                            ${actionBtn}
-                        </div>
-                    `;
-                } else {
+                if (!hasTaken) {
                     card.onclick = () => startExam(exam.id);
-                    card.innerHTML = `
-                        <div class="item-info">
-                            <div class="item-icon" style="background:#e0e7ff; color:#4f46e5;"><i class="fas fa-pen"></i></div>
-                            <div>
-                                <div class="item-title">${exam.title}</div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">${exam.type === 'mc' ? 'چند گزینه‌ای' : 'تشریحی'} | ${exam.time} دقیقه</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-left" style="color:#cbd5e1;"></i>
-                    `;
+                    card.innerHTML = `<div class="item-info"><div class="item-icon" style="background:#e0e7ff;color:#4f46e5;"><i class="fas fa-pen"></i></div><div><div class="item-title">${exam.title}</div><div style="font-size:.8rem;color:var(--text-muted);">${exam.type === 'mc' ? 'چند گزینه‌ای' : 'تشریحی'} | ${exam.time} دقیقه</div></div></div><i class="fas fa-chevron-left" style="color:#cbd5e1;"></i>`;
+                    activeList.appendChild(card);
+                    return;
                 }
-                list.appendChild(card);
+                let statusText = '', statusColor = '', actionBtn = '';
+                if (hasTaken.type === 'mc') {
+                    statusText = `نمره: ${hasTaken.finalScore} از 20`; statusColor = '#16a34a';
+                } else if (hasTaken.status === 'pending') {
+                    statusText = 'در انتظار تصحیح'; statusColor = '#f59e0b';
+                } else if (hasTaken.status === 'graded') {
+                    statusText = `نمره: ${hasTaken.finalScore} از 20`; statusColor = '#16a34a';
+                    actionBtn = !hasTaken.appealed
+                        ? `<button class="btn-primary" style="padding:4px 8px;font-size:.75rem;width:auto;margin:0;background:#ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`
+                        : `<span style="color:#64748b;font-size:.75rem;">اعتراض ثبت شده</span>`;
+                } else if (hasTaken.status === 'appealed') {
+                    statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore})`; statusColor = '#3b82f6';
+                }
+                card.innerHTML = `<div class="item-info"><div class="item-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check"></i></div><div><div class="item-title">${exam.title}</div><div style="font-size:.8rem;color:${statusColor};font-weight:bold;">${statusText}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">${actionBtn}</div>`;
+                pastList.appendChild(card);
             });
+            if (!exams.length) activeList.innerHTML = '<div style="text-align:center;color:#64748b;padding:15px;">آزمونی موجود نیست.</div>';
+            if (!pastList.children.length) pastList.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:15px;">هنوز در آزمونی شرکت نکرده‌ای.</div>';
         }
 
         async function appealGrade(submissionId) {
@@ -4031,341 +4423,96 @@
         // ==================== نمودار پیشرفت (دانش آموز) ====================
         let progressChartInstance = null;
         let chartAnimationFrame = null;
+        let progressChartType = 'line';
+
+        function toggleProgressChart() {
+            progressChartType = progressChartType === 'line' ? 'bar' : 'line';
+            const button = document.getElementById('chart-type-toggle');
+            if (button) {
+                button.innerHTML = progressChartType === 'line' ? '<i class="fas fa-chart-bar"></i>' : '<i class="fas fa-chart-line"></i>';
+                button.title = progressChartType === 'line' ? 'تبدیل به نمودار ستونی' : 'تبدیل به نمودار خطی';
+                button.setAttribute('aria-label', button.title);
+            }
+            renderProgressChart();
+        }
 
         function renderProgressChart() {
             const canvas = document.getElementById('progressChart');
-            if (!canvas) return;
+            if (!canvas || !window.Chart) return;
             const container = canvas.parentElement;
-
-            if (progressChartInstance) {
-                progressChartInstance.destroy();
-                progressChartInstance = null;
-            }
-            if (chartAnimationFrame) {
-                cancelAnimationFrame(chartAnimationFrame);
-                chartAnimationFrame = null;
-            }
-            container.querySelectorAll('.chart-average-badge, .chart-empty-state').forEach(el => el.remove());
-
+            if (progressChartInstance) { progressChartInstance.destroy(); progressChartInstance = null; }
+            if (chartAnimationFrame) { cancelAnimationFrame(chartAnimationFrame); chartAnimationFrame = null; }
+            container.querySelectorAll('.chart-empty-state').forEach(el => el.remove());
+            const avgValue = document.getElementById('chart-average-value');
+            const avgCaption = document.getElementById('chart-average-caption');
+            const completionRing = document.getElementById('chart-completion-ring');
+            const completionCount = document.getElementById('chart-completion-count');
+            const countValue = document.getElementById('chart-exam-count');
             const submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
             const exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
-
-            const studentSubs = submissions
-                .filter(s => s.studentId === 'KHATI')
-                .sort((a, b) => a.id - b.id);
-
-            const labels = [];
-            const scores = [];
-            studentSubs.forEach((sub, i) => {
+            const allStudentSubs = submissions.filter(x => x.studentId === 'KHATI');
+            const studentSubs = allStudentSubs.filter(x => x.type === 'mc' || x.status === 'graded').sort((a,b) => a.id-b.id);
+            const takenExamIds = new Set(allStudentSubs.map(x => String(x.examId)).filter(x => x && x !== 'undefined' && x !== 'null'));
+            const takenCount = Math.min(exams.length, takenExamIds.size);
+            const completionPercent = exams.length ? Math.round(takenCount / exams.length * 100) : 0;
+            if (completionRing) { completionRing.style.setProperty('--progress', `${completionPercent}%`); completionRing.setAttribute('aria-label', `${takenCount} از ${exams.length} آزمون شرکت‌شده`); }
+            if (completionCount) completionCount.textContent = `${takenCount.toLocaleString('fa-IR')} از ${exams.length.toLocaleString('fa-IR')}`;
+            const labels = [], scores = [];
+            studentSubs.forEach((sub,i) => {
                 const exam = exams.find(e => e.id === sub.examId);
-                labels.push(exam ? exam.title : `آزمون ${i + 1}`);
-                scores.push(Number(sub.finalScore) || Number(sub.rawScore) || 0);
+                labels.push(exam ? exam.title : (sub.examTitle || `آزمون ${i+1}`));
+                scores.push(Math.max(0, Math.min(20, Number(sub.finalScore) || 0)));
             });
-
-            if (scores.length === 0) {
+            if (countValue) countValue.textContent = exams.length.toLocaleString('fa-IR');
+            if (!scores.length) {
+                if (avgValue) avgValue.textContent = '—';
+                if (avgCaption) avgCaption.textContent = 'با هر آزمون، پیشرفتت را دنبال کن';
                 const empty = document.createElement('div');
                 empty.className = 'chart-empty-state';
-                empty.innerHTML = `
-                    <i class="fas fa-chart-line"></i>
-                    <div>هنوز آزمونی شرکت نکردی!</div>
-                    <div style="font-size:0.78rem; opacity:0.7;">نمراتت اینجا به‌صورت نمودار نمایش داده می‌شود</div>
-                `;
+                empty.innerHTML = '<i class="fas fa-chart-line"></i><div>هنوز نمره‌ای برای نمایش وجود ندارد!</div><div style="font-size:.78rem;opacity:.7;">پس از شرکت و ثبت نمره، نمودار اینجا ساخته می‌شود</div>';
                 container.appendChild(empty);
                 return;
             }
-
-            const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-            const badge = document.createElement('div');
-            badge.className = 'chart-average-badge';
-            badge.innerHTML = `<i class="fas fa-star"></i> میانگین: ${avg.toFixed(1)}`;
-            container.appendChild(badge);
-
+            const avg = scores.reduce((a,b)=>a+b,0)/scores.length;
+            if (avgValue) avgValue.textContent = avg.toFixed(2);
+            if (avgCaption) avgCaption.textContent = `${scores.length} نمره ثبت‌شده`;
             const ctx = canvas.getContext('2d');
-
-            const fillGradient = ctx.createLinearGradient(0, 0, 0, 290);
-            fillGradient.addColorStop(0,    'rgba(139, 92, 246, 0.55)');
-            fillGradient.addColorStop(0.5,  'rgba(99, 102, 241, 0.18)');
-            fillGradient.addColorStop(1,    'rgba(99, 102, 241, 0)');
-
-            const strokeGradient = ctx.createLinearGradient(0, 0, 600, 0);
-            strokeGradient.addColorStop(0,   '#6366f1');
-            strokeGradient.addColorStop(0.5, '#a855f7');
-            strokeGradient.addColorStop(1,   '#ec4899');
-
-            const confetti = [];
-            function spawnConfetti(chart) {
-                const colors = ['#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#f472b6', '#a855f7'];
-                for (let i = 0; i < 45; i++) {
-                    confetti.push({
-                        x: Math.random() * chart.width,
-                        y: -20 - Math.random() * 120,
-                        vx: (Math.random() - 0.5) * 1.6,
-                        vy: 1.4 + Math.random() * 2.2,
-                        rot: Math.random() * 360,
-                        rotSpeed: (Math.random() - 0.5) * 9,
-                        color: colors[Math.floor(Math.random() * colors.length)],
-                        size: 4 + Math.random() * 5,
-                        life: 0,
-                        maxLife: 300 + Math.random() * 200
-                    });
-                }
-            }
-
-            const chartEffectsPlugin = {
-                id: 'chartEffectsPlugin',
-
-                beforeDraw(chart) {
-                    const c = chart.ctx;
-                    const w = chart.width;
-                    const h = chart.height;
-                    const t = performance.now() / 1000;
-
-                    c.save();
-                    const x1 = w * (0.30 + Math.sin(t * 0.4) * 0.15);
-                    const y1 = h * (0.30 + Math.cos(t * 0.35) * 0.15);
-                    const g1 = c.createRadialGradient(x1, y1, 0, x1, y1, w * 0.6);
-                    g1.addColorStop(0, 'rgba(139, 92, 246, 0.16)');
-                    g1.addColorStop(1, 'rgba(139, 92, 246, 0)');
-                    c.fillStyle = g1;
-                    c.fillRect(0, 0, w, h);
-
-                    const x2 = w * (0.70 + Math.cos(t * 0.5) * 0.15);
-                    const y2 = h * (0.60 + Math.sin(t * 0.42) * 0.15);
-                    const g2 = c.createRadialGradient(x2, y2, 0, x2, y2, w * 0.55);
-                    g2.addColorStop(0, 'rgba(236, 72, 153, 0.13)');
-                    g2.addColorStop(1, 'rgba(236, 72, 153, 0)');
-                    c.fillStyle = g2;
-                    c.fillRect(0, 0, w, h);
-
-                    const x3 = w * (0.5 + Math.sin(t * 0.3 + 2) * 0.25);
-                    const y3 = h * (0.7 + Math.cos(t * 0.45) * 0.2);
-                    const g3 = c.createRadialGradient(x3, y3, 0, x3, y3, w * 0.4);
-                    g3.addColorStop(0, 'rgba(59, 130, 246, 0.10)');
-                    g3.addColorStop(1, 'rgba(59, 130, 246, 0)');
-                    c.fillStyle = g3;
-                    c.fillRect(0, 0, w, h);
-                    c.restore();
-                },
-
-                afterDatasetsDraw(chart) {
-                    const c = chart.ctx;
-                    const meta = chart.getDatasetMeta(0);
-                    const data = chart.data.datasets[0].data;
-                    const t = performance.now() / 1000;
-
-                    meta.data.forEach((point, i) => {
-                        const pulse = (Math.sin(t * 2 + i * 0.7) + 1) / 2;
-                        const radius = 10 + pulse * 16;
-                        c.save();
-                        const grad = c.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius);
-                        grad.addColorStop(0, `rgba(139, 92, 246, ${0.42 * (1 - pulse)})`);
-                        grad.addColorStop(1, 'rgba(139, 92, 246, 0)');
-                        c.fillStyle = grad;
-                        c.beginPath();
-                        c.arc(point.x, point.y, radius, 0, Math.PI * 2);
-                        c.fill();
-                        c.restore();
-
-                        for (let p = 0; p < 3; p++) {
-                            const angle = t * 1.1 + i * 1.7 + p * (Math.PI * 2 / 3);
-                            const dist = 20 + Math.sin(t * 1.6 + p) * 4;
-                            const px = point.x + Math.cos(angle) * dist;
-                            const py = point.y + Math.sin(angle) * dist;
-
-                            const colors = [
-                                'rgba(236, 72, 153,',
-                                'rgba(139, 92, 246,',
-                                'rgba(59, 130, 246,'
-                            ];
-                            const col = colors[p % 3];
-
-                            c.save();
-                            c.fillStyle = col + (0.75 + Math.sin(t * 3 + p) * 0.25) + ')';
-                            c.shadowColor = col + '0.9)';
-                            c.shadowBlur = 10;
-                            c.beginPath();
-                            c.arc(px, py, 2.2, 0, Math.PI * 2);
-                            c.fill();
-                            c.restore();
-                        }
-
-                        const float = Math.sin(t * 1.5 + i * 0.8) * 3;
-                        const text = String(data[i]);
-                        c.save();
-                        c.font = 'bold 11px Vazirmatn, sans-serif';
-                        const tw = c.measureText(text).width;
-                        const pillW = tw + 16;
-                        const pillH = 20;
-                        const px = point.x - pillW / 2;
-                        const py = point.y - 32 + float;
-
-                        const pillGrad = c.createLinearGradient(px, py, px + pillW, py + pillH);
-                        pillGrad.addColorStop(0, 'rgba(99, 102, 241, 0.96)');
-                        pillGrad.addColorStop(1, 'rgba(236, 72, 153, 0.96)');
-
-                        c.fillStyle = pillGrad;
-                        c.shadowColor = 'rgba(139, 92, 246, 0.65)';
-                        c.shadowBlur = 12;
-
-                        const r = 10;
-                        c.beginPath();
-                        c.moveTo(px + r, py);
-                        c.lineTo(px + pillW - r, py);
-                        c.quadraticCurveTo(px + pillW, py, px + pillW, py + r);
-                        c.lineTo(px + pillW, py + pillH - r);
-                        c.quadraticCurveTo(px + pillW, py + pillH, px + pillW - r, py + pillH);
-                        c.lineTo(px + r, py + pillH);
-                        c.quadraticCurveTo(px, py + pillH, px, py + pillH - r);
-                        c.lineTo(px, py + r);
-                        c.quadraticCurveTo(px, py, px + r, py);
-                        c.closePath();
-                        c.fill();
-
-                        c.shadowBlur = 0;
-                        c.fillStyle = '#ffffff';
-                        c.textAlign = 'center';
-                        c.textBaseline = 'middle';
-                        c.fillText(text, point.x, py + pillH / 2);
-                        c.restore();
-                    });
-                },
-
-                afterDraw(chart) {
-                    const c = chart.ctx;
-                    const h = chart.height;
-                    for (let i = confetti.length - 1; i >= 0; i--) {
-                        const p = confetti[i];
-                        p.x  += p.vx;
-                        p.y  += p.vy;
-                        p.vy += 0.05;
-                        p.rot += p.rotSpeed;
-                        p.life++;
-
-                        if (p.y > h + 30 || p.life > p.maxLife) {
-                            confetti.splice(i, 1);
-                            continue;
-                        }
-
-                        c.save();
-                        c.translate(p.x, p.y);
-                        c.rotate(p.rot * Math.PI / 180);
-                        c.fillStyle = p.color;
-                        c.globalAlpha = Math.max(0, 1 - p.life / p.maxLife);
-                        c.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-                        c.restore();
-                    }
-                }
-            };
-
-            let lastDraw = 0;
-            const animateLoop = (ts) => {
-                if (!progressChartInstance || !canvas.isConnected) return;
-                const pane = document.getElementById('tab-content-exam');
-                if (pane && pane.classList.contains('active') && ts - lastDraw > 33) {
-                    progressChartInstance.draw();
-                    lastDraw = ts;
-                }
-                chartAnimationFrame = requestAnimationFrame(animateLoop);
-            };
-
+            const fill = ctx.createLinearGradient(0,0,0,280);
+            fill.addColorStop(0,'rgba(129,140,248,.42)');
+            fill.addColorStop(1,'rgba(236,72,153,.08)');
+            const isBar = progressChartType === 'bar';
             progressChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: 'نمره',
-                        data: scores,
-                        borderColor: strokeGradient,
-                        backgroundColor: fillGradient,
-                        borderWidth: 4,
-                        fill: true,
-                        tension: 0.45,
-                        pointRadius: 7,
-                        pointHoverRadius: 13,
-                        pointBackgroundColor: '#ffffff',
-                        pointBorderColor: '#8b5cf6',
-                        pointBorderWidth: 3,
-                        pointHoverBackgroundColor: '#ec4899',
-                        pointHoverBorderColor: '#ffffff',
-                        pointHoverBorderWidth: 4,
-                        pointHitRadius: 25,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: {
-                        duration: 2200,
-                        easing: 'easeOutQuart',
+                type: progressChartType,
+                data:{ labels, datasets:[{
+                    label:'نمره', data:scores,
+                    borderColor: isBar ? '#8b5cf6' : '#818cf8',
+                    backgroundColor: isBar ? scores.map((_,i) => {
+                        const g = ctx.createLinearGradient(0,0,0,300);
+                        g.addColorStop(0, i%2 ? '#ec4899' : '#8b5cf6');
+                        g.addColorStop(1, i%2 ? '#f9a8d4' : '#c4b5fd');
+                        return g;
+                    }) : fill,
+                    borderWidth: isBar ? 0 : 2.8,
+                    borderRadius: isBar ? 12 : 0,
+                    borderSkipped: false, fill: !isBar, tension:.38,
+                    pointRadius: isBar ? 0 : 4, pointHoverRadius:6,
+                    pointBackgroundColor:'#fff', pointBorderColor:'#818cf8',
+                    pointBorderWidth:2, maxBarThickness:42
+                }]},
+                options:{
+                    responsive:true, maintainAspectRatio:false,
+                    animation:{duration:850,easing:'easeOutQuart'},
+                    interaction:{intersect:false,mode:'index'},
+                    plugins:{
+                        legend:{display:false},
+                        tooltip:{displayColors:false,backgroundColor:'rgba(30,27,75,.92)',padding:12,cornerRadius:12,callbacks:{label:c=>`نمره: ${c.parsed.y} از ۲۰`}}
                     },
-                    animations: {
-                        x: { duration: 1000, easing: 'easeOutQuart' },
-                        y: {
-                            from: (c) => c.chart.scales.y.getPixelForValue(0),
-                            duration: 1800,
-                            easing: 'easeOutElastic',
-                        }
-                    },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index',
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.94)',
-                            titleColor: '#ffffff',
-                            bodyColor: '#e0e7ff',
-                            padding: 14,
-                            cornerRadius: 14,
-                            borderColor: 'rgba(139, 92, 246, 0.6)',
-                            borderWidth: 1.5,
-                            displayColors: false,
-                            titleFont: { family: 'Vazirmatn', size: 13, weight: 'bold' },
-                            bodyFont: { family: 'Vazirmatn', size: 12 },
-                            callbacks: {
-                                label: (c) => `نمره: ${c.parsed.y} از 20`,
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 20,
-                            grid: {
-                                color: 'rgba(99, 102, 241, 0.08)',
-                                drawBorder: false,
-                            },
-                            ticks: {
-                                color: '#94a3b8',
-                                font: { family: 'Vazirmatn', size: 11 },
-                                callback: (v) => v + ' / 20',
-                                stepSize: 5,
-                            }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: {
-                                color: '#94a3b8',
-                                font: { family: 'Vazirmatn', size: 10, weight: '600' },
-                                maxRotation: 0,
-                                autoSkip: false,
-                            }
-                        }
+                    scales:{
+                        y:{beginAtZero:true,max:20,grid:{color:'rgba(148,163,184,.14)',drawBorder:false},ticks:{stepSize:5,color:'#94a3b8',font:{family:'Vazirmatn'}}},
+                        x:{grid:{display:false},ticks:{color:'#94a3b8',font:{family:'Vazirmatn'},maxRotation:0,autoSkip:true,maxTicksLimit:6}}
                     }
-                },
-                plugins: [chartEffectsPlugin]
-            });
-
-            setTimeout(() => {
-                if (progressChartInstance) {
-                    spawnConfetti(progressChartInstance);
                 }
-            }, 2200);
-
-            setTimeout(() => {
-                chartAnimationFrame = requestAnimationFrame(animateLoop);
-            }, 2300);
+            });
         }
 
         document.getElementById('nav-exam').addEventListener('click', () => {
@@ -4421,6 +4568,8 @@
                         bio: row.bio || '',
                         avatar: row.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || row.role)}&background=random&color=fff&bold=true`,
                         badge: row.badge || 'none',
+                        banner: row.banner || 'none',
+                        name_color: row.name_color || '#334155',
                         last_seen: row.last_seen || null
                     };
                     profiles[row.role] = profile;
@@ -4694,7 +4843,7 @@
                     <div class="chat-avatar online" style="background-image:url('${otherProfile.avatar}');"></div>
                     <div class="chat-list-item-info">
                         <div class="chat-list-item-name">
-                            <span>${escapeHtml(otherProfile.name)}</span>
+                            <span style="color:${escapeHtml(otherProfile.name_color || '#334155')}">${escapeHtml(otherProfile.name)}</span>
                             <span class="chat-list-badge"></span>
                         </div>
                         <div class="chat-list-item-preview">${escapeHtml(formatLastSeen(otherProfile.last_seen))}</div>
@@ -4731,6 +4880,7 @@
                 avatarEl.innerHTML = '<i class="fas fa-bookmark"></i>';
                 avatarEl.classList.remove('online');
                 document.getElementById('chat-contact-name').textContent = 'پیام‌های ذخیره شده';
+                document.getElementById('chat-contact-name').style.color = '#334155';
                 renderBadgeOn(document.getElementById('chat-contact-badge'), 'none');
                 document.getElementById('chat-contact-status').textContent = 'یادداشت شخصی';
             } else {
@@ -4739,6 +4889,7 @@
                 avatarEl.innerHTML = '';
                 avatarEl.classList.remove('online');
                 document.getElementById('chat-contact-name').textContent = profile.name;
+                document.getElementById('chat-contact-name').style.color = profile.name_color || '#334155';
                 renderBadgeOn(document.getElementById('chat-contact-badge'), profile.badge);
                 document.getElementById('chat-contact-status').textContent = formatLastSeen(profile.last_seen);
             }
@@ -5225,15 +5376,29 @@
             }
         }
 
-        function openContactProfile() {
-            if (!currentChatTarget) return;
-            const targetRole = currentChatTarget === 'self' ? getMyRole() : currentChatTarget;
-            const profile = getProfileForRole(targetRole);
-
-            document.getElementById('cp-avatar').src = profile.avatar;
-            document.getElementById('cp-name').textContent = profile.name;
+        function paintContactProfile(profile) {
+            const avatar = document.getElementById('cp-avatar');
+            const name = document.getElementById('cp-name');
+            const banner = document.getElementById('cp-banner');
+            if (avatar) avatar.src = profile.avatar || '';
+            if (name) {
+                name.textContent = profile.name || '';
+                name.style.color = profile.name_color || '#334155';
+            }
+            if (banner) {
+                banner.style.background = profileBannerBackground(profile.banner || 'none');
+                banner.style.backgroundSize = 'cover';
+                banner.style.backgroundPosition = 'center';
+            }
             renderBadgeOn(document.getElementById('cp-badge'), profile.badge);
             document.getElementById('cp-bio').textContent = profile.bio || 'بیوگرافی ثبت نشده.';
+        }
+
+        function openContactProfile() {
+            if (!currentChatTarget) return;
+            const targetRole = currentChatTarget === 'self' ? getMyRole() : normalizeChatRole(currentChatTarget);
+            const profile = getProfileForRole(targetRole);
+            paintContactProfile(profile);
 
             const myRole = getMyRole();
             const messages = getMessages();
@@ -5242,7 +5407,7 @@
                 msgCount = messages.filter(m => m.from === myRole && m.to === myRole).length;
                 document.getElementById('cp-stats').innerHTML = `
                     <div><strong>${msgCount}</strong>یادداشت</div>
-                    <div><strong>${currentChatTarget === 'self' ? 'شخصی' : '—'}</strong>نوع چت</div>
+                    <div><strong>شخصی</strong>نوع چت</div>
                 `;
             } else {
                 msgCount = messages.filter(m =>
@@ -5255,6 +5420,39 @@
             }
 
             document.getElementById('chat-profile-modal').classList.add('open');
+
+            // ابتدا نسخه محلی فوراً نشان داده می‌شود؛ سپس اطلاعات تازه مخاطب از دیتابیس می‌آید.
+            // این کار مانع نمایش اطلاعات قدیمی cache ده‌دقیقه‌ای می‌شود.
+            if (currentChatTarget !== 'self') {
+                (async () => {
+                    try {
+                        if (!databaseReady) initSupabase();
+                        if (!databaseReady) return;
+                        const fresh = await dbFetchProfiles(targetRole);
+                        if (!fresh) return;
+                        const latestProfile = {
+                            name: fresh.name || targetRole,
+                            bio: fresh.bio || '',
+                            avatar: fresh.avatar || profile.avatar,
+                            badge: fresh.badge || 'none',
+                            banner: fresh.banner || 'none',
+                            name_color: fresh.name_color || '#334155',
+                            last_seen: fresh.last_seen || null
+                        };
+                        setLocal(`khatmin_profile_${targetRole}`, latestProfile);
+                        const cached = getLocal('khatmin_chat_profiles_cache', {});
+                        cached.profiles = cached.profiles || {};
+                        cached.profiles[targetRole] = latestProfile;
+                        cached.savedAt = Date.now();
+                        setLocal('khatmin_chat_profiles_cache', cached);
+                        if (document.getElementById('chat-profile-modal').classList.contains('open') &&
+                            currentChatTarget === targetRole) paintContactProfile(latestProfile);
+                        renderChatList();
+                    } catch (error) {
+                        console.warn('Contact profile refresh failed:', error);
+                    }
+                })();
+            }
         }
 
         function closeContactProfile() {
@@ -5265,8 +5463,92 @@
         let pyodideInstance = null;
         let pyodideLoadingPromise = null;
 
+        let pythonEditor = null;
+        let pythonEditorInitPromise = null;
+        let pythonFallbackIndentReady = false;
+
+        function registerPythonHints() {
+            if (!window.CodeMirror || CodeMirror.__khatminPythonHints) return;
+            CodeMirror.__khatminPythonHints = true;
+            const words = ('and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield abs all any ascii bin bool bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval filter float format frozenset getattr hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip').split(' ');
+            CodeMirror.registerHelper('hint', 'python', function(cm) {
+                const cur = cm.getCursor();
+                const token = cm.getTokenAt(cur);
+                const start = token.start;
+                const current = token.string.slice(0, Math.max(0, cur.ch - start));
+                const identifiers = (cm.getValue().match(/[A-Za-z_][A-Za-z0-9_]*/g) || []);
+                const candidates = Array.from(new Set(words.concat(identifiers)));
+                const list = candidates.filter(w => w !== current && w.toLowerCase().startsWith(current.toLowerCase())).sort();
+                return { list, from: CodeMirror.Pos(cur.line, start), to: CodeMirror.Pos(cur.line, cur.ch) };
+            });
+        }
+
+        function initPythonFallbackIndent() {
+            const textarea = document.getElementById('python-input');
+            if (!textarea || pythonFallbackIndentReady) return;
+            pythonFallbackIndentReady = true;
+            textarea.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' || window.CodeMirror) return;
+                const start = textarea.selectionStart;
+                const before = textarea.value.slice(0, start);
+                const line = before.slice(before.lastIndexOf('\n') + 1);
+                const indent = (line.match(/^\s*/) || [''])[0].length;
+                const block = /^\s*(if|elif|else|for|while|def|class|try|except|finally|with|async\s+def)\b.*:\s*(#.*)?$/.test(line);
+                const spaces = ' '.repeat(indent + (block ? 4 : 0));
+                event.preventDefault();
+                textarea.setRangeText('\n' + spaces, start, textarea.selectionEnd, 'end');
+            });
+        }
+
+        function initPythonEditor() {
+            if (pythonEditor || !window.CodeMirror) return Promise.resolve(pythonEditor);
+            if (pythonEditorInitPromise) return pythonEditorInitPromise;
+            registerPythonHints();
+            pythonEditorInitPromise = new Promise(resolve => {
+                const textarea = document.getElementById('python-input');
+                if (!textarea) return resolve(null);
+                pythonEditor = CodeMirror.fromTextArea(textarea, {
+                    mode: { name: 'python', version: 3, singleLineStringErrors: false },
+                    theme: 'material-darker', lineNumbers: true, styleActiveLine: true,
+                    matchBrackets: true, autoCloseBrackets: true, indentUnit: 4,
+                    tabSize: 4, indentWithTabs: false, smartIndent: true,
+                    electricChars: true, lineWrapping: false,
+                    extraKeys: {
+                        'Tab': cm => cm.somethingSelected() ? cm.indentSelection('add') : cm.replaceSelection('    ', 'end'),
+                        'Shift-Tab': cm => cm.indentSelection('subtract'),
+                        'Ctrl-Enter': () => runPython(),
+                        'Cmd-Enter': () => runPython(),
+                        'Ctrl-Space': cm => cm.showHint({ hint: CodeMirror.hint.python, completeSingle: false }),
+                        'Cmd-Space': cm => cm.showHint({ hint: CodeMirror.hint.python, completeSingle: false }),
+                        'Enter': cm => {
+                            const cur = cm.getCursor();
+                            const line = cm.getLine(cur.line).slice(0, cur.ch);
+                            if (/^\s*(if|elif|else|for|while|def|class|try|except|finally|with|async\s+def)\b.*:\s*(#.*)?$/.test(line)) {
+                                const base = (line.match(/^\s*/) || [''])[0].length;
+                                cm.replaceSelection('\n' + ' '.repeat(base + 4), 'end');
+                            } else {
+                                cm.execCommand('newlineAndIndent');
+                            }
+                        }
+                    }
+                });
+                pythonEditor.setSize('100%', '100%');
+                pythonEditor.refresh();
+                resolve(pythonEditor);
+            });
+            return pythonEditorInitPromise;
+        }
+
+        function getPythonCode() {
+            return pythonEditor ? pythonEditor.getValue() : (document.getElementById('python-input')?.value || '');
+        }
+
         function openPython() {
             document.getElementById('python-page').classList.add('open');
+            setTimeout(() => {
+                if (window.CodeMirror) initPythonEditor().then(cm => cm && cm.refresh());
+                else initPythonFallbackIndent();
+            }, 60);
         }
         function closePython() {
             document.getElementById('python-page').classList.remove('open');
@@ -5305,10 +5587,49 @@
             }
         }
 
+        async function debugPython() {
+            const output = document.getElementById('python-output');
+            const debugBtn = document.getElementById('debug-btn');
+            const code = getPythonCode();
+            if (!code.trim()) { output.textContent = 'کدی برای بررسی وجود ندارد.'; return; }
+            debugBtn.disabled = true;
+            const oldLabel = debugBtn.innerHTML;
+            debugBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال بررسی';
+            output.textContent = 'در حال بررسی ساختار و قواعد نحوی کد پایتون...\n';
+            try {
+                const py = await ensurePyodide();
+                py.globals.set('__khatmin_debug_source', code);
+                try {
+                    py.runPython("compile(__khatmin_debug_source, 'main.py', 'exec')");
+                    output.textContent = '✓ بررسی نحوی با موفقیت انجام شد.\n✓ ساختار کد برای اجرا معتبر است.\n\nنکته: خطاهای زمان اجرا (مثل مقداردهی یا ورودی نامعتبر) فقط هنگام اجرای برنامه مشخص می‌شوند؛ برای مشاهده آن‌ها دکمه «اجرا» را بزن.';
+                } catch (err) {
+                    const message = String(err.message || err);
+                    const lineMatch = message.match(/line (\d+)/i);
+                    const lineNo = lineMatch ? Number(lineMatch[1]) : null;
+                    const hints = [];
+                    if (/expected ':'/.test(message)) hints.push('احتمالاً انتهای دستور شرط، حلقه یا تعریف تابع به دونقطه (:) نیاز دارد.');
+                    if (/unexpected indent|unindent does not match|expected an indented block/i.test(message)) hints.push('فاصله‌گذاری ابتدای خطوط را بررسی کن؛ داخل بلوک معمولاً ۴ فاصله لازم است.');
+                    if (/never closed|was not closed|unexpected eof/i.test(message)) hints.push('احتمالاً یک پرانتز، کروشه یا کوتیشن بسته نشده است.');
+                    output.innerHTML = '';
+                    const title = document.createElement('span'); title.className = 'err';
+                    title.textContent = `✕ خطای نحوی${lineNo ? ` در خط ${lineNo}` : ''}:\n${message}\n`;
+                    output.appendChild(title);
+                    if (hints.length) { const help = document.createElement('span'); help.textContent = '\nپیشنهاد اصلاح:\n• ' + hints.join('\n• '); output.appendChild(help); }
+                    if (lineNo && pythonEditor) { pythonEditor.setCursor({ line: Math.max(0, lineNo - 1), ch: 0 }); pythonEditor.focus(); }
+                }
+            } catch (err) {
+                output.textContent = 'بررسی‌گر پایتون بارگذاری نشد: ' + (err.message || String(err)) + '\nاتصال اینترنت و بارگذاری Pyodide را بررسی کن.';
+            } finally {
+                try { pyodideInstance?.globals?.delete('__khatmin_debug_source'); } catch (_) {}
+                debugBtn.disabled = false;
+                debugBtn.innerHTML = oldLabel;
+            }
+        }
+
         async function runPython() {
             const output = document.getElementById('python-output');
             const runBtn = document.getElementById('run-btn');
-            const code = document.getElementById('python-input').value;
+            const code = getPythonCode();
 
             if (!code.trim()) {
                 output.textContent = 'کدی برای اجرا وجود ندارد.';
@@ -5346,7 +5667,14 @@
                     writeOut('(برنامه بدون خروجی اجرا شد)');
                 }
             } catch (err) {
-                writeOut('\n[خطا]\n' + (err.message || String(err)), true);
+                const rawError = err.message || String(err);
+                let friendly = rawError;
+                if (/SyntaxError/.test(rawError)) friendly = 'خطای نوشتاری پایتون؛ ساختار دستور یا نشانه‌گذاری را بررسی کن.\n' + rawError;
+                else if (/IndentationError|TabError/.test(rawError)) friendly = 'خطای تورفتگی؛ فاصله‌های ابتدای خطوط را یکدست کن (معمولاً ۴ فاصله برای هر بلوک).\n' + rawError;
+                else if (/NameError/.test(rawError)) friendly = 'نام یا متغیری که استفاده شده تعریف نشده است؛ املای نام و محل تعریف آن را بررسی کن.\n' + rawError;
+                else if (/ZeroDivisionError/.test(rawError)) friendly = 'تقسیم بر صفر انجام شده است؛ مقدار مقسوم‌علیه را بررسی کن.\n' + rawError;
+                else if (/TypeError/.test(rawError)) friendly = 'نوع داده‌ها با عملیاتی که انجام داده‌ای سازگار نیست.\n' + rawError;
+                writeOut('\n[خطا و راهنمای اصلاح]\n' + friendly, true);
             } finally {
                 runBtn.disabled = false;
                 runBtn.innerHTML = originalBtnHtml;
