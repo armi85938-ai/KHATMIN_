@@ -3250,6 +3250,8 @@
                             bio: dbProfile.bio || '',
                             avatar: dbProfile.avatar || '',
                             badge: dbProfile.badge || 'none',
+                            banner: dbProfile.banner || 'none',
+                            name_color: dbProfile.name_color || '#334155',
                             last_seen: dbProfile.last_seen || null
                         });
                     } else if (localProfile) {
@@ -3266,6 +3268,8 @@
                         bio: profile.bio || '',
                         avatar: profile.avatar || '',
                         badge: profile.badge || 'none',
+                        banner: profile.banner || 'none',
+                        name_color: profile.name_color || '#334155',
                         last_seen: profile.last_seen || null
                     });
                 });
