@@ -1200,6 +1200,34 @@
         .btn-success.disabled { background: #e2e8f0; color: var(--text-muted); cursor: not-allowed; }
 
         /* آزمون ها */
+        .exam-code-editor {
+            direction: ltr;
+            text-align: left;
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            min-height: 125px;
+            white-space: pre;
+            tab-size: 4;
+            background: #111827;
+            color: #e5e7eb;
+            border: 1px solid #334155;
+        }
+        .exam-question-code {
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            white-space: pre;
+            font-family: var(--font-code);
+            line-height: 1.7;
+            background: #111827;
+            color: #e5e7eb;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 10px 0 14px;
+        }
+
         .question-block {
             background: #f8fafc; border: 1px solid #e2e8f0;
             padding: 15px; border-radius: 15px; margin-bottom: 15px;
@@ -1237,16 +1265,13 @@
         .chart-summary-copy span { color:#64748b; font-size:.76rem; font-weight:700; }
         .chart-summary-copy strong { color:#4f46e5; font-size:1.55rem; line-height:1.35; font-weight:900; }
         .chart-summary-copy small { color:#94a3b8; font-size:.68rem; }
-        .chart-summary-ring { width:62px; height:62px; flex:0 0 62px; position:relative; isolation:isolate; border-radius:50%; display:flex; flex-direction:column; justify-content:center; align-items:center; background:conic-gradient(#8b5cf6 0 var(--progress,0%),rgba(139,92,246,.13) var(--progress,0%) 100%); box-shadow:0 5px 14px rgba(99,102,241,.12); color:#7c3aed; }
-        .chart-summary-ring::before { content:''; position:absolute; inset:4px; z-index:-1; border-radius:50%; background:linear-gradient(145deg,#fff,#f4f0ff); box-shadow:inset 0 2px 5px rgba(139,92,246,.08); }
-        .chart-summary-ring span { font-size:.82rem; font-weight:900; line-height:1.1; white-space:nowrap; }
-        .chart-summary-ring small { font-size:.52rem; color:#94a3b8; }
         .chart-summary-count { min-width:74px; padding-right:13px; border-right:1px solid rgba(139,92,246,.16); display:flex; flex-direction:column; align-items:center; gap:2px; }
         .chart-summary-count strong { font-size:1.35rem; line-height:1.3; color:#7c3aed; font-weight:900; }
         .chart-summary-count span { color:#64748b; font-size:.65rem; font-weight:700; white-space:nowrap; }
         .chart-type-toggle { position:absolute; z-index:8; top:50%; bottom:auto; right:14px; left:auto; transform:translateY(-50%); width:43px; height:43px; border:1px solid rgba(255,255,255,.95); border-radius:16px; display:grid; place-items:center; color:#fff; font-size:1.05rem; cursor:pointer; background:linear-gradient(145deg,#8b5cf6,#ec4899); box-shadow:0 8px 20px rgba(124,58,237,.28); transition:transform .25s,box-shadow .25s; }
         .chart-type-toggle:hover { transform:translateY(calc(-50% - 3px)) rotate(-5deg); box-shadow:0 12px 25px rgba(124,58,237,.35); }
         .chart-type-toggle:active { transform:translateY(-50%) scale(.92); }
+        #student-active-exam-list { margin-bottom: 14px; }
         #student-active-exam-list:empty::after { content:'فعلاً آزمون فعالی برای شرکت وجود ندارد.'; display:block; text-align:center; padding:18px; color:#94a3b8; background:#fff; border:1px dashed #cbd5e1; border-radius:18px; font-size:.85rem; }
         @media(max-width:420px) { .chart-summary-card { gap:8px; } .chart-summary-count { min-width:62px; padding-right:8px; } .chart-summary-count strong { font-size:1.15rem; } .chart-summary-count span { font-size:.58rem; } }
         .chart-container {
@@ -1259,6 +1284,8 @@
         }
         .chart-heading { position:relative; z-index:3; display:flex; justify-content:space-between; align-items:center; padding:0 5px 5px; color:#475569; font-weight:800; font-size:.82rem; }
         .chart-heading small { color:#a78bfa; font-size:.68rem; font-weight:700; }
+        .chart-heading-title { display:inline-flex; align-items:center; gap:8px; color:#475569; }
+        .chart-heading-title i { width:27px; height:27px; display:inline-grid; place-items:center; border-radius:10px; color:#fff; font-size:.82rem; background:linear-gradient(145deg,#8b5cf6,#d946ef); box-shadow:0 4px 11px rgba(139,92,246,.24); }
         .chart-container::before {
             content: '';
             position: absolute;
@@ -2401,15 +2428,8 @@
                 <div id="student-exam-view" style="display:none;">
                     <div class="section-title"><i class="fas fa-hourglass-half"></i> آزمون‌های فعال</div>
                     <div class="card-list" id="student-active-exam-list"></div>
-                    <div class="section-title" style="margin-top:24px;"><i class="fas fa-chart-line"></i> آمار و پیشرفت من</div>
-                    <div class="chart-summary-card" id="chart-summary" aria-live="polite">
-                        <div class="chart-summary-icon"><i class="fas fa-gauge-high"></i></div>
-                        <div class="chart-summary-copy"><span>میانگین نمرات</span><strong id="chart-average-value">—</strong><small id="chart-average-caption">با هر آزمون، پیشرفتت را دنبال کن</small></div>
-                        <div class="chart-summary-ring" id="chart-completion-ring" style="--progress:0%" role="img" aria-label="تعداد آزمون‌های شرکت‌شده"><span id="chart-completion-count">۰ از ۰</span><small>شرکت‌شده</small></div>
-                        <div class="chart-summary-count"><strong id="chart-exam-count">۰</strong><span>تعداد آزمون‌ها</span></div>
-                    </div>
+                    <div class="section-title"><i class="fas fa-chart-line" aria-hidden="true"></i> پیشرفت من</div>
                     <div class="chart-container">
-                        <div class="chart-heading"><span>روند پیشرفت</span><small>نمره‌ها از ۲۰</small></div>
                         <button class="chart-type-toggle" id="chart-type-toggle" type="button" onclick="toggleProgressChart()" aria-label="تغییر نوع نمودار" title="تبدیل به نمودار ستونی"><i class="fas fa-chart-bar"></i></button>
                         <div class="chart-canvas-wrap"><canvas id="progressChart"></canvas></div>
                     </div>
@@ -3383,13 +3403,15 @@
                 }
                 
                 loadProfile();
+                // تب پیش‌فرض را قبل از درخواست‌های شبکه فعال کن تا پاسخ دیرهنگام
+                // همگام‌سازی نتواند انتخاب کاربر را دوباره به جلسات برگرداند.
+                switchTab('book');
                 try {
                     if (!databaseReady) initSupabase();
                     if (databaseReady) await dbUpdateLastSeen(role);
                 } catch (error) {
                     console.warn('Last seen update failed:', error);
                 }
-                switchTab('book');
             }, 400);
         }
 
@@ -3960,6 +3982,11 @@
                     <button onclick="document.getElementById('q-block-${questionCount}').remove(); updateTotalScore();" style="background:none; border:none; color:red; cursor:pointer;"><i class="fas fa-trash"></i></button>
                 </div>
                 <textarea class="form-control q-text" placeholder="متن سوال را بنویسید... برای رفتن به خط بعدی Enter بزنید." style="margin-bottom: 10px;"></textarea>
+                <div style="margin: 10px 0;">
+                    <label style="display:flex;align-items:center;gap:7px;font-weight:700;margin-bottom:7px;"><i class="fas fa-code"></i> کد سوال (اختیاری)</label>
+                    <textarea class="form-control q-code exam-code-editor" dir="ltr" spellcheck="false" placeholder="# کد موردنظر را اینجا بنویسید..." aria-label="کد سوال"></textarea>
+                    <small style="color:var(--text-muted);display:block;margin-top:5px;">کد در یک کادر جداگانه و خوانا برای دانش‌آموز نمایش داده می‌شود.</small>
+                </div>
                 <div style="display:flex; gap:10px; margin-bottom:10px;">
                     <input type="number" class="form-control q-score" placeholder="بارم (نمره)" min="0" step="0.5" oninput="updateTotalScore()">
                     <div class="file-upload" onclick="document.getElementById('q-img-${questionCount}').click()" style="flex:1;">
@@ -4029,6 +4056,7 @@
             let totalScore = 0;
             document.querySelectorAll('.question-block').forEach((block, index) => {
                 const qText = block.querySelector('.q-text').value;
+                const qCode = block.querySelector('.q-code')?.value || '';
                 const qScore = parseFloat(block.querySelector('.q-score').value) || 0;
                 const qImg = block.querySelector('img').style.display === 'block' ? block.querySelector('img').src : '';
                 totalScore += qScore;
@@ -4042,7 +4070,7 @@
                     if (radio) correctIdx = parseInt(radio.value);
                 }
 
-                questions.push({ text: qText, image: qImg, options, correctIdx, score: qScore });
+                questions.push({ text: qText, code: qCode, image: qImg, options, correctIdx, score: qScore });
             });
 
             if (totalScore !== 20) {
@@ -4191,6 +4219,12 @@
         let examTimerInterval;
         let currentExamId = null;
 
+        function escapeExamCode(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
         function startExam(id) {
             currentExamId = id;
             let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
@@ -4204,6 +4238,7 @@
                 body += `<div class="question-block">
                     <strong>سوال ${i+1} (${q.score} نمره):</strong> <p style="margin: 10px 0; white-space: pre-wrap; line-height: 1.8;">${q.text}</p>
                     ${q.image ? `<img src="${q.image}" style="width:100%; border-radius:10px; margin-bottom:10px;">` : ''}
+                    ${q.code ? `<pre class="exam-question-code"><code>${escapeExamCode(q.code)}</code></pre>` : ''}
                 `;
                 if (exam.type === 'mc') {
                     q.options.forEach((opt, optIdx) => {
@@ -4445,18 +4480,12 @@
             container.querySelectorAll('.chart-empty-state').forEach(el => el.remove());
             const avgValue = document.getElementById('chart-average-value');
             const avgCaption = document.getElementById('chart-average-caption');
-            const completionRing = document.getElementById('chart-completion-ring');
-            const completionCount = document.getElementById('chart-completion-count');
             const countValue = document.getElementById('chart-exam-count');
             const submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
             const exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
             const allStudentSubs = submissions.filter(x => x.studentId === 'KHATI');
             const studentSubs = allStudentSubs.filter(x => x.type === 'mc' || x.status === 'graded').sort((a,b) => a.id-b.id);
             const takenExamIds = new Set(allStudentSubs.map(x => String(x.examId)).filter(x => x && x !== 'undefined' && x !== 'null'));
-            const takenCount = Math.min(exams.length, takenExamIds.size);
-            const completionPercent = exams.length ? Math.round(takenCount / exams.length * 100) : 0;
-            if (completionRing) { completionRing.style.setProperty('--progress', `${completionPercent}%`); completionRing.setAttribute('aria-label', `${takenCount} از ${exams.length} آزمون شرکت‌شده`); }
-            if (completionCount) completionCount.textContent = `${takenCount.toLocaleString('fa-IR')} از ${exams.length.toLocaleString('fa-IR')}`;
             const labels = [], scores = [];
             studentSubs.forEach((sub,i) => {
                 const exam = exams.find(e => e.id === sub.examId);
