@@ -2327,6 +2327,28 @@
         }
 
 
+
+        /* اسکرول روان‌تر صفحه آزمون‌ها در اندروید و مرورگرهای لمسی */
+        @media (max-width: 767px) {
+            .content-area {
+                overflow-y: auto !important;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-y;
+                overscroll-behavior-y: auto;
+                padding-bottom: calc(150px + env(safe-area-inset-bottom));
+            }
+            #tab-content-exam,
+            #tab-content-exam.active,
+            .student-exam-view,
+            #student-exam-list {
+                height: auto !important;
+                min-height: max-content !important;
+                overflow: visible !important;
+                touch-action: pan-y;
+            }
+            #student-exam-list { padding-bottom: 90px !important; }
+        }
+
         /* نشان ستاره و تیک آبی کاملاً ثابت هستند */
         [data-badge="star"] i, [data-badge="blue"] i { animation: none !important; transform: none !important; filter: none !important; }
         [data-badge="star"] i { color: #eab308 !important; }
@@ -3618,12 +3640,18 @@
             {id:'sky',name:'آسمان ابری',bg:'radial-gradient(ellipse at 30% 25%,rgba(255,255,255,.8),transparent 35%),linear-gradient(130deg,#dbeafe,#bfdbfe,#eff6ff)'}
         ];
         const profileNameColors = [
-            {name:'ذغالی',value:'#334155'},{name:'قرمز',value:'#e11d48'},
-            {name:'صورتی',value:'#db2777'},{name:'بنفش',value:'#7c3aed'},
-            {name:'آبی',value:'#2563eb'},{name:'فیروزه‌ای',value:'#0891b2'},
-            {name:'سبز',value:'#059669'},{name:'نارنجی',value:'#ea580c'},
-            {name:'قهوه‌ای',value:'#92400e'},{name:'سرمه‌ای',value:'#1e3a8a'},
-            {name:'یاسی',value:'#a855f7'},{name:'طلایی',value:'#b45309'}
+            {name:'مشکی',value:'#111827',swatch:'#111827'},
+            {name:'قرمز',value:'#dc2626',swatch:'#dc2626'},
+            {name:'صورتی',value:'#ec4899',swatch:'#ec4899'},
+            {name:'بنفش',value:'#7c3aed',swatch:'#7c3aed'},
+            {name:'آبی',value:'#2563eb',swatch:'#2563eb'},
+            {name:'فیروزه‌ای',value:'#0891b2',swatch:'#0891b2'},
+            {name:'سبز',value:'#16a34a',swatch:'#16a34a'},
+            {name:'نارنجی',value:'#f97316',swatch:'#f97316'},
+            {name:'زرد',value:'#eab308',swatch:'#eab308'},
+            {name:'گلبهی',value:'#fb8c78',swatch:'#fb8c78'},
+            {name:'مشکی با خط‌های زرد',value:'pattern-black-yellow',swatch:'repeating-linear-gradient(135deg,#111827 0 7px,#facc15 7px 10px)'},
+            {name:'صورتی با خط‌های بنفش و سفید',value:'pattern-pink-purple-white',swatch:'repeating-linear-gradient(135deg,#ec4899 0 7px,#7c3aed 7px 10px,#fff 10px 12px)'}
         ];
         let selectedProfileBanner = 'none';
         let selectedProfileNameColor = '#334155';
@@ -3632,6 +3660,38 @@
             const item = profileTextures.find(x=>x.id===id);
             return item && item.id!=='none' ? item.bg : 'transparent';
         }
+
+        function applyNameColorStyle(element, color) {
+            if (!element) return;
+            const value = color || '#334155';
+            element.style.backgroundImage = 'none';
+            element.style.backgroundClip = '';
+            element.style.webkitBackgroundClip = '';
+            element.style.webkitTextFillColor = '';
+            element.style.textShadow = '';
+            element.style.webkitTextStroke = '';
+            element.style.filter = '';
+            if (value === 'pattern-black-yellow') {
+                element.style.color = 'transparent';
+                element.style.backgroundImage = 'repeating-linear-gradient(135deg,#111827 0 8px,#facc15 8px 11px,#111827 11px 17px)';
+                element.style.backgroundClip = 'text';
+                element.style.webkitBackgroundClip = 'text';
+                element.style.webkitTextFillColor = 'transparent';
+                element.style.webkitTextStroke = '0.35px #111827';
+            } else if (value === 'pattern-pink-purple-white') {
+                element.style.color = 'transparent';
+                element.style.backgroundImage =
+                    'repeating-linear-gradient(118deg, transparent 0 5px, #7c3aed 5px 7px, transparent 7px 10px, #ffffff 10px 12px, transparent 12px 16px), linear-gradient(110deg,#ff4fa3 0%,#ec4899 42%,#f9a8d4 100%)';
+                element.style.backgroundClip = 'text';
+                element.style.webkitBackgroundClip = 'text';
+                element.style.webkitTextFillColor = 'transparent';
+                element.style.webkitTextStroke = '0.45px rgba(126,34,206,.65)';
+                element.style.filter = 'drop-shadow(0 1px 1px rgba(124,58,237,.18))';
+            } else {
+                element.style.color = value;
+            }
+        }
+
         function applyProfileAppearance() {
             const hero=document.getElementById('profile-hero');
             if(hero) {
@@ -3639,14 +3699,14 @@
                 hero.classList.toggle('texture-empty',selectedProfileBanner==='none');
             }
             const name=document.getElementById('profile-name-input');
-            if(name) name.style.color=selectedProfileNameColor;
+            applyNameColorStyle(name, selectedProfileNameColor);
         }
         function renderProfileAppearanceChoices() {
             const textures=document.getElementById('profile-texture-grid');
             const colors=document.getElementById('profile-name-colors');
             if(!textures || !colors) return;
             textures.innerHTML=profileTextures.map((t,i)=>`<button type="button" class="texture-choice ${t.id===selectedProfileBanner?'selected':''}" data-texture="${t.id}" aria-label="تکسچر ${i+1}" title="تکسچر ${i+1}" style="background:${t.id==='none'?'linear-gradient(135deg,#fff,#f1f5f9)':t.bg}"></button>`).join('');
-            colors.innerHTML=profileNameColors.map(c=>`<button type="button" class="name-color-choice ${c.value===selectedProfileNameColor?'selected':''}" title="${c.name}" aria-label="${c.name}" data-name-color="${c.value}" style="background:${c.value}"></button>`).join('');
+            colors.innerHTML=profileNameColors.map(c=>`<button type="button" class="name-color-choice ${c.value===selectedProfileNameColor?'selected':''}" title="${c.name}" aria-label="${c.name}" data-name-color="${c.value}" style="background:${c.swatch}"></button>`).join('');
             textures.querySelectorAll('[data-texture]').forEach(el=>el.addEventListener('click',()=>{
                 selectedProfileBanner=el.dataset.texture; renderProfileAppearanceChoices(); applyProfileAppearance();
             }));
@@ -4162,6 +4222,139 @@
             }
         }
 
+
+        // ==================== کارنامه چاپی و دریافت PDF آزمون دانش‌آموز ====================
+        function examReportEscape(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
+
+        function downloadExamReport(submissionId) {
+            const submissions = getLocal('khatmin_submissions', []);
+            const sub = submissions.find(item => String(item.id) === String(submissionId));
+            if (!sub) {
+                alert('اطلاعات این آزمون پیدا نشد. لطفاً صفحه را تازه‌سازی کنید.');
+                return;
+            }
+
+            const questions = Array.isArray(sub.questions) ? sub.questions : [];
+            const answers = Array.isArray(sub.answers) ? sub.answers : [];
+            const qScores = Array.isArray(sub.qScores) ? sub.qScores : [];
+            const isMC = sub.type === 'mc';
+            const isGraded = sub.status === 'graded' || isMC;
+            const scoreText = isGraded ? `${Number(sub.finalScore || 0).toLocaleString('fa-IR')} از ۲۰` : 'در انتظار تصحیح';
+            const profile = getLocal('khatmin_profile_student', {});
+            const studentName = profile.name || 'دانش‌آموز';
+            const examDate = new Date(Number(sub.id) || Date.now()).toLocaleDateString('fa-IR');
+
+            const questionHtml = questions.map((q, index) => {
+                const answer = answers[index];
+                const max = Number(q.score) || 0;
+                let resultHtml = '';
+                let answerHtml = '';
+
+                if (isMC) {
+                    const selected = Number(answer);
+                    const correct = Number(q.correctIdx);
+                    const hasAnswer = answer !== null && answer !== undefined && answer !== '' && Number.isFinite(selected) && selected >= 0;
+                    const isCorrect = hasAnswer && selected === correct;
+                    const selectedText = hasAnswer ? (q.options || [])[selected] : 'پاسخی ثبت نشده';
+                    const correctText = Number.isInteger(correct) && correct >= 0 ? (q.options || [])[correct] : 'پاسخ صحیح مشخص نشده';
+                    answerHtml = `
+                        <div class="answer-line ${isCorrect ? 'good' : 'bad'}">
+                            <span class="answer-label">پاسخ شما</span>
+                            <strong>${examReportEscape(selectedText)}</strong>
+                            <span class="mark">${isCorrect ? '✓ درست' : '✕ نادرست'}</span>
+                        </div>
+                        ${!isCorrect ? `<div class="correct-line"><b>پاسخ صحیح:</b> ${examReportEscape(correctText)}</div>` : ''}
+                        <div class="options-grid">${(q.options || []).map((opt, oi) => `<span class="option-chip ${oi === correct ? 'correct-option' : ''}">${['الف','ب','ج','د'][oi] || oi + 1}. ${examReportEscape(opt)}</span>`).join('')}</div>
+                    `;
+                    resultHtml = `<span class="question-score ${isCorrect ? 'score-good' : 'score-bad'}">${isCorrect ? max : 0} / ${max}</span>`;
+                } else {
+                    const earned = qScores[index] !== undefined ? Number(qScores[index]) : null;
+                    const hasGrade = isGraded && earned !== null && Number.isFinite(earned);
+                    answerHtml = `<div class="written-answer"><span class="answer-label">پاسخ شما</span><p>${examReportEscape(answer || 'پاسخی ثبت نشده').replace(/\n/g, '<br>')}</p></div>`;
+                    if (hasGrade) {
+                        const full = earned >= max;
+                        resultHtml = `<span class="question-score ${full ? 'score-good' : 'score-bad'}">${earned} / ${max}</span>`;
+                        answerHtml += `<div class="teacher-note ${full ? 'note-good' : 'note-review'}">${full ? '✓ نمره کامل این سؤال' : '✎ بررسی و نمره‌دهی معلم'} — ${earned} از ${max}</div>`;
+                    } else {
+                        resultHtml = `<span class="question-score score-wait">${isGraded ? '—' : 'در انتظار'}</span>`;
+                    }
+                }
+
+                return `<article class="question-card">
+                    <div class="question-head"><div class="q-number">سؤال ${index + 1}</div><div class="q-title">${examReportEscape(q.text || '')}</div>${resultHtml}</div>
+                    ${q.image ? `<img class="question-image" src="${q.image}" alt="تصویر سؤال ${index + 1}">` : ''}
+                    ${q.code ? `<pre class="code-answer">${examReportEscape(q.code)}</pre>` : ''}
+                    ${answerHtml}
+                </article>`;
+            }).join('');
+
+            const report = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>کارنامه ${examReportEscape(sub.examTitle)}</title>
+                <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&display=swap" rel="stylesheet">
+                <style>
+                *{box-sizing:border-box}body{margin:0;background:#eef2ff;color:#18233b;font-family:Vazirmatn,Tahoma,sans-serif;padding:28px}
+                .sheet{position:relative;max-width:850px;margin:0 auto;background:#fff;min-height:1100px;padding:48px 52px 55px;border-radius:22px;box-shadow:0 18px 60px #29366b20;overflow:hidden}
+                .sheet:before{content:"";position:absolute;inset:0 0 auto;height:12px;background:linear-gradient(90deg,#06b6d4,#6366f1,#a855f7,#ec4899,#f59e0b)}
+                .score-stamp{position:absolute;top:32px;left:48px;text-align:center;color:#dc2626;font-family:Kalam,cursive;font-size:35px;font-weight:700;transform:rotate(-7deg);line-height:1.05}
+                .score-stamp small{display:block;font:700 12px Vazirmatn,sans-serif;color:#b91c1c;margin-bottom:3px}
+                .score-stamp:after{content:"";display:block;width:100%;height:3px;background:#dc2626;border-radius:100%;margin-top:5px;transform:rotate(-2deg)}
+                .brand{display:flex;align-items:center;gap:14px;padding-bottom:24px;border-bottom:1px solid #e8eaf5}
+                .logo{width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,#4f46e5,#a855f7);color:white;display:grid;place-items:center;font-size:27px;box-shadow:0 8px 18px #6366f144}
+                .brand h1{font-size:23px;margin:0;color:#3730a3}.brand p{margin:4px 0 0;color:#718096;font-size:12px}
+                .report-title{text-align:center;margin:30px 0 22px}.report-title h2{margin:0;color:#172554;font-size:25px}.report-title p{margin:7px 0 0;color:#718096;font-size:13px}
+                .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:25px}
+                .meta div{background:#f5f3ff;border:1px solid #e9e5ff;border-radius:13px;padding:12px;text-align:center;font-size:12px;color:#6b7280}
+                .meta b{display:block;color:#3730a3;font-size:14px;margin-top:4px}
+                .legend{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px;font-size:11px;color:#64748b}
+                .legend span{background:#f8fafc;padding:6px 10px;border-radius:20px}
+                .question-card{border:1px solid #e7eaf3;border-radius:17px;padding:18px;margin:0 0 15px;break-inside:avoid;position:relative}
+                .question-card:nth-child(3n+1){border-right:4px solid #8b5cf6}.question-card:nth-child(3n+2){border-right:4px solid #06b6d4}.question-card:nth-child(3n){border-right:4px solid #f59e0b}
+                .question-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:13px}.q-number{white-space:nowrap;background:#ede9fe;color:#6d28d9;border-radius:9px;padding:5px 9px;font-size:11px;font-weight:800}
+                .q-title{font-weight:700;line-height:1.9;flex:1}.question-score{white-space:nowrap;border-radius:9px;padding:5px 9px;font-size:11px;font-weight:800}
+                .score-good{background:#dcfce7;color:#15803d}.score-bad{background:#fee2e2;color:#b91c1c}.score-wait{background:#fef3c7;color:#a16207}
+                .answer-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;font-size:13px}
+                .answer-line.good{background:#ecfdf5;border:1px solid #bbf7d0}.answer-line.bad{background:#fff1f2;border:1px solid #fecdd3}
+                .answer-label{font-size:11px;color:#64748b;font-weight:800}.mark{margin-right:auto;font-weight:900}
+                .correct-line{margin-top:9px;background:#eff6ff;color:#1d4ed8;padding:10px 13px;border-radius:10px;font-size:12px}
+                .options-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.option-chip{font-size:11px;background:#f8fafc;border:1px solid #e2e8f0;padding:7px 10px;border-radius:9px}
+                .correct-option{background:#dcfce7;border-color:#86efac;color:#166534;font-weight:800}
+                .written-answer{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px;margin-top:5px}.written-answer p{white-space:pre-wrap;line-height:2;margin:7px 0 0;font-size:13px;min-height:30px}
+                .teacher-note{margin-top:9px;padding:9px 12px;border-radius:10px;font-size:11px}.note-good{background:#ecfdf5;color:#15803d}.note-review{background:#fff7ed;color:#c2410c}
+                .question-image{max-width:100%;max-height:300px;object-fit:contain;display:block;margin:10px auto;border-radius:12px}
+                .code-answer{direction:ltr;text-align:left;background:#172033;color:#e2e8f0;padding:12px;border-radius:10px;white-space:pre-wrap}
+                .footer{margin-top:28px;padding-top:15px;border-top:1px solid #e5e7eb;text-align:center;color:#94a3b8;font-size:10px}
+                .print-actions{max-width:850px;margin:0 auto 15px;display:flex;justify-content:center;gap:10px}
+                .print-actions button{border:0;border-radius:12px;padding:12px 20px;background:#4f46e5;color:#fff;font:700 14px Vazirmatn;cursor:pointer}
+                @page{size:A4;margin:12mm}
+                @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border-radius:0;max-width:none;padding:34px 35px;min-height:0}.print-actions{display:none}.question-card{break-inside:avoid}.score-stamp{top:22px;left:32px}}
+                @media(max-width:600px){body{padding:8px}.sheet{padding:35px 17px}.score-stamp{left:18px;top:23px;font-size:27px}.meta{grid-template-columns:1fr}.brand h1{font-size:19px}.question-head{flex-wrap:wrap}}
+                </style></head><body>
+                <div class="print-actions"><button onclick="window.print()">⬇ دریافت PDF / چاپ برگه</button></div>
+                <main class="sheet">
+                    <div class="score-stamp"><small>نمره نهایی</small>${examReportEscape(scoreText)}</div>
+                    <header class="brand"><div class="logo">✦</div><div><h1>KHATMIN</h1><p>کارنامه و بررسی پاسخ‌های آزمون</p></div></header>
+                    <section class="report-title"><h2>${examReportEscape(sub.examTitle || 'آزمون')}</h2><p>گزارش عملکرد و پاسخ‌نامه دانش‌آموز</p></section>
+                    <section class="meta"><div>نام دانش‌آموز<b>${examReportEscape(studentName)}</b></div><div>تاریخ آزمون<b>${examDate}</b></div><div>وضعیت تصحیح<b>${isGraded ? 'تصحیح‌شده' : 'در انتظار تصحیح'}</b></div></section>
+                    <div class="legend"><span>🟢 پاسخ درست</span><span>🔴 پاسخ نادرست</span><span>🔵 پاسخ صحیح</span><span>🟠 بررسی معلم</span></div>
+                    ${questionHtml || '<p>پرسشی برای نمایش وجود ندارد.</p>'}
+                    <footer class="footer">KHATMIN</footer>
+                </main></body></html>`;
+
+            const win = window.open('', '_blank');
+            if (!win) {
+                alert('مرورگر باز شدن پنجره جدید را مسدود کرده است. اجازه Pop-up را فعال کنید.');
+                return;
+            }
+            win.document.open();
+            win.document.write(report);
+            win.document.close();
+        }
+
         function renderStudentExams() {
             const activeList = document.getElementById('student-active-exam-list');
             const pastList = document.getElementById('student-exam-list');
@@ -4193,7 +4386,8 @@
                 } else if (hasTaken.status === 'appealed') {
                     statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore})`; statusColor = '#3b82f6';
                 }
-                card.innerHTML = `<div class="item-info"><div class="item-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-check"></i></div><div><div class="item-title">${exam.title}</div><div style="font-size:.8rem;color:${statusColor};font-weight:bold;">${statusText}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">${actionBtn}</div>`;
+                card.style.cursor = 'default';
+                card.innerHTML = `<div class="item-info"><div class="item-icon" style="background:linear-gradient(145deg,#ede9fe,#cffafe);color:#6d28d9;box-shadow:0 5px 14px #6366f122;"><i class="fas fa-graduation-cap"></i></div><div><div class="item-title">${exam.title}</div><div style="font-size:.8rem;color:${statusColor};font-weight:bold;">${statusText}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;"><button class="btn-icon" title="دریافت PDF پاسخ‌نامه" style="width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#4f46e5,#9333ea);color:#fff;box-shadow:0 6px 15px #6366f144;" onclick="event.stopPropagation(); downloadExamReport(${hasTaken.id})"><i class="fas fa-file-pdf"></i></button>${actionBtn}</div>`;
                 pastList.appendChild(card);
             });
             if (!exams.length) activeList.innerHTML = '<div style="text-align:center;color:#64748b;padding:15px;">آزمونی موجود نیست.</div>';
@@ -4876,7 +5070,7 @@
                     <div class="chat-avatar online" style="background-image:url('${otherProfile.avatar}');"></div>
                     <div class="chat-list-item-info">
                         <div class="chat-list-item-name">
-                            <span style="color:${escapeHtml(otherProfile.name_color || '#334155')}">${escapeHtml(otherProfile.name)}</span>
+                            <span class="profile-name-color-render" data-name-color="${escapeHtml(otherProfile.name_color || '#334155')}">${escapeHtml(otherProfile.name)}</span>
                             <span class="chat-list-badge"></span>
                         </div>
                         <div class="chat-list-item-preview">${escapeHtml(formatLastSeen(otherProfile.last_seen))}</div>
@@ -4895,6 +5089,7 @@
                     ${lastSaved ? `<div class="chat-list-item-time">${formatTime(lastSaved.time)}</div>` : ''}
                 </div>
             `;
+            container.querySelectorAll('.profile-name-color-render').forEach(el => applyNameColorStyle(el, el.dataset.nameColor));
             renderBadgeOn(container.querySelector('.chat-list-badge'), otherProfile.badge);
         }
 
@@ -4913,7 +5108,7 @@
                 avatarEl.innerHTML = '<i class="fas fa-bookmark"></i>';
                 avatarEl.classList.remove('online');
                 document.getElementById('chat-contact-name').textContent = 'پیام‌های ذخیره شده';
-                document.getElementById('chat-contact-name').style.color = '#334155';
+                applyNameColorStyle(document.getElementById('chat-contact-name'), '#334155');
                 renderBadgeOn(document.getElementById('chat-contact-badge'), 'none');
                 document.getElementById('chat-contact-status').textContent = 'یادداشت شخصی';
             } else {
@@ -4922,7 +5117,7 @@
                 avatarEl.innerHTML = '';
                 avatarEl.classList.remove('online');
                 document.getElementById('chat-contact-name').textContent = profile.name;
-                document.getElementById('chat-contact-name').style.color = profile.name_color || '#334155';
+                applyNameColorStyle(document.getElementById('chat-contact-name'), profile.name_color || '#334155');
                 renderBadgeOn(document.getElementById('chat-contact-badge'), profile.badge);
                 document.getElementById('chat-contact-status').textContent = formatLastSeen(profile.last_seen);
             }
@@ -5416,7 +5611,7 @@
             if (avatar) avatar.src = profile.avatar || '';
             if (name) {
                 name.textContent = profile.name || '';
-                name.style.color = profile.name_color || '#334155';
+                applyNameColorStyle(name, profile.name_color || '#334155');
             }
             if (banner) {
                 banner.style.background = profileBannerBackground(profile.banner || 'none');
