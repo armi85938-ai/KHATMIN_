@@ -2884,14 +2884,25 @@
         #chat-conversation-view #chat-input {
             position: relative;
             z-index: 1;
-            direction: ltr !important;
-            text-align: left !important;
+            direction: rtl !important;
+            text-align: right !important;
+            unicode-bidi: plaintext;
             color: #2b1930 !important;
             text-shadow: none !important;
+        }
+        #chat-conversation-view #chat-input {
+            direction: rtl !important;
+            text-align: right !important;
+            unicode-bidi: plaintext;
         }
         #chat-conversation-view #chat-input::placeholder {
             color: rgba(91,61,91,.70) !important;
             opacity: 1;
+            text-align: right;
+        }
+        #chat-conversation-view #btn-voice.send {
+            background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,220,246,.42)) !important;
+            color: #321b35 !important;
         }
         #chat-conversation-view .chat-input-bar .chat-mic-btn:active,
         #chat-conversation-view .chat-input-bar .chat-attach-btn:active {
@@ -2947,7 +2958,118 @@
             #chat-conversation-view .chat-input-container.is-recording { min-width: 72px; }
             #chat-conversation-view .chat-input-bar.recording-active { gap: 6px !important; }
         }
-    </style>
+    
+
+        /* ریزتنظیم نهایی پروفایل: تکسچر یکپارچه از لبه بالایی */
+        #chat-profile-modal { padding:0 !important; }
+        #chat-profile-modal .chat-profile-card { padding-top:0 !important; }
+        #chat-profile-modal .chat-profile-topbar {
+            position:absolute !important; top:0 !important; left:0 !important; right:0 !important;
+            width:100% !important; height:0 !important; min-height:0 !important;
+            padding:0 !important; margin:0 !important; background:transparent !important;
+            border:0 !important; box-shadow:none !important;
+            backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+        }
+        #chat-profile-modal .chat-profile-banner {
+            position:relative !important; top:0 !important; margin-top:0 !important;
+            width:100% !important; margin-left:0 !important; margin-right:0 !important;
+            border-radius:0 0 30px 30px !important;
+        }
+        #chat-profile-modal .chat-profile-stats {
+            display:flex !important; flex-direction:row !important; direction:ltr !important;
+            align-items:center !important; justify-content:center !important; gap:14px !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count {
+            width:66px !important; height:66px !important; min-width:66px !important; min-height:66px !important;
+            padding:0 7px !important; flex:0 0 66px !important; gap:5px !important;
+            flex-direction:row !important; justify-content:center !important; align-items:center !important;
+            border-radius:50% !important; font-size:.7rem !important;
+            background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.48)) !important;
+            border:1px solid rgba(255,255,255,.96) !important;
+            box-shadow:0 9px 25px rgba(35,55,85,.10),inset 0 1px 0 rgba(255,255,255,.98) !important;
+            backdrop-filter:blur(20px) saturate(165%) !important;
+            -webkit-backdrop-filter:blur(20px) saturate(165%) !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count strong {
+            font-size:1.12rem !important; line-height:1 !important; font-weight:900 !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count span {
+            font-size:.68rem !important; line-height:1 !important; font-weight:700 !important;
+        }
+        #chat-profile-modal .cp-sound-toggle {
+            min-width:132px !important; height:48px !important; padding:0 20px !important;
+            border-radius:999px !important; gap:9px !important;
+            background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.46)) !important;
+            border:1px solid rgba(255,255,255,.98) !important; color:#435a75 !important;
+            box-shadow:0 10px 26px rgba(35,55,85,.10),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.25) !important;
+            backdrop-filter:blur(22px) saturate(175%) !important;
+            -webkit-backdrop-filter:blur(22px) saturate(175%) !important;
+            font-size:.86rem !important; font-weight:850 !important;
+        }
+        #chat-profile-modal .cp-sound-toggle.is-on {
+            background:linear-gradient(135deg,rgba(221,255,242,.88),rgba(255,255,255,.5)) !important;
+            color:#14745d !important; border-color:rgba(255,255,255,.98) !important;
+            box-shadow:0 10px 26px rgba(20,116,93,.12),inset 0 1px 0 #fff !important;
+        }
+        #chat-profile-modal .cp-sound-toggle i {font-size:1rem !important;}
+
+
+        /* Final profile alignment: fully inset back button + matching glass pills */
+        #chat-profile-modal .chat-profile-close {
+            top: calc(env(safe-area-inset-top, 0px) + 28px) !important;
+            right: max(16px, env(safe-area-inset-right, 0px)) !important;
+            left: auto !important;
+            transform: none !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count {
+            width: 132px !important;
+            min-width: 132px !important;
+            max-width: 132px !important;
+            height: 48px !important;
+            min-height: 48px !important;
+            max-height: 48px !important;
+            padding: 0 17px !important;
+            border-radius: 999px !important;
+            flex-direction: row !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 7px !important;
+            font-size: .84rem !important;
+            font-weight: 800 !important;
+            color: #52657d !important;
+            background: rgba(255,255,255,.70) !important;
+            border: 1px solid rgba(255,255,255,.98) !important;
+            box-shadow: 0 8px 23px rgba(35,55,85,.09), inset 0 1px 0 #fff !important;
+            backdrop-filter: blur(15px) saturate(155%) !important;
+            -webkit-backdrop-filter: blur(15px) saturate(155%) !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count strong {
+            font-size: 1rem !important;
+            line-height: 1 !important;
+            color: #294c72 !important;
+            font-weight: 900 !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count span {
+            font-size: .82rem !important;
+            line-height: 1 !important;
+            color: #52657d !important;
+        }
+        #chat-profile-modal .cp-sound-toggle {
+            width: 132px !important;
+            min-width: 132px !important;
+            max-width: 132px !important;
+            height: 48px !important;
+            min-height: 48px !important;
+            max-height: 48px !important;
+            padding: 0 14px !important;
+        }
+        @media(max-width:380px) {
+            #chat-profile-modal .chat-profile-stats .cp-message-count,
+            #chat-profile-modal .cp-sound-toggle {
+                width: 124px !important; min-width: 124px !important; max-width: 124px !important;
+            }
+        }
+</style>
 </head>
 <body>
 
@@ -3955,6 +4077,24 @@
         }
 
         // ==================== راه اندازی اولیه ====================
+        function updateChatComposerMode() {
+            const input = document.getElementById('chat-input');
+            const voiceBtn = document.getElementById('btn-voice');
+            const sendBtn = document.getElementById('btn-send');
+            if (!input || !voiceBtn || !sendBtn) return;
+            const hasText = input.value.trim().length > 0 && !input.readOnly;
+            // Keep the same circular glass button and simply switch its action/icon.
+            voiceBtn.style.display = 'flex';
+            voiceBtn.innerHTML = hasText
+                ? '<i class="fas fa-paper-plane"></i>'
+                : '<i class="fas fa-microphone"></i>';
+            voiceBtn.classList.toggle('send', hasText);
+            voiceBtn.setAttribute('aria-label', hasText ? 'ارسال پیام' : 'ضبط پیام صوتی');
+            voiceBtn.title = hasText ? 'ارسال پیام' : 'ضبط ویس';
+            voiceBtn.onclick = hasText ? sendChatMessage : toggleVoiceRecording;
+            sendBtn.style.display = 'none';
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             initSupabase();
             generateCodeBackground();
@@ -3976,15 +4116,7 @@
                     this.style.height = 'auto';
                     this.style.height = Math.min(this.scrollHeight, 110) + 'px';
                     
-                    const sendBtn = document.getElementById('btn-send');
-                    const voiceBtn = document.getElementById('btn-voice');
-                    if (this.value.trim().length > 0) {
-                        sendBtn.style.display = 'flex';
-                        voiceBtn.style.display = 'none';
-                    } else {
-                        sendBtn.style.display = 'none';
-                        voiceBtn.style.display = 'flex';
-                    }
+                    updateChatComposerMode();
                 });
             }
         });
@@ -4959,141 +5091,211 @@
                 @media print{body{padding:0;background:#fff}.sheet{box-shadow:none;border-radius:0;max-width:none;padding:34px 35px;min-height:0}.print-actions{display:none}.question-card{break-inside:avoid}.score-stamp{top:22px;left:32px}}
                 @media(max-width:600px){body{padding:8px}.sheet{padding:35px 17px}.score-stamp{left:18px;top:23px;font-size:27px}.meta{grid-template-columns:1fr}.brand h1{font-size:19px}.question-head{flex-wrap:wrap}}
                 
-        /* Android-native full-screen contact profile */
+        /* پروفایل مخاطب — تم یکپارچه با تکسچر انتخاب‌شده */
         #chat-profile-modal {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            min-height: 100dvh;
-            display: none;
-            align-items: stretch;
-            justify-content: stretch;
-            padding: 0;
-            overflow-x: hidden;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            border: 0;
-            border-radius: 0;
-            background: #f6f5fa;
-            color: #211f26;
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-            z-index: 9999;
+            --cp-theme-bg:#f3f6fb;
+            --cp-accent:rgba(100,140,190,.22);
+            position:fixed !important; inset:0 !important; width:100%; height:100vh; height:100dvh;
+            min-height:100dvh; display:none; align-items:stretch; justify-content:stretch;
+            padding:0 !important; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+            border:0; border-radius:0; color:#263449;
+            background:var(--cp-theme-bg) !important;
+            background-size:cover !important; background-position:center !important;
+            backdrop-filter:none; -webkit-backdrop-filter:none; z-index:9999;
         }
-        #chat-profile-modal.open { display: flex; animation: androidProfileIn .22s ease-out both; }
-        @keyframes androidProfileIn { from { opacity:.75; } to { opacity:1; } }
+        #chat-profile-modal.open {display:flex; animation:androidProfileIn .22s ease-out both;}
+        @keyframes androidProfileIn {from{opacity:.7}to{opacity:1}}
         #chat-profile-modal .chat-profile-card {
-            position: relative;
-            display: block;
-            width: 100%;
-            max-width: none;
-            min-height: 100%;
-            height: auto;
-            margin: 0;
-            padding: 0 0 max(28px, env(safe-area-inset-bottom));
-            overflow: visible;
-            border: 0;
-            border-radius: 0;
-            background: #f7f6fb;
-            color: #211f26;
-            box-shadow: none;
-            text-align: center;
-            animation: none;
-            filter: none;
+            position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center;
+            width:100%; max-width:none; min-height:100%; height:auto; margin:0;
+            padding:0 0 max(30px,env(safe-area-inset-bottom)); overflow:visible;
+            border:0; border-radius:0; background:transparent !important; color:#243247;
+            box-shadow:none; text-align:center; animation:none; filter:none;
         }
         #chat-profile-modal .chat-profile-topbar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            min-height: calc(60px + env(safe-area-inset-top));
-            padding: max(8px, env(safe-area-inset-top)) 16px 8px;
-            justify-content: flex-start;
-            border: 0;
-            background: linear-gradient(180deg, rgba(20,16,28,.34), transparent);
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
+            position:absolute; z-index:12; top:0; right:0; left:0; width:100%;
+            height:0; min-height:0; padding:0; margin:0; display:block;
+            border:0; background:transparent; pointer-events:none;
         }
         #chat-profile-modal .chat-profile-close {
-            flex: 0 0 44px;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            color: #24202b;
-            background: rgba(255,255,255,.88);
-            border: 1px solid rgba(255,255,255,.9);
-            box-shadow: 0 2px 8px rgba(0,0,0,.12);
-            font-size: 1rem;
+            pointer-events:auto; position:absolute; top:max(14px,env(safe-area-inset-top)); right:16px;
+            display:grid; place-items:center; width:44px; height:44px; padding:0;
+            border-radius:50%; color:#263b55; background:rgba(255,255,255,.78);
+            border:1px solid rgba(255,255,255,.92); box-shadow:0 7px 22px rgba(34,55,85,.16);
+            font-size:1rem; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
         }
+        /* دکمه بازگشت کاملاً داخل محدوده صفحه و روی تکسچر */
+        #chat-profile-modal .chat-profile-topbar {
+            overflow:visible !important;
+            inset:0 0 auto 0 !important;
+        }
+        #chat-profile-modal .chat-profile-close {
+            left:auto !important;
+            right:max(12px, env(safe-area-inset-right)) !important;
+            top:calc(env(safe-area-inset-top) + 12px) !important;
+            width:44px !important;
+            min-width:44px !important;
+            max-width:44px !important;
+            height:44px !important;
+            min-height:44px !important;
+            max-height:44px !important;
+            box-sizing:border-box !important;
+            margin:0 !important;
+            transform:none;
+            z-index:20 !important;
+        }
+        #chat-profile-modal .chat-profile-topbar > span {display:none !important;}
         #chat-profile-modal .chat-profile-banner {
-            width: 100%;
-            height: clamp(210px, 34vh, 300px);
-            margin: 0;
-            border-radius: 0;
-            background-color: #ded5e8;
+            position:relative; flex:0 0 auto; width:100%; height:clamp(205px,30vh,255px);
+            margin:0; border-radius:0 0 30px 30px; background-color:transparent;
+            background-size:cover !important; background-position:center !important;
+            box-shadow:0 12px 35px rgba(45,70,105,.08);
         }
         #chat-profile-modal .chat-profile-banner::before {
-            background: linear-gradient(180deg, rgba(0,0,0,.05), transparent 50%, rgba(247,246,251,.9));
+            content:""; position:absolute; inset:0; border-radius:inherit;
+            background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 58%,var(--cp-theme-bg));
+        }
+        #chat-profile-modal .chat-profile-banner::after {
+            content:""; position:absolute; inset:0; opacity:.42; mix-blend-mode:soft-light;
+            background:radial-gradient(circle at 18% 24%,rgba(255,255,255,.65),transparent 30%),
+                       radial-gradient(circle at 82% 68%,rgba(255,255,255,.5),transparent 34%);
         }
         #chat-profile-modal .chat-profile-avatar {
-            width: 124px;
-            height: 124px;
-            margin: -68px auto 16px;
-            border: 4px solid #f7f6fb;
-            outline: 0;
-            box-shadow: 0 4px 16px rgba(32,25,42,.18);
-            background: #e7dff0;
+            position:relative; z-index:2; width:122px; height:122px; flex:0 0 122px;
+            margin:-68px auto 14px; border:4px solid rgba(255,255,255,.96); outline:0;
+            border-radius:50%; object-fit:cover; background:rgba(255,255,255,.6);
+            box-shadow:0 9px 28px rgba(30,50,80,.2),0 0 0 7px rgba(255,255,255,.22);
         }
         #chat-profile-modal .chat-profile-name {
-            margin: 0 auto 18px;
-            padding: 0 20px;
-            color: #211f26;
-            font-size: 1.45rem;
-            font-weight: 750;
-            letter-spacing: 0;
+            position:relative; z-index:1; margin:0 auto 17px; padding:0 20px;
+            color:#263b55; font-size:1.42rem; font-weight:800; letter-spacing:0;
         }
+        #chat-profile-modal .chat-profile-name::before {display:none !important;}
         #chat-profile-modal .chat-profile-bio {
-            width: calc(100% - 36px);
-            max-width: 560px;
-            min-height: 56px;
-            margin: 0 auto 18px;
-            padding: 16px 18px;
-            border-radius: 18px;
-            color: #514b59;
-            background: #fff;
-            border: 1px solid #eeebf2;
-            box-shadow: 0 1px 3px rgba(35,25,48,.04);
-            font-size: .92rem;
+            width:calc(100% - 38px); max-width:560px; min-height:50px; margin:0 auto 20px;
+            padding:13px 18px; border-radius:17px; color:#40536b;
+            background:rgba(255,255,255,.66); border:1px solid rgba(255,255,255,.9);
+            box-shadow:0 8px 24px rgba(35,55,85,.07),inset 0 1px 0 rgba(255,255,255,.85);
+            font-size:.9rem; line-height:1.8; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
         }
         #chat-profile-modal .chat-profile-stats {
-            width: calc(100% - 36px);
-            max-width: 560px;
-            margin: 0 auto;
-            gap: 10px;
+            direction:ltr; width:calc(100% - 38px); max-width:330px; margin:0 auto;
+            padding:0; border:0; display:flex; flex-direction:row; align-items:center;
+            justify-content:center; gap:13px;
         }
-        #chat-profile-modal .chat-profile-stats > div {
-            border-radius: 16px;
-            background: #fff;
-            border: 1px solid #eeebf2;
-            box-shadow: none;
-            color: #6b6472;
+        #chat-profile-modal .chat-profile-stats .cp-message-count {
+            order:0; width:76px; height:76px; min-width:76px; min-height:76px;
+            box-sizing:border-box; padding:8px 5px; border-radius:50%;
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+            white-space:nowrap; color:#52657d; background:rgba(255,255,255,.76);
+            border:1px solid rgba(255,255,255,.98); box-shadow:0 8px 23px rgba(35,55,85,.10),inset 0 1px 0 #fff;
+            backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px); font-size:.65rem;
         }
-        #chat-profile-modal .chat-profile-stats strong { color: #6750a4; }
-        @media (min-width: 700px) {
-            #chat-profile-modal { justify-content: center; }
-            #chat-profile-modal .chat-profile-card {
-                max-width: 720px;
-                min-height: 100%;
-                border-left: 1px solid #ebe7f0;
-                border-right: 1px solid #ebe7f0;
-            }
+        #chat-profile-modal .chat-profile-stats .cp-message-count strong {
+            color:#294c72; font-size:1.28rem; line-height:1.15; font-weight:900;
         }
-        @media (prefers-reduced-motion: reduce) {
-            #chat-profile-modal.open { animation: none; }
+        #chat-profile-modal .chat-profile-stats .cp-stat-dot {display:none !important;}
+        #chat-profile-modal .cp-sound-toggle {
+            order:1; min-width:126px; height:48px; padding:0 19px; box-sizing:border-box;
+            border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+            border:1px solid rgba(255,255,255,.98); background:rgba(255,255,255,.7); color:#52657d;
+            font:inherit; font-size:.84rem; font-weight:800; white-space:nowrap; cursor:pointer;
+            box-shadow:0 8px 23px rgba(35,55,85,.09),inset 0 1px 0 #fff;
+            backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px);
+            transition:transform .18s ease,background .2s ease,box-shadow .2s ease;
         }
+        #chat-profile-modal .cp-sound-toggle:active {transform:scale(.96);}
+        #chat-profile-modal .cp-sound-toggle.is-on {
+            color:#176b57; background:rgba(224,255,244,.82);
+            box-shadow:0 8px 23px rgba(23,107,87,.12),inset 0 1px 0 #fff;
+        }
+        #chat-profile-modal .cp-sound-toggle i {font-size:.92rem;}
+        @media(min-width:700px) {
+            #chat-profile-modal .chat-profile-card {max-width:720px; margin:0 auto;}
+        }
+        @media(max-width:380px) {
+            #chat-profile-modal .chat-profile-stats {gap:10px;}
+            #chat-profile-modal .chat-profile-stats .cp-message-count {width:70px;height:70px;min-width:70px;min-height:70px;}
+            #chat-profile-modal .cp-sound-toggle {min-width:118px;}
+        }
+        /* آخرین اصلاحات: دکمه برگشت پایین‌تر و شمارنده تک‌خطی */
+        #chat-profile-modal .chat-profile-close {
+            top: max(30px, calc(env(safe-area-inset-top) + 26px)) !important;
+            right: max(16px, env(safe-area-inset-right)) !important;
+            transform: translateY(0) !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count {
+            width:132px !important; min-width:132px !important; max-width:132px !important;
+            height:48px !important; min-height:48px !important; max-height:48px !important;
+            padding:0 15px !important; border-radius:999px !important;
+            flex-direction:row !important; align-items:center !important; justify-content:center !important;
+            gap:7px !important; white-space:nowrap !important; direction:rtl !important;
+            font-size:.78rem !important; line-height:1 !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count strong {
+            display:inline !important; flex:0 0 auto !important;
+            font-size:1rem !important; line-height:1 !important; white-space:nowrap !important;
+        }
+        #chat-profile-modal .chat-profile-stats .cp-message-count span {
+            display:inline !important; flex:0 0 auto !important;
+            margin:0 !important; font-size:.76rem !important; line-height:1 !important;
+            white-space:nowrap !important;
+        }
+
+        /* اصلاح قطعی: دکمه بازگشت نسبت به خود صفحه ثابت است، نه کارت */
+        #chat-profile-modal .chat-profile-topbar {
+            position:static !important;
+            width:100% !important; height:0 !important; min-height:0 !important;
+            padding:0 !important; margin:0 !important; overflow:visible !important;
+        }
+        #chat-profile-modal .chat-profile-close {
+            position:fixed !important;
+            top:32px !important;
+            right:max(16px, calc((100vw - 720px)/2 + 16px)) !important;
+            left:auto !important;
+            width:44px !important; height:44px !important;
+            min-width:44px !important; min-height:44px !important;
+            max-width:44px !important; max-height:44px !important;
+            margin:0 !important; padding:0 !important;
+            transform:none !important;
+            z-index:10050 !important;
+        }
+        /* شمارنده: یک بیضی واقعی؛ عدد و برچسب در یک ردیف افقی */
+        #chat-profile-modal #cp-stats .cp-message-count {
+            display:inline-flex !important;
+            flex-flow:row nowrap !important;
+            align-items:center !important;
+            justify-content:center !important;
+            width:132px !important; min-width:132px !important; max-width:132px !important;
+            height:48px !important; min-height:48px !important; max-height:48px !important;
+            box-sizing:border-box !important;
+            border-radius:999px !important;
+            padding:0 14px !important;
+            gap:7px !important;
+            direction:rtl !important;
+            white-space:nowrap !important;
+            writing-mode:horizontal-tb !important;
+            text-align:center !important;
+            line-height:1 !important;
+        }
+        #chat-profile-modal #cp-stats .cp-message-count > strong,
+        #chat-profile-modal #cp-stats .cp-message-count > span {
+            display:inline-block !important;
+            position:static !important;
+            float:none !important;
+            flex:0 0 auto !important;
+            width:auto !important; max-width:none !important;
+            height:auto !important; min-height:0 !important;
+            margin:0 !important; padding:0 !important;
+            white-space:nowrap !important;
+            writing-mode:horizontal-tb !important;
+            line-height:1 !important;
+            vertical-align:middle !important;
+        }
+        #chat-profile-modal #cp-stats .cp-message-count > strong {font-size:1rem !important;}
+        #chat-profile-modal #cp-stats .cp-message-count > span {font-size:.76rem !important;}
+
+        @media(prefers-reduced-motion:reduce) {#chat-profile-modal.open{animation:none;}}
 </style></head><body>
                 <div class="print-actions"><button onclick="window.print()">⬇ دریافت PDF / چاپ برگه</button></div>
                 <main class="sheet">
@@ -5699,12 +5901,36 @@
             );
         }
 
+        function playChatNotificationTone() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const context = new AudioContextClass();
+                const oscillator = context.createOscillator();
+                const gain = context.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(740, context.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(520, context.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.0001, context.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.11, context.currentTime + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.2);
+                oscillator.connect(gain); gain.connect(context.destination);
+                oscillator.start(); oscillator.stop(context.currentTime + 0.21);
+                oscillator.onended = () => context.close().catch(() => {});
+            } catch (error) { console.debug('Chat notification sound unavailable:', error); }
+        }
+
         function updateChatNotificationBadge(animate = false) {
             const badge = document.getElementById('chat-notification-badge');
             if (!badge) return;
 
-            const unreadCount = getUnreadChatMessages().length;
+            const unreadMessages = getUnreadChatMessages();
+            const unreadCount = unreadMessages.length;
             const previousCount = Number(badge.dataset.count || 0);
+            if (animate && unreadCount > previousCount && unreadMessages.length) {
+                const latestUnread = unreadMessages[unreadMessages.length - 1];
+                if (latestUnread && isContactSoundEnabled(latestUnread.from)) playChatNotificationTone();
+            }
             badge.dataset.count = String(unreadCount);
 
             if (unreadCount <= 0) {
@@ -6235,8 +6461,7 @@
 
             input.value = '';
             input.style.height = '24px';
-            document.getElementById('btn-send').style.display = 'none';
-            document.getElementById('btn-voice').style.display = 'flex';
+            updateChatComposerMode();
             cancelReplyMessage();
             renderMessages(true);
         }
@@ -6281,8 +6506,7 @@
             cancelReplyMessage();
             document.getElementById('chat-input').value = '';
             document.getElementById('edit-preview-bar').classList.remove('show');
-            document.getElementById('btn-send').style.display = 'none';
-            document.getElementById('btn-voice').style.display = 'flex';
+            updateChatComposerMode();
         }
 
         async function deleteCurrentMessage() {
@@ -6458,6 +6682,9 @@
                 mic.innerHTML = active ? '<i class="fas fa-stop"></i>' : '<i class="fas fa-microphone"></i>';
                 mic.setAttribute('aria-label', active ? 'پایان ضبط و ارسال ویس' : 'ضبط پیام صوتی');
                 mic.title = active ? 'پایان ضبط و ارسال' : 'ضبط ویس';
+                mic.classList.remove('send');
+                mic.onclick = active ? toggleVoiceRecording : sendChatMessage;
+                if (!active) updateChatComposerMode();
             }
             if (pause) pause.style.display = active ? 'flex' : 'none';
             if (cancel) cancel.style.display = active ? 'flex' : 'none';
@@ -6621,13 +6848,42 @@
                 name.textContent = profile.name || '';
                 applyNameColorStyle(name, profile.name_color || '#334155');
             }
+            const textureId = profile.banner || 'none';
+            const texture = profileBannerBackground(textureId);
+            const modal = document.getElementById('chat-profile-modal');
+            const themeFallbacks = {
+                rose:'#fce7f3', lavender:'#ede9fe', peach:'#ffedd5', mint:'#d1fae5',
+                night:'#c7d2fe', lemon:'#fef9c3', sky:'#dbeafe', none:'#f3f6fb'
+            };
+            const themeBackground = (!texture || texture === 'transparent')
+                ? (themeFallbacks[textureId] || themeFallbacks.none) : texture;
+            if (modal) {
+                modal.style.setProperty('--cp-theme-bg', themeBackground);
+                modal.style.background = themeBackground;
+            }
             if (banner) {
-                banner.style.background = profileBannerBackground(profile.banner || 'none');
+                banner.style.background = themeBackground;
                 banner.style.backgroundSize = 'cover';
                 banner.style.backgroundPosition = 'center';
             }
             renderBadgeOn(document.getElementById('cp-badge'), profile.badge);
             document.getElementById('cp-bio').textContent = profile.bio || 'بیوگرافی ثبت نشده.';
+        }
+
+        function isContactSoundEnabled(role) {
+            return getLocal(`khatmin_chat_sound_${normalizeChatRole(role)}`, false) === true;
+        }
+
+        function toggleContactSound(role) {
+            const normalizedRole = normalizeChatRole(role);
+            const enabled = !isContactSoundEnabled(normalizedRole);
+            setLocal(`khatmin_chat_sound_${normalizedRole}`, enabled);
+            const button = document.querySelector('#cp-stats .cp-sound-toggle');
+            if (button) {
+                button.classList.toggle('is-on', enabled);
+                button.setAttribute('aria-pressed', String(enabled));
+                button.innerHTML = `<i class="fas ${enabled ? 'fa-volume-up' : 'fa-volume-mute'}"></i><span>${enabled ? 'با صدا' : 'بی‌صدا'}</span>`;
+            }
         }
 
         function openContactProfile() {
@@ -6638,22 +6894,24 @@
 
             const myRole = getMyRole();
             const messages = getMessages();
-            let msgCount;
             if (currentChatTarget === 'self') {
                 msgCount = messages.filter(m => m.from === myRole && m.to === myRole).length;
-                document.getElementById('cp-stats').innerHTML = `
-                    <div><strong>${msgCount}</strong>یادداشت</div>
-                    <div><strong>شخصی</strong>نوع چت</div>
-                `;
             } else {
                 msgCount = messages.filter(m =>
                     (m.from === myRole && m.to === targetRole) ||
                     (m.from === targetRole && m.to === myRole)
                 ).length;
-                document.getElementById('cp-stats').innerHTML = `
-                    <div><strong>${msgCount}</strong>پیام</div>
-                `;
             }
+            const soundEnabled = isContactSoundEnabled(targetRole);
+            const countLabel = currentChatTarget === 'self' ? 'یادداشت' : 'پیام';
+            document.getElementById('cp-stats').innerHTML = `
+                <div class="cp-message-count" aria-label="${msgCount} ${countLabel}"><strong>${msgCount}</strong><span>${countLabel}</span></div>
+                <button type="button" class="cp-sound-toggle ${soundEnabled ? 'is-on' : ''}"
+                    onclick="toggleContactSound('${targetRole}')" aria-pressed="${soundEnabled}">
+                    <i class="fas ${soundEnabled ? 'fa-volume-up' : 'fa-volume-mute'}"></i>
+                    <span>${soundEnabled ? 'با صدا' : 'بی‌صدا'}</span>
+                </button>
+            `;
 
             document.getElementById('chat-profile-modal').classList.add('open');
             document.getElementById('chat-profile-modal').setAttribute('aria-hidden', 'false');
