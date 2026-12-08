@@ -3519,9 +3519,13 @@
 
         function initSupabase() {
             try {
+                if (supabaseClient) return databaseReady;
                 if (window.supabase && typeof window.supabase.createClient === 'function') {
                     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-                    databaseReady = true;
+                    databaseReady = !!supabaseClient;
+                } else {
+                    databaseReady = false;
+                    console.error('Supabase library is not loaded. Check internet/CDN access.');
                 }
             } catch (error) {
                 console.warn('Supabase init failed:', error);
@@ -3559,7 +3563,8 @@
                 const rows = await dbFetchProfilesAll();
                 rows.forEach(row => {
                     if (!row || !row.role) return;
-                    setLocal(`khatmin_profile_${row.role}`, {
+                    const localProfile = getLocal(`khatmin_profile_${row.role}`, null);
+                    const remoteProfile = {
                         name: row.name || row.role,
                         bio: row.bio || '',
                         avatar: row.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(row.name || row.role)}&background=random&color=fff&bold=true`,
@@ -3567,7 +3572,8 @@
                         banner: row.banner || 'none',
                         name_color: row.name_color || '#334155',
                         last_seen: row.last_seen || null
-                    });
+                    };
+                    setLocal(`khatmin_profile_${row.role}`, mergeProfileData(localProfile, remoteProfile, row.role));
                 });
             } catch (error) {
                 console.warn('Chat profiles sync failed:', error);
@@ -4004,73 +4010,89 @@
             }
         }
 
+        function mergeProfileData(localProfile, remoteProfile, role) {
+            const local = localProfile || {};
+            const remote = remoteProfile || {};
+            const defaultName = role === 'admin' ? 'ADMIN' : 'KHATI';
+            const localNameIsDefault = !local.name || local.name === defaultName;
+            const localAvatarIsDefault = !local.avatar || String(local.avatar).startsWith('https://ui-avatars.com/');
+            const localBioIsDefault = !local.bio || local.bio === 'بیوگرافی...' || local.bio === 'بیوگرافی ثبت نشده.';
+            return {
+                name: localNameIsDefault ? (remote.name || local.name || defaultName) : local.name,
+                bio: localBioIsDefault ? (remote.bio || local.bio || '') : local.bio,
+                avatar: localAvatarIsDefault ? (remote.avatar || local.avatar || '') : local.avatar,
+                badge: (!local.badge || local.badge === 'none') ? (remote.badge || 'none') : local.badge,
+                banner: (!local.banner || local.banner === 'none') ? (remote.banner || 'none') : local.banner,
+                name_color: (!local.name_color || local.name_color === '#334155') ? (remote.name_color || '#334155') : local.name_color,
+                last_seen: remote.last_seen || local.last_seen || null
+            };
+        }
+
+        function mergeById(localItems, remoteItems, mapper) {
+            const merged = new Map();
+            (remoteItems || []).forEach(row => {
+                const item = mapper(row);
+                merged.set(String(item.id), item);
+            });
+            // داده محلیِ موجود را حذف نکن؛ در تعارض شناسه، نسخه محلی حفظ می‌شود.
+            (localItems || []).forEach(item => merged.set(String(item.id), item));
+            return Array.from(merged.values());
+        }
+
         async function syncDatabaseToLocalStorage() {
             if (!initSupabase()) return;
 
             try {
                 const role = localStorage.getItem('khatmin_user');
-
-                if (role) {
-                    const dbProfile = await dbFetchProfiles(role);
-                    const localProfile = localStorage.getItem(`khatmin_profile_${role}`);
-                    if (dbProfile) {
-                        setLocal(`khatmin_profile_${role}`, {
-                            name: dbProfile.name || '',
-                            bio: dbProfile.bio || '',
-                            avatar: dbProfile.avatar || '',
-                            badge: dbProfile.badge || 'none',
-                            banner: dbProfile.banner || 'none',
-                            name_color: dbProfile.name_color || '#334155',
-                            last_seen: dbProfile.last_seen || null
-                        });
-                    } else if (localProfile) {
-                        await dbUpsertProfile(role, JSON.parse(localProfile));
-                    }
+                const allProfiles = await dbFetchProfilesAll();
+                const profileRoles = new Set((allProfiles || []).map(p => p && p.role).filter(Boolean));
+                if (role) profileRoles.add(role);
+                for (const profileRole of profileRoles) {
+                    const remote = (allProfiles || []).find(p => p && p.role === profileRole) || await dbFetchProfiles(profileRole);
+                    let local = getLocal(`khatmin_profile_${profileRole}`, null);
+                    const merged = mergeProfileData(local, remote, profileRole);
+                    if (local || remote) setLocal(`khatmin_profile_${profileRole}`, merged);
+                    // اگر اطلاعات محلی کامل‌تر است، نسخه ادغام‌شده را برای بازیابی به دیتابیس نیز بفرست.
+                    if (remote && JSON.stringify(merged) !== JSON.stringify({
+                        name: remote.name || profileRole, bio: remote.bio || '', avatar: remote.avatar || '',
+                        badge: remote.badge || 'none', banner: remote.banner || 'none',
+                        name_color: remote.name_color || '#334155', last_seen: remote.last_seen || null
+                    })) await dbUpsertProfile(profileRole, merged);
+                    else if (!remote && local) await dbUpsertProfile(profileRole, merged);
                 }
 
-                // پروفایل هر دو کاربر را برای پیام‌رسان دریافت می‌کنیم، نه فقط کاربر فعلی.
-                const allProfiles = await dbFetchProfilesAll();
-                allProfiles.forEach(profile => {
-                    if (!profile || !profile.role) return;
-                    setLocal(`khatmin_profile_${profile.role}`, {
-                        name: profile.name || profile.role,
-                        bio: profile.bio || '',
-                        avatar: profile.avatar || '',
-                        badge: profile.badge || 'none',
-                        banner: profile.banner || 'none',
-                        name_color: profile.name_color || '#334155',
-                        last_seen: profile.last_seen || null
-                    });
-                });
-
                 const [dbLessons, dbExams, dbSubmissions] = await Promise.all([
-                    dbFetchAll('lessons'),
-                    dbFetchAll('exams'),
-                    dbFetchAll('submissions')
+                    dbFetchAll('lessons'), dbFetchAll('exams'), dbFetchAll('submissions')
                 ]);
 
                 const localLessons = getLocal('khatmin_lessons');
-                if (dbLessons && dbLessons.length) {
-                    setLocal('khatmin_lessons', dbLessons.map(mapLessonFromDb));
-                } else if (localLessons.length) {
-                    await Promise.all(localLessons.map(dbUpsertLesson));
+                if (dbLessons !== null) {
+                    const mergedLessons = mergeById(localLessons, dbLessons, mapLessonFromDb);
+                    setLocal('khatmin_lessons', mergedLessons);
+                    for (const item of localLessons) await dbUpsertLesson(item);
                 }
 
                 const localExams = getLocal('khatmin_exams');
-                if (dbExams && dbExams.length) {
-                    setLocal('khatmin_exams', dbExams.map(mapExamFromDb));
-                } else if (localExams.length) {
-                    await Promise.all(localExams.map(dbUpsertExam));
+                if (dbExams !== null) {
+                    const mergedExams = mergeById(localExams, dbExams, mapExamFromDb);
+                    setLocal('khatmin_exams', mergedExams);
+                    for (const item of localExams) {
+                        const saved = await dbUpsertExam(item);
+                        if (saved === false) throw new Error('ذخیره آزمون در دیتابیس انجام نشد.');
+                    }
                 }
 
                 const localSubmissions = getLocal('khatmin_submissions');
-                if (dbSubmissions && dbSubmissions.length) {
-                    setLocal('khatmin_submissions', dbSubmissions.map(mapSubmissionFromDb));
-                } else if (localSubmissions.length) {
-                    await Promise.all(localSubmissions.map(dbUpsertSubmission));
+                if (dbSubmissions !== null) {
+                    const mergedSubmissions = mergeById(localSubmissions, dbSubmissions, mapSubmissionFromDb);
+                    setLocal('khatmin_submissions', mergedSubmissions);
+                    for (const item of localSubmissions) {
+                        const saved = await dbUpsertSubmission(item);
+                        if (saved === false) throw new Error('ذخیره پاسخ در دیتابیس انجام نشد.');
+                    }
                 }
 
-                console.log('Supabase: همگام‌سازی با موفقیت انجام شد.');
+                console.log('Supabase: همگام‌سازی امن انجام شد.');
             } catch (error) {
                 console.error('Supabase sync error:', error);
             }
@@ -4350,29 +4372,36 @@
         let currentAvatarBase64 = '';
 
         function loadProfile() {
-            const role = localStorage.getItem('khatmin_user');
-            const profile = JSON.parse(localStorage.getItem(`khatmin_profile_${role}`)) || {
+            // بارگذاری پروفایل باید حتی با داده خراب/ناقص localStorage هم متوقف نشود.
+            const role = localStorage.getItem('khatmin_user') || 'admin';
+            const defaults = {
                 name: role === 'admin' ? 'ADMIN' : 'KHATI',
                 bio: 'بیوگرافی...',
-                avatar: `https://ui-avatars.com/api/?name=${role}&background=random`,
-                badge: 'none',
-                banner: 'none',
-                name_color: '#334155'
+                avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(role)}&background=random`,
+                badge: 'none', banner: 'none', name_color: '#334155'
             };
-
-            document.getElementById('profile-name-input').value = profile.name;
-            document.getElementById('profile-bio').value = profile.bio;
-            document.getElementById('profile-avatar').src = profile.avatar;
+            let saved = {};
+            try {
+                saved = JSON.parse(localStorage.getItem(`khatmin_profile_${role}`) || '{}') || {};
+            } catch (error) {
+                console.warn('Stored profile is invalid; using safe defaults:', error);
+            }
+            const profile = { ...defaults, ...saved };
+            if (!profile.name) profile.name = defaults.name;
+            if (!profile.avatar) profile.avatar = defaults.avatar;
+            const nameInput = document.getElementById('profile-name-input');
+            const bioInput = document.getElementById('profile-bio');
+            const avatar = document.getElementById('profile-avatar');
+            if (nameInput) nameInput.value = profile.name;
+            if (bioInput) bioInput.value = profile.bio || '';
+            if (avatar) avatar.src = profile.avatar;
             currentAvatarBase64 = profile.avatar;
-
-            // ظاهر ذخیره‌شده را هم هنگام بارگذاری صفحه بازیابی کن.
             selectedProfileBanner = profile.banner || 'none';
             selectedProfileNameColor = profile.name_color || '#334155';
             applyProfileAppearance();
-
-            selectedBadgeId = profile.badge;
+            selectedBadgeId = profile.badge || 'none';
             renderBadges();
-            selectBadge(profile.badge, null);
+            selectBadge(selectedBadgeId, null);
         }
 
         function previewAvatar(input) {
@@ -4495,7 +4524,8 @@
             localStorage.setItem(`khatmin_profile_${role}`, JSON.stringify(profile));
             try {
                 if (!databaseReady) initSupabase();
-                await dbUpsertProfile(role, profile);
+                const saved = await dbUpsertProfile(role, profile);
+                if (saved === false) throw new Error('اتصال دیتابیس آماده نیست.');
                 showProfileToast('تغییرات شما با موفقیت ثبت شد');
             } catch (error) {
                 console.error(error);
@@ -4905,14 +4935,19 @@
 
             try {
                 if (!databaseReady) initSupabase();
-                await dbUpsertExam(newExam);
-                alert('آزمون با موفقیت در دیتابیس ذخیره شد!');
+                if (!databaseReady) throw new Error('اتصال دیتابیس برقرار نیست.');
+                const saved = await dbUpsertExam(newExam);
+                if (saved !== true) throw new Error('ذخیره آزمون در دیتابیس تأیید نشد.');
+                alert('آزمون با موفقیت ذخیره شد و برای دانش‌آموز نمایش داده می‌شود.');
+                closeModal('create-exam-modal');
+                renderAdminExams();
             } catch (error) {
                 console.error(error);
-                alert('آزمون روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
+                const detail = error && error.message ? error.message : String(error || 'خطای نامشخص');
+                console.error('KHATMIN exam database error detail:', detail, error);
+                alert('آزمون روی همین دستگاه نگه داشته شد، اما در دیتابیس ثبت نشد.\n\nجزئیات خطا: ' + detail + '\n\nاگر خطا مربوط به permission/RLS است، مجوز نوشتن جدول exams مشکل دارد؛ اگر مربوط به column/schema است، ساختار جدول با کد هماهنگ نیست.');
+                renderAdminExams();
             }
-            closeModal('create-exam-modal');
-            renderAdminExams();
         }
 
         function renderAdminExams() {
@@ -5481,7 +5516,8 @@
                 localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
                 try {
                     if (!databaseReady) initSupabase();
-                    await dbUpsertSubmission(newSubmission);
+                    const saved = await dbUpsertSubmission(newSubmission);
+                    if (saved !== true) throw new Error('ذخیره پاسخ در دیتابیس تأیید نشد.');
                 } catch (error) {
                     console.error(error);
                     alert('پاسخ‌ها روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
