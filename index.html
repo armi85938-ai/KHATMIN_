@@ -1923,6 +1923,40 @@
             align-items: center;
         }
         #message-actions-modal.open { display: flex; }
+        /* تأیید حذف اختصاصی KHATMIN؛ بدون پنجره پیش‌فرض مرورگر */
+        #delete-message-confirm {
+            position:fixed; inset:0; z-index:12000; display:none;
+            align-items:center; justify-content:center; padding:22px;
+            background:rgba(15,23,42,.38); backdrop-filter:blur(12px);
+            -webkit-backdrop-filter:blur(12px);
+        }
+        #delete-message-confirm.open { display:flex; animation:deleteFadeIn .22s ease; }
+        .delete-confirm-card {
+            width:min(100%,360px); padding:25px 22px 20px; text-align:center;
+            border:1px solid rgba(255,255,255,.78); border-radius:28px;
+            background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(246,243,255,.96));
+            box-shadow:0 24px 80px rgba(30,25,70,.24),inset 0 1px 0 #fff;
+            animation:deleteCardIn .28s cubic-bezier(.2,.85,.25,1.2);
+        }
+        .delete-confirm-icon {
+            width:62px;height:62px;margin:0 auto 14px;border-radius:22px;
+            display:grid;place-items:center;color:#e54868;font-size:1.45rem;
+            background:linear-gradient(145deg,#fff0f2,#ffe0e8);
+            box-shadow:0 9px 24px rgba(229,72,104,.16);
+        }
+        .delete-confirm-card h3 {margin:0 0 9px;color:#25233a;font-size:1.08rem;font-weight:900;}
+        .delete-confirm-card p {margin:0;color:#77748a;font-size:.88rem;line-height:1.9;}
+        .delete-confirm-actions {display:flex;gap:10px;margin-top:22px;}
+        .delete-confirm-actions button {
+            flex:1;min-height:46px;border:0;border-radius:15px;cursor:pointer;
+            font:inherit;font-size:.9rem;font-weight:800;transition:transform .18s,filter .18s;
+        }
+        .delete-confirm-actions button:active {transform:scale(.97);}
+        .delete-confirm-cancel {color:#5d5a70;background:#efedf5;}
+        .delete-confirm-yes {color:#fff;background:linear-gradient(135deg,#f05b78,#d9365c);box-shadow:0 8px 18px rgba(217,54,92,.22);}
+        .delete-confirm-yes:disabled {opacity:.6;cursor:wait;}
+        @keyframes deleteFadeIn {from{opacity:0}to{opacity:1}}
+        @keyframes deleteCardIn {from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
         .message-actions-menu {
             background: #fff;
             border-radius: 20px;
@@ -3443,6 +3477,17 @@
             <button class="msg-action-btn delete" id="msg-action-delete" onclick="deleteCurrentMessage()"><i class="fas fa-trash"></i> حذف برای همه</button>
         </div>
     </div>
+    <div id="delete-message-confirm" onclick="closeDeleteMessageConfirm(event)" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+        <div class="delete-confirm-card" onclick="event.stopPropagation()">
+            <div class="delete-confirm-icon"><i class="fas fa-trash-alt"></i></div>
+            <h3 id="delete-confirm-title">حذف پیام برای همه؟</h3>
+            <p>این پیام از گفت‌وگوی هر دو طرف حذف می‌شود و دیگر قابل بازگردانی نیست.</p>
+            <div class="delete-confirm-actions">
+                <button class="delete-confirm-cancel" onclick="closeDeleteMessageConfirm()">انصراف</button>
+                <button class="delete-confirm-yes" id="confirm-delete-message-btn" onclick="confirmDeleteCurrentMessage()">بله، حذف شود</button>
+            </div>
+        </div>
+    </div>
 
     <div id="profile-save-toast" role="status" aria-live="polite"><i class="fas fa-check-circle" style="color:#10b981;margin-left:7px;"></i> تغییرات شما با موفقیت ثبت شد</div>
 
@@ -3512,8 +3557,8 @@
 
     <script>
         // ==================== اتصال به Supabase ====================
-        const SUPABASE_URL = 'https://onozjnbyjokmdhyvxqdp.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_6wpcQuLO2MY9UJbbrtoKGA_-zz_WxFc';
+        const SUPABASE_URL = 'https://ggbaonlmvvdqosookghu.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_u-JrrBD1fK2KS2VDpz8t4Q_4zvMHeQp';
         let supabaseClient = null;
         let databaseReady = false;
 
@@ -4004,9 +4049,12 @@
                 if (!databaseReady) initSupabase();
                 if (!databaseReady) throw new Error('اتصال Supabase برقرار نیست.');
                 await dbUpsertMessage(message);
+                return true;
             } catch (error) {
                 console.error('Message DB save failed:', error);
-                alert('پیام روی دستگاه ذخیره شد، اما در دیتابیس ذخیره نشد. اتصال Supabase یا Policy جدول messages را بررسی کنید.');
+                const detail = error?.message ? ('\n\nجزئیات: ' + error.message) : '';
+                alert('ذخیره یا ویرایش پیام در دیتابیس انجام نشد. دسترسی INSERT/UPDATE جدول messages را بررسی کن.' + detail);
+                return false;
             }
         }
 
@@ -4042,6 +4090,20 @@
         async function syncDatabaseToLocalStorage() {
             if (!initSupabase()) return;
 
+            // هر جدول جداگانه همگام‌سازی می‌شود تا خطای پروفایل، آزمون یا پاسخ‌ها
+            // مانع دریافت جلسات و نمایش آن‌ها نشود.
+            try {
+                const dbLessons = await dbFetchAll('lessons');
+                if (dbLessons !== null) {
+                    const localLessons = getLocal('khatmin_lessons') || [];
+                    const mergedLessons = mergeById(localLessons, dbLessons, mapLessonFromDb);
+                    setLocal('khatmin_lessons', mergedLessons);
+                    console.log('KHATMIN lessons loaded:', mergedLessons.length);
+                }
+            } catch (error) {
+                console.error('KHATMIN lessons sync failed:', error);
+            }
+
             try {
                 const role = localStorage.getItem('khatmin_user');
                 const allProfiles = await dbFetchProfilesAll();
@@ -4049,52 +4111,25 @@
                 if (role) profileRoles.add(role);
                 for (const profileRole of profileRoles) {
                     const remote = (allProfiles || []).find(p => p && p.role === profileRole) || await dbFetchProfiles(profileRole);
-                    let local = getLocal(`khatmin_profile_${profileRole}`, null);
+                    const local = getLocal(`khatmin_profile_${profileRole}`, null);
                     const merged = mergeProfileData(local, remote, profileRole);
                     if (local || remote) setLocal(`khatmin_profile_${profileRole}`, merged);
-                    // اگر اطلاعات محلی کامل‌تر است، نسخه ادغام‌شده را برای بازیابی به دیتابیس نیز بفرست.
-                    if (remote && JSON.stringify(merged) !== JSON.stringify({
-                        name: remote.name || profileRole, bio: remote.bio || '', avatar: remote.avatar || '',
-                        badge: remote.badge || 'none', banner: remote.banner || 'none',
-                        name_color: remote.name_color || '#334155', last_seen: remote.last_seen || null
-                    })) await dbUpsertProfile(profileRole, merged);
-                    else if (!remote && local) await dbUpsertProfile(profileRole, merged);
                 }
-
-                const [dbLessons, dbExams, dbSubmissions] = await Promise.all([
-                    dbFetchAll('lessons'), dbFetchAll('exams'), dbFetchAll('submissions')
-                ]);
-
-                const localLessons = getLocal('khatmin_lessons');
-                if (dbLessons !== null) {
-                    const mergedLessons = mergeById(localLessons, dbLessons, mapLessonFromDb);
-                    setLocal('khatmin_lessons', mergedLessons);
-                    for (const item of localLessons) await dbUpsertLesson(item);
-                }
-
-                const localExams = getLocal('khatmin_exams');
-                if (dbExams !== null) {
-                    const mergedExams = mergeById(localExams, dbExams, mapExamFromDb);
-                    setLocal('khatmin_exams', mergedExams);
-                    for (const item of localExams) {
-                        const saved = await dbUpsertExam(item);
-                        if (saved === false) throw new Error('ذخیره آزمون در دیتابیس انجام نشد.');
-                    }
-                }
-
-                const localSubmissions = getLocal('khatmin_submissions');
-                if (dbSubmissions !== null) {
-                    const mergedSubmissions = mergeById(localSubmissions, dbSubmissions, mapSubmissionFromDb);
-                    setLocal('khatmin_submissions', mergedSubmissions);
-                    for (const item of localSubmissions) {
-                        const saved = await dbUpsertSubmission(item);
-                        if (saved === false) throw new Error('ذخیره پاسخ در دیتابیس انجام نشد.');
-                    }
-                }
-
-                console.log('Supabase: همگام‌سازی امن انجام شد.');
             } catch (error) {
-                console.error('Supabase sync error:', error);
+                console.error('Supabase profiles sync error:', error);
+            }
+
+            for (const table of ['exams', 'submissions']) {
+                try {
+                    const remoteItems = await dbFetchAll(table);
+                    if (remoteItems === null) continue;
+                    const localKey = table === 'exams' ? 'khatmin_exams' : 'khatmin_submissions';
+                    const mapper = table === 'exams' ? mapExamFromDb : mapSubmissionFromDb;
+                    const merged = mergeById(getLocal(localKey) || [], remoteItems, mapper);
+                    setLocal(localKey, merged);
+                } catch (error) {
+                    console.error(`Supabase ${table} sync error:`, error);
+                }
             }
         }
 
@@ -4404,14 +4439,41 @@
             selectBadge(selectedBadgeId, null);
         }
 
-        function previewAvatar(input) {
-            if (input.files && input.files[0]) {
+        function compressProfileImage(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type || !file.type.startsWith('image/')) return reject(new Error('فایل انتخاب‌شده تصویر نیست.'));
+                if (file.size > 12 * 1024 * 1024) return reject(new Error('حجم تصویر باید کمتر از ۱۲ مگابایت باشد.'));
                 const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('profile-avatar').src = e.target.result;
-                    currentAvatarBase64 = e.target.result;
+                reader.onerror = () => reject(new Error('خواندن تصویر ناموفق بود.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('باز کردن تصویر ناموفق بود.'));
+                    img.onload = () => {
+                        const max = 640;
+                        const scale = Math.min(1, max / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/webp', 0.82));
+                    };
+                    img.src = reader.result;
                 };
-                reader.readAsDataURL(input.files[0]);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function previewAvatar(input) {
+            if (!input.files || !input.files[0]) return;
+            try {
+                const compressed = await compressProfileImage(input.files[0]);
+                currentAvatarBase64 = compressed;
+                document.getElementById('profile-avatar').src = compressed;
+                showProfileToast('تصویر آماده شد؛ برای ثبت نهایی «ذخیره تغییرات» را بزنید');
+            } catch (error) {
+                alert(error.message || 'بارگذاری تصویر ناموفق بود.');
+                input.value = '';
             }
         }
 
@@ -4512,24 +4574,24 @@
         }
 
         async function saveProfile() {
-            const role = localStorage.getItem('khatmin_user');
-            const name = document.getElementById('profile-name-input').value;
-            const bio = document.getElementById('profile-bio').value;
-            
+            const role = getMyRole();
+            const name = document.getElementById('profile-name-input').value.trim();
+            const bio = document.getElementById('profile-bio').value.trim();
+            if (!name) return showProfileToast('نام پروفایل را وارد کنید', true);
             const profile = {
-                name, bio, avatar: currentAvatarBase64, badge: selectedBadgeId,
+                name, bio, avatar: currentAvatarBase64 || '', badge: selectedBadgeId,
                 banner: selectedProfileBanner, name_color: selectedProfileNameColor
             };
-            
-            localStorage.setItem(`khatmin_profile_${role}`, JSON.stringify(profile));
             try {
                 if (!databaseReady) initSupabase();
+                if (!databaseReady) throw new Error('اتصال Supabase آماده نیست.');
                 const saved = await dbUpsertProfile(role, profile);
-                if (saved === false) throw new Error('اتصال دیتابیس آماده نیست.');
-                showProfileToast('تغییرات شما با موفقیت ثبت شد');
+                if (saved !== true) throw new Error('ذخیره پروفایل در دیتابیس تأیید نشد.');
+                localStorage.setItem(`khatmin_profile_${role}`, JSON.stringify(profile));
+                showProfileToast('پروفایل و تصویر شما در دیتابیس ذخیره شد');
             } catch (error) {
-                console.error(error);
-                showProfileToast('تغییرات در دستگاه ذخیره شد؛ اتصال دیتابیس ناموفق بود', true);
+                console.error('KHATMIN profile save failed:', error);
+                showProfileToast('ذخیره در دیتابیس ناموفق بود: ' + (error?.message || 'خطای نامشخص'), true);
             }
         }
 
@@ -4812,8 +4874,12 @@
 
         // ==================== سیستم آزمون ====================
         let questionCount = 0;
+        let editingExamId = null;
 
         function openCreateExamModal() {
+            if (getMyRole() !== 'admin') { alert('فقط مدیر می‌تواند آزمون جدید بسازد.'); return; }
+            editingExamId = null;
+            document.querySelector('#create-exam-modal .modal-header h3').textContent = 'طراحی آزمون جدید';
             document.getElementById('create-exam-modal').style.display = 'flex';
             document.getElementById('exam-title').value = '';
             document.getElementById('questions-container').innerHTML = '';
@@ -4898,59 +4964,61 @@
         }
 
         async function saveExam() {
-            const title = document.getElementById('exam-title').value;
+            if (getMyRole() !== 'admin') return alert('فقط مدیر اجازه ساخت آزمون دارد.');
+            const title = document.getElementById('exam-title').value.trim();
             const type = document.getElementById('exam-type').value;
-            const time = document.getElementById('exam-time').value;
+            const time = Math.max(1, parseInt(document.getElementById('exam-time').value, 10) || 10);
             if (!title) return alert('عنوان آزمون را وارد کنید!');
 
             const questions = [];
             let totalScore = 0;
-            document.querySelectorAll('.question-block').forEach((block, index) => {
-                const qText = block.querySelector('.q-text').value;
+            document.querySelectorAll('.question-block').forEach(block => {
+                const qText = block.querySelector('.q-text')?.value.trim() || '';
                 const qCode = block.querySelector('.q-code')?.value || '';
-                const qScore = parseFloat(block.querySelector('.q-score').value) || 0;
-                const qImg = block.querySelector('img').style.display === 'block' ? block.querySelector('img').src : '';
+                const qScore = parseFloat(block.querySelector('.q-score')?.value) || 0;
+                const imageEl = block.querySelector('img');
+                const qImg = imageEl && imageEl.style.display === 'block' ? (imageEl.dataset.imageData || imageEl.src) : '';
                 totalScore += qScore;
-                
                 const options = [];
                 let correctIdx = -1;
-                
                 if (type === 'mc') {
-                    block.querySelectorAll('.opt-text').forEach(opt => options.push(opt.value));
+                    block.querySelectorAll('.opt-text').forEach(opt => options.push(opt.value.trim()));
                     const radio = block.querySelector('input[type="radio"]:checked');
-                    if (radio) correctIdx = parseInt(radio.value);
+                    if (radio) correctIdx = parseInt(radio.value, 10);
                 }
-
-                questions.push({ text: qText, code: qCode, image: qImg, options, correctIdx, score: qScore });
+                if (qText || qCode || qImg) questions.push({ text: qText, code: qCode, image: qImg, options, correctIdx, score: qScore });
             });
-
-            if (totalScore !== 20) {
-                if(!confirm(`مجموع بارم ${totalScore} است. آیا مایلید نمرات به صورت خودکار از 20 محاسبه شوند؟`)) return;
+            if (!questions.length) return alert('حداقل یک سؤال وارد کنید.');
+            if (type === 'mc' && questions.some(q => !q.text || q.options.filter(Boolean).length < 2 || q.correctIdx < 0)) {
+                return alert('برای هر سؤال تستی، متن سؤال، حداقل دو گزینه و پاسخ صحیح را مشخص کنید.');
             }
+            if (totalScore !== 20 && !confirm(`مجموع بارم ${totalScore} است. آیا مایلید ادامه دهید؟`)) return;
 
-            let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
-            const newExam = { id: Date.now(), title, type, time: parseInt(time), questions, totalScore };
-            exams.push(newExam);
-            localStorage.setItem('khatmin_exams', JSON.stringify(exams));
-
+            const exam = { id: editingExamId || Date.now(), title, type, time, questions, totalScore };
+            const saveButton = document.querySelector('#create-exam-modal .modal-footer .btn-primary');
+            if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'در حال ذخیره…'; }
             try {
                 if (!databaseReady) initSupabase();
                 if (!databaseReady) throw new Error('اتصال دیتابیس برقرار نیست.');
-                const saved = await dbUpsertExam(newExam);
-                if (saved !== true) throw new Error('ذخیره آزمون در دیتابیس تأیید نشد.');
-                alert('آزمون با موفقیت ذخیره شد و برای دانش‌آموز نمایش داده می‌شود.');
+                await dbUpsertExam(exam);
+                const exams = getLocal('khatmin_exams', []);
+                const index = exams.findIndex(x => String(x.id) === String(exam.id));
+                if (index >= 0) exams[index] = exam; else exams.push(exam);
+                setLocal('khatmin_exams', exams);
+                editingExamId = null;
                 closeModal('create-exam-modal');
                 renderAdminExams();
+                alert('آزمون در دیتابیس ذخیره شد.');
             } catch (error) {
-                console.error(error);
-                const detail = error && error.message ? error.message : String(error || 'خطای نامشخص');
-                console.error('KHATMIN exam database error detail:', detail, error);
-                alert('آزمون روی همین دستگاه نگه داشته شد، اما در دیتابیس ثبت نشد.\n\nجزئیات خطا: ' + detail + '\n\nاگر خطا مربوط به permission/RLS است، مجوز نوشتن جدول exams مشکل دارد؛ اگر مربوط به column/schema است، ساختار جدول با کد هماهنگ نیست.');
-                renderAdminExams();
+                console.error('KHATMIN exam save failed:', error);
+                alert('ذخیره آزمون در دیتابیس ناموفق بود: ' + (error?.message || String(error)));
+            } finally {
+                if (saveButton) { saveButton.disabled = false; saveButton.innerHTML = '<i class="fas fa-save"></i> ذخیره آزمون'; }
             }
         }
 
         function renderAdminExams() {
+            if (getMyRole() !== 'admin') return;
             const list = document.getElementById('admin-exam-list');
             list.innerHTML = '';
             let exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
@@ -4972,6 +5040,7 @@
                         </div>
                     </div>
                     <div class="action-btns">
+                        <button class="btn-icon btn-edit" title="ویرایش آزمون" onclick="event.stopPropagation(); editExam(${exam.id})"><i class="fas fa-pen"></i></button>
                         <button class="btn-icon btn-delete" title="حذف دائمی آزمون" onclick="event.stopPropagation(); deleteExam(${exam.id})">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -4979,6 +5048,39 @@
                 `;
                 list.appendChild(card);
             });
+        }
+
+        function editExam(examId) {
+            if (getMyRole() !== 'admin') return alert('فقط مدیر می‌تواند آزمون را ویرایش کند.');
+            const exam = getLocal('khatmin_exams', []).find(x => String(x.id) === String(examId));
+            if (!exam) return alert('آزمون پیدا نشد.');
+            editingExamId = exam.id;
+            document.getElementById('exam-title').value = exam.title || '';
+            document.getElementById('exam-type').value = exam.type || 'mc';
+            document.getElementById('exam-time').value = exam.time || 10;
+            document.getElementById('questions-container').innerHTML = '';
+            questionCount = 0;
+            (exam.questions || []).forEach(q => {
+                addQuestionToForm();
+                const block = document.getElementById(`q-block-${questionCount}`);
+                block.querySelector('.q-text').value = q.text || '';
+                block.querySelector('.q-code').value = q.code || '';
+                block.querySelector('.q-score').value = q.score || 0;
+                const opts = block.querySelectorAll('.opt-text');
+                (q.options || []).forEach((v, i) => { if (opts[i]) opts[i].value = v; });
+                if (q.correctIdx >= 0) {
+                    const radio = block.querySelector(`input[type="radio"][value="${q.correctIdx}"]`);
+                    if (radio) radio.checked = true;
+                }
+                if (q.image) {
+                    const img = block.querySelector('img');
+                    img.src = q.image; img.dataset.imageData = q.image; img.style.display = 'block';
+                }
+            });
+            document.querySelectorAll('.q-options').forEach(el => el.style.display = exam.type === 'desc' ? 'none' : 'block');
+            updateTotalScore();
+            document.querySelector('#create-exam-modal .modal-header h3').textContent = 'ویرایش آزمون';
+            document.getElementById('create-exam-modal').style.display = 'flex';
         }
 
         async function deleteExam(id) {
@@ -6545,21 +6647,43 @@
             updateChatComposerMode();
         }
 
-        async function deleteCurrentMessage() {
-            if (!confirm('آیا از حذف این پیام برای همه مطمئن هستید؟')) return;
-            const deletedId = currentActionMsgId;
-            let messages = getMessages();
-            messages = messages.filter(m => String(m.id) !== String(deletedId));
-            saveMessages(messages);
+        function deleteCurrentMessage() {
+            // به‌جای confirm مرورگر، پنجره شناور اختصاصی نمایش داده می‌شود.
+            closeMessageActions();
+            document.getElementById('delete-message-confirm')?.classList.add('open');
+        }
+
+        function closeDeleteMessageConfirm(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('delete-message-confirm')?.classList.remove('open');
+        }
+
+        async function confirmDeleteCurrentMessage() {
+            const deletedId = String(currentActionMsgId || '');
+            if (!deletedId) return;
+            const confirmButton = document.getElementById('confirm-delete-message-btn');
+            if (confirmButton) { confirmButton.disabled = true; confirmButton.textContent = 'در حال حذف…'; }
             try {
                 if (!databaseReady) initSupabase();
-                if (databaseReady) await dbDeleteMessage(deletedId);
+                if (!databaseReady) throw new Error('اتصال Supabase برقرار نیست.');
+                // ابتدا حذف در سرور؛ فقط پس از موفقیت، حافظه محلی به‌روز می‌شود.
+                await dbDeleteMessage(deletedId);
+                const messages = getMessages().filter(m => String(m.id) !== deletedId);
+                setLocal('khatmin_messages', messages);
+                const cached = getLocal('khatmin_messages_cache_v2', null);
+                if (cached && Array.isArray(cached.messages)) {
+                    cached.messages = cached.messages.filter(m => String(m.id) !== deletedId);
+                    cached.savedAt = Date.now();
+                    setLocal('khatmin_messages_cache_v2', cached);
+                }
+                closeDeleteMessageConfirm();
+                renderMessages();
             } catch (error) {
                 console.error('Message DB delete failed:', error);
-                alert('پیام از دستگاه حذف شد، اما حذف آن از دیتابیس انجام نشد.');
+                alert('حذف برای همه انجام نشد. دسترسی DELETE جدول messages و اتصال دیتابیس را بررسی کن.');
+            } finally {
+                if (confirmButton) { confirmButton.disabled = false; confirmButton.textContent = 'بله، حذف شود'; }
             }
-            closeMessageActions();
-            renderMessages();
         }
 
         // تب شناور پایین
