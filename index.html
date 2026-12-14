@@ -4178,12 +4178,25 @@
 
         function mergeById(localItems, remoteItems, mapper) {
             const merged = new Map();
+
+            // ابتدا داده‌های محلی را نگه می‌داریم تا مواردی که هنوز به دیتابیس
+            // نرسیده‌اند از بین نروند.
+            (localItems || []).forEach(item => {
+                if (item && item.id !== undefined && item.id !== null) {
+                    merged.set(String(item.id), item);
+                }
+            });
+
+            // در صورت وجود یک شناسه در هر دو منبع، نسخه دیتابیس مرجع است.
+            // این موضوع مانع نمایش اطلاعات قدیمیِ localStorage به‌جای نمره
+            // و وضعیت اعتراض ثبت‌شده در Supabase می‌شود.
             (remoteItems || []).forEach(row => {
                 const item = mapper(row);
-                merged.set(String(item.id), item);
+                if (item && item.id !== undefined && item.id !== null) {
+                    merged.set(String(item.id), item);
+                }
             });
-            // داده محلیِ موجود را حذف نکن؛ در تعارض شناسه، نسخه محلی حفظ می‌شود.
-            (localItems || []).forEach(item => merged.set(String(item.id), item));
+
             return Array.from(merged.values());
         }
 
@@ -4195,10 +4208,11 @@
             try {
                 const dbLessons = await dbFetchAll('lessons');
                 if (dbLessons !== null) {
-                    const localLessons = getLocal('khatmin_lessons') || [];
-                    const mergedLessons = mergeById(localLessons, dbLessons, mapLessonFromDb);
-                    setLocal('khatmin_lessons', mergedLessons);
-                    console.log('KHATMIN lessons loaded:', mergedLessons.length);
+                    // دیتابیس مرجع اصلی جلسات است؛ نسخه محلی نباید تغییرات
+                    // جدیدتر دیتابیس را بازنویسی کند یا جلسات حذف‌شده را زنده کند.
+                    const publishedLessons = dbLessons.map(mapLessonFromDb);
+                    setLocal('khatmin_lessons', publishedLessons);
+                    console.log('KHATMIN published lessons loaded:', publishedLessons.length);
                 }
             } catch (error) {
                 console.error('KHATMIN lessons sync failed:', error);
@@ -4227,8 +4241,12 @@
                     const mapper = table === 'exams' ? mapExamFromDb : mapSubmissionFromDb;
                     const merged = mergeById(getLocal(localKey) || [], remoteItems, mapper);
                     setLocal(localKey, merged);
+                    console.info(`KHATMIN ${table} sync OK:`, {
+                        remoteRows: remoteItems.length,
+                        localRowsAfterSync: merged.length
+                    });
                 } catch (error) {
-                    console.error(`Supabase ${table} sync error:`, error);
+                    console.error(`KHATMIN ${table} sync FAILED:`, error);
                 }
             }
         }
@@ -4315,10 +4333,29 @@
             }
         }
 
+        let lessonPublicationSyncTimer = null;
+
         function showApp(role) {
             document.getElementById('login-page').style.opacity = '0';
             setTimeout(async () => {
                 await syncDatabaseToLocalStorage();
+
+                // انتشار تغییرات مدیر برای مرورگرهای باز دانش‌آموزان و مدیر
+                // بدون نیاز به خروج و ورود مجدد (بررسی دوره‌ای دیتابیس).
+                if (lessonPublicationSyncTimer) clearInterval(lessonPublicationSyncTimer);
+                lessonPublicationSyncTimer = setInterval(async () => {
+                    try {
+                        const rows = await dbFetchAll('lessons');
+                        if (rows === null) return;
+                        const publishedLessons = rows.map(mapLessonFromDb);
+                        setLocal('khatmin_lessons', publishedLessons);
+                        if (role === 'admin') renderAdminLessons();
+                        else renderStudentLessons();
+                    } catch (error) {
+                        console.warn('KHATMIN live lesson refresh failed:', error);
+                    }
+                }, 15000);
+
                 document.getElementById('login-page').style.display = 'none';
                 document.getElementById('main-app').style.display = 'flex';
                 initializeChatNotificationState();
@@ -4801,44 +4838,91 @@
         }
 
         async function saveLesson() {
-            const title = document.getElementById('lesson-name').value.trim();
+            const titleInput = document.getElementById('lesson-name');
+            const title = titleInput ? titleInput.value.trim() : '';
             if (!title) return alert('نام جلسه را وارد کنید!');
 
             const blocks = [];
             document.querySelectorAll('.builder-block').forEach(block => {
-                if (block.querySelector('.text-block-content')) {
-                    blocks.push({ type: 'text', content: block.querySelector('.text-block-content').innerHTML });
-                } else if (block.querySelector('.block-img-preview')) {
-                    const img = block.querySelector('.block-img-preview');
-                    if (img.src && img.style.display !== 'none') blocks.push({ type: 'image', content: img.src });
-                } else if (block.querySelector('.code-block-content')) {
-                    blocks.push({ type: 'code', content: block.querySelector('.code-block-content').value });
+                const textBlock = block.querySelector('.text-block-content');
+                const imageBlock = block.querySelector('.block-img-preview');
+                const codeBlock = block.querySelector('.code-block-content');
+
+                if (textBlock) {
+                    blocks.push({ type: 'text', content: textBlock.innerHTML });
+                } else if (imageBlock) {
+                    if (imageBlock.src && imageBlock.style.display !== 'none') {
+                        blocks.push({ type: 'image', content: imageBlock.src });
+                    }
+                } else if (codeBlock) {
+                    blocks.push({ type: 'code', content: codeBlock.value });
                 }
             });
 
-            let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
-            
+            const lessons = getLocal('khatmin_lessons', []);
+            let savedLesson;
+
             if (editingLessonId) {
-                const idx = lessons.findIndex(l => l.id === editingLessonId);
-                if(idx > -1) {
-                    lessons[idx] = { ...lessons[idx], title, cover: coverImageBase64, blocks };
+                const idx = lessons.findIndex(l => String(l.id) === String(editingLessonId));
+                if (idx === -1) {
+                    alert('جلسه‌ای که می‌خواهید ویرایش کنید پیدا نشد.');
+                    return;
                 }
+                savedLesson = {
+                    ...lessons[idx],
+                    title,
+                    cover: coverImageBase64,
+                    blocks
+                };
+                lessons[idx] = savedLesson;
             } else {
-                lessons.push({ id: Date.now(), title, cover: coverImageBase64, blocks, learned: false });
+                savedLesson = {
+                    id: Date.now(),
+                    title,
+                    cover: coverImageBase64,
+                    blocks,
+                    learned: false
+                };
+                lessons.push(savedLesson);
             }
 
-            localStorage.setItem('khatmin_lessons', JSON.stringify(lessons));
-            try {
-                if (!databaseReady) initSupabase();
-                const savedLesson = editingLessonId ? lessons.find(l => l.id === editingLessonId) : lessons[lessons.length - 1];
-                if (savedLesson) await dbUpsertLesson(savedLesson);
-                alert('جلسه با موفقیت در دیتابیس ذخیره شد!');
-            } catch (error) {
-                console.error(error);
-                alert('جلسه روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
+            // ابتدا نسخه محلی حفظ می‌شود تا در صورت قطع اینترنت اطلاعات از بین نرود.
+            setLocal('khatmin_lessons', lessons);
+
+            const saveButton = document.querySelector('#lesson-builder-modal button[onclick="saveLesson()"]');
+            if (saveButton) {
+                saveButton.disabled = true;
+                saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> در حال ذخیره...';
             }
-            closeModal('lesson-builder-modal');
-            renderAdminLessons();
+
+            try {
+                if (!databaseReady || !supabaseClient) initSupabase();
+                if (!databaseReady || !supabaseClient) {
+                    throw new Error('کتابخانه یا اتصال Supabase آماده نیست. اتصال اینترنت و بارگذاری صفحه را بررسی کنید.');
+                }
+
+                const dbSaved = await dbUpsertLesson(savedLesson);
+                if (dbSaved !== true) {
+                    throw new Error('درخواست ذخیره به دیتابیس ارسال نشد؛ وضعیت اتصال دیتابیس آماده نیست.');
+                }
+
+                alert('جلسه با موفقیت در دیتابیس ذخیره شد.');
+                closeModal('lesson-builder-modal');
+                renderAdminLessons();
+            } catch (error) {
+                console.error('KHATMIN: ذخیره جلسه در Supabase ناموفق بود:', error);
+                renderAdminLessons();
+                const detail = error && (error.message || error.details || error.hint)
+                    ? (error.message || error.details || error.hint)
+                    : String(error);
+                alert('جلسه فقط در مرورگر ذخیره شد و در دیتابیس ثبت نشد.\n\nجزئیات خطا: ' + detail +
+                    '\n\nپنجره جلسه باز می‌ماند. متن این خطا را برای بررسی ارسال کنید.');
+            } finally {
+                if (saveButton) {
+                    saveButton.disabled = false;
+                    saveButton.innerHTML = '<i class="fas fa-save"></i> ذخیره جلسه';
+                }
+            }
         }
 
         function renderAdminLessons() {
@@ -4872,18 +4956,30 @@
         }
 
         async function deleteLesson(id) {
-            if(confirm('آیا از حذف این جلسه مطمئنید؟')) {
-                let lessons = JSON.parse(localStorage.getItem('khatmin_lessons')) || [];
-                lessons = lessons.filter(l => l.id !== id);
-                localStorage.setItem('khatmin_lessons', JSON.stringify(lessons));
-                try {
-                    if (!databaseReady) initSupabase();
-                    await dbDeleteLesson(id);
-                } catch (error) {
-                    console.error(error);
-                    alert('جلسه از دستگاه حذف شد، اما حذف از دیتابیس انجام نشد.');
+            if (!confirm('آیا از حذف این جلسه مطمئنید؟')) return;
+
+            try {
+                if (!databaseReady || !supabaseClient) initSupabase();
+                if (!databaseReady || !supabaseClient) {
+                    throw new Error('اتصال Supabase آماده نیست.');
                 }
+
+                const deleted = await dbDeleteLesson(id);
+                if (deleted !== true) {
+                    throw new Error('حذف جلسه از دیتابیس تأیید نشد.');
+                }
+
+                // فقط پس از حذف موفق از دیتابیس، نسخه محلی هم حذف شود.
+                const lessons = getLocal('khatmin_lessons', []).filter(
+                    lesson => String(lesson.id) !== String(id)
+                );
+                setLocal('khatmin_lessons', lessons);
                 renderAdminLessons();
+                renderStudentLessons();
+                alert('جلسه از دیتابیس و سایت حذف شد.');
+            } catch (error) {
+                console.error('KHATMIN lesson delete failed:', error);
+                alert('حذف جلسه از دیتابیس انجام نشد.\n\nجزئیات خطا: ' + (error?.message || String(error)));
             }
         }
 
@@ -5555,6 +5651,26 @@
             win.document.close();
         }
 
+        // یکسان‌سازی شناسه‌ها برای جلوگیری از تفاوت عدد/رشته و حروف کوچک/بزرگ.
+        function khatminNormalizeId(value) {
+            return String(value ?? '').trim().toUpperCase();
+        }
+
+        function khatminGetSubmissionExamId(submission) {
+            return submission?.examId ?? submission?.exam_id ?? '';
+        }
+
+        function khatminGetSubmissionStudentId(submission) {
+            return submission?.studentId ?? submission?.student_id ?? '';
+        }
+
+        function khatminFindStudentSubmission(submissions, examId) {
+            return (submissions || []).find(submission =>
+                String(khatminGetSubmissionExamId(submission)) === String(examId) &&
+                khatminNormalizeId(khatminGetSubmissionStudentId(submission)) === 'KHATI'
+            );
+        }
+
         function renderStudentExams() {
             const activeList = document.getElementById('student-active-exam-list');
             const pastList = document.getElementById('student-exam-list');
@@ -5564,7 +5680,7 @@
             const submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
 
             exams.forEach(exam => {
-                const hasTaken = submissions.find(s => s.examId === exam.id && s.studentId === 'KHATI');
+                const hasTaken = khatminFindStudentSubmission(submissions, exam.id);
                 const card = document.createElement('div');
                 card.className = 'item-card';
                 if (!hasTaken) {
@@ -5574,17 +5690,27 @@
                     return;
                 }
                 let statusText = '', statusColor = '', actionBtn = '';
-                if (hasTaken.type === 'mc') {
-                    statusText = `نمره: ${hasTaken.finalScore} از 20`; statusColor = '#16a34a';
-                } else if (hasTaken.status === 'pending') {
-                    statusText = 'در انتظار تصحیح'; statusColor = '#f59e0b';
-                } else if (hasTaken.status === 'graded') {
-                    statusText = `نمره: ${hasTaken.finalScore} از 20`; statusColor = '#16a34a';
+                const submissionStatus = String(hasTaken.status || '').trim().toLowerCase();
+                if (submissionStatus === 'appealed' || hasTaken.appealed) {
+                    statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore} از 20)`;
+                    statusColor = '#3b82f6';
+                } else if (submissionStatus === 'graded' || hasTaken.type === 'mc') {
+                    statusText = `نمره: ${hasTaken.finalScore} از 20`;
+                    statusColor = '#16a34a';
+                    if (submissionStatus === 'graded' && hasTaken.type !== 'mc') {
+                        actionBtn = `<button class="btn-primary" style="padding:4px 8px;font-size:.75rem;width:auto;margin:0;background:#ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`;
+                    }
+                } else if (submissionStatus === 'pending') {
+                    statusText = 'در انتظار تصحیح';
+                    statusColor = '#f59e0b';
+                } else {
+                    statusText = `نمره: ${hasTaken.finalScore} از 20`;
+                    statusColor = '#16a34a';
+                }
+                if (submissionStatus === 'graded' && hasTaken.type !== 'mc') {
                     actionBtn = !hasTaken.appealed
                         ? `<button class="btn-primary" style="padding:4px 8px;font-size:.75rem;width:auto;margin:0;background:#ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`
                         : `<span style="color:#64748b;font-size:.75rem;">اعتراض ثبت شده</span>`;
-                } else if (hasTaken.status === 'appealed') {
-                    statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore})`; statusColor = '#3b82f6';
                 }
                 card.style.cursor = 'default';
                 card.innerHTML = `<div class="item-info"><div class="item-icon" style="background:linear-gradient(145deg,#ede9fe,#cffafe);color:#6d28d9;box-shadow:0 5px 14px #6366f122;"><i class="fas fa-graduation-cap"></i></div><div><div class="item-title">${exam.title}</div><div style="font-size:.8rem;color:${statusColor};font-weight:bold;">${statusText}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;"><button class="btn-icon" title="دریافت PDF پاسخ‌نامه" style="width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#4f46e5,#9333ea);color:#fff;box-shadow:0 6px 15px #6366f144;" onclick="event.stopPropagation(); downloadExamReport(${hasTaken.id})"><i class="fas fa-file-pdf"></i></button>${actionBtn}</div>`;
@@ -5700,7 +5826,7 @@
 
             let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
             
-            if (!submissions.find(s => s.examId === exam.id && s.studentId === 'KHATI')) {
+            if (!khatminFindStudentSubmission(submissions, exam.id)) {
                 const newSubmission = {
                     id: Date.now(),
                     examId: exam.id,
@@ -5882,12 +6008,12 @@
             const countValue = document.getElementById('chart-exam-count');
             const submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
             const exams = JSON.parse(localStorage.getItem('khatmin_exams')) || [];
-            const allStudentSubs = submissions.filter(x => x.studentId === 'KHATI');
+            const allStudentSubs = submissions.filter(x => String(x.studentId || '').trim().toUpperCase() === 'KHATI');
             const studentSubs = allStudentSubs.filter(x => x.type === 'mc' || x.status === 'graded').sort((a,b) => a.id-b.id);
             const takenExamIds = new Set(allStudentSubs.map(x => String(x.examId)).filter(x => x && x !== 'undefined' && x !== 'null'));
             const labels = [], scores = [];
             studentSubs.forEach((sub,i) => {
-                const exam = exams.find(e => e.id === sub.examId);
+                const exam = exams.find(e => String(e.id) === String(sub.examId));
                 labels.push(exam ? exam.title : (sub.examTitle || `آزمون ${i+1}`));
                 scores.push(Math.max(0, Math.min(20, Number(sub.finalScore) || 0)));
             });
