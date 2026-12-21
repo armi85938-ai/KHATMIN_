@@ -3344,7 +3344,7 @@
           <h2 class="arcade-title">وردل</h2>
           <p class="arcade-subtitle">کلمه مخفی رو پیدا کن</p>
           <button class="game-choice" type="button" onclick="launchWordle()"><span class="choice-icon"><i class="fas fa-play"></i></span><span class="choice-copy"><strong>شروع بازی</strong><small>وردل رو آغاز کنیم</small></span><i class="fas fa-chevron-left choice-arrow"></i></button>
-          <button class="game-choice online" type="button" onclick="showOnlineNote()"><span class="choice-icon"><i class="fas fa-users"></i></span><span class="choice-copy"><strong>بازی آنلاین</strong><small>رقابت آنلاین وردل</small></span><i class="fas fa-chevron-left choice-arrow"></i></button>
+          <button class="game-choice online" type="button" onclick="openOnlineWordle()"><span class="choice-icon"><i class="fas fa-users"></i></span><span class="choice-copy"><strong>بازی آنلاین</strong><small>رقابت آنلاین وردل</small></span><i class="fas fa-chevron-left choice-arrow"></i></button>
           <button type="button" onclick="backToArcadeHome()" style="margin-top:20px;border:0;background:transparent;color:#c4b5fd;font-weight:800;padding:10px 20px;cursor:pointer"><i class="fas fa-arrow-right"></i> بازگشت به بازی‌ها</button>
         </div>
       </div>
@@ -7594,5 +7594,1356 @@
   hub.addEventListener('click',e=>{if(e.target===hub) closeGamesHub();});
 })();
     </script>
+
+<style id="khatmin-online-wordle-styles">
+
+/* ===== وردل آنلاین ===== */
+.ow-page{
+  position:fixed; inset:0; z-index:10000; display:none; flex-direction:column;
+  background:linear-gradient(135deg,#fff5fb 0%,#f3f0ff 45%,#eef7ff 100%);
+  overflow:hidden; font-family:var(--font-main); -webkit-tap-highlight-color:transparent;
+}
+.ow-page.open{display:flex; animation:owIn .35s cubic-bezier(.16,1,.3,1);}
+@keyframes owIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+.ow-bg-blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0;animation:owBlobFloat 14s ease-in-out infinite alternate}
+.ow-blob-1{width:300px;height:300px;background:#f9a8d4;top:-90px;left:-90px}
+.ow-blob-2{width:340px;height:340px;background:#c4b5fd;bottom:-110px;right:-90px;animation-delay:2s}
+.ow-blob-3{width:220px;height:220px;background:#93c5fd;top:45%;left:62%;animation-delay:4s}
+@keyframes owBlobFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,-20px) scale(1.12)}}
+
+.ow-screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:1;overflow-y:auto;overscroll-behavior:contain}
+.ow-screen.active{display:flex;animation:owScreenIn .32s cubic-bezier(.16,1,.3,1)}
+@keyframes owScreenIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+
+/* هدر */
+.ow-header{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 18px 12px;flex-shrink:0}
+.ow-back-btn{width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.92);background:rgba(255,255,255,.72);color:#5b4acb;font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px rgba(99,102,241,.14),inset 0 1px 0 #fff;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);transition:transform .18s}
+.ow-back-btn:active{transform:scale(.9)}
+.ow-logo{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;color:#4f46e5;font-size:1.15rem;letter-spacing:.2px}
+.ow-logo svg{width:34px;height:34px;filter:drop-shadow(0 4px 10px rgba(124,58,237,.28))}
+.ow-header-spacer{width:44px}
+
+/* لندینگ */
+.ow-landing-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 22px 30px;gap:24px;text-align:center}
+.ow-hero h1{font-size:clamp(1.5rem,5.5vw,2rem);font-weight:900;background:linear-gradient(135deg,#7c3aed,#ec4899 55%,#3b82f6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;letter-spacing:-.5px}
+.ow-hero p{color:#7b6b8c;font-size:.92rem;line-height:1.8}
+
+.ow-actions{display:flex;flex-direction:column;gap:16px;width:100%;max-width:360px}
+
+.ow-create-wrap,.ow-join-wrap{position:relative}
+
+/* دکمه فنری */
+.ow-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px 20px;border:none;border-radius:22px;font-family:var(--font-main);font-size:1.05rem;font-weight:800;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;position:relative;overflow:hidden}
+.ow-btn:active{transform:scale(.94)}
+.ow-btn-create{color:#fff;background:linear-gradient(135deg,#8b5cf6,#ec4899 80%);box-shadow:0 14px 32px rgba(139,92,246,.36),inset 0 1px 0 rgba(255,255,255,.4)}
+.ow-btn-create:active{box-shadow:0 6px 18px rgba(139,92,246,.36)}
+.ow-btn-join{color:#4f46e5;background:rgba(255,255,255,.85);border:1.5px solid rgba(255,255,255,.98);box-shadow:0 12px 28px rgba(79,70,229,.16),inset 0 1px 0 #fff;backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
+.ow-btn-join-confirm{color:#fff;background:linear-gradient(135deg,#10b981,#059669);margin-top:12px;padding:14px}
+.ow-btn i{font-size:1.05rem}
+
+/* کشویی */
+.ow-drawer{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s cubic-bezier(.16,1,.3,1),opacity .35s,margin-top .35s;margin-top:0;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 34px rgba(99,102,241,.14),inset 0 1px 0 #fff}
+.ow-drawer.open{max-height:420px;opacity:1;margin-top:12px;padding:18px 16px}
+.ow-drawer-title{font-weight:800;color:#4f46e5;font-size:.92rem;margin-bottom:14px;text-align:center}
+
+.ow-rounds-options{display:flex;gap:12px}
+.ow-round-option{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:18px 10px;border-radius:18px;border:1.5px solid rgba(139,92,246,.25);background:linear-gradient(145deg,#fff,#f5f3ff);cursor:pointer;font-family:var(--font-main);transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s,border-color .22s;color:#4f46e5}
+.ow-round-option:active{transform:scale(.94)}
+.ow-round-option:hover{border-color:#8b5cf6;box-shadow:0 10px 24px rgba(139,92,246,.18)}
+.ow-round-num{font-size:1.9rem;font-weight:900;line-height:1}
+.ow-round-label{font-size:.8rem;color:#7b6b8c;font-weight:700}
+
+.ow-join-input{width:100%;padding:14px 18px;border-radius:16px;border:1.5px solid #e2e8f0;background:#fff;font-family:var(--font-main);font-size:1.05rem;font-weight:800;text-align:center;letter-spacing:2px;color:#4f46e5;outline:none;direction:ltr}
+.ow-join-input:focus{border-color:#8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,.14)}
+
+/* اتاق ساخته شد */
+.ow-waiting-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:22px;text-align:center}
+.ow-room-label{color:#7b6b8c;font-size:.88rem;font-weight:700}
+.ow-room-code{font-family:var(--font-code);font-size:3rem;font-weight:900;color:#4f46e5;letter-spacing:6px;padding:18px 30px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(243,240,255,.72));border:1.5px solid rgba(255,255,255,.98);box-shadow:0 16px 40px rgba(99,102,241,.18),inset 0 1px 0 #fff;cursor:pointer;transition:transform .22s cubic-bezier(.34,1.56,.64,1);direction:ltr}
+.ow-room-code:active{transform:scale(.94)}
+.ow-room-code.copied{background:linear-gradient(145deg,#dcfce7,#bbf7d0);color:#059669;border-color:#86efac}
+.ow-waiting-note{color:#9c8fb0;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.ow-pulse-dot{width:10px;height:10px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.2);animation:owPulse 1.4s ease-in-out infinite}
+@keyframes owPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.6}}
+
+/* صفحه بازی */
+.ow-game-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 10px;flex-shrink:0;background:rgba(255,255,255,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.7)}
+.ow-player-pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.98);box-shadow:0 5px 14px rgba(99,102,241,.08);font-size:.82rem;font-weight:800;color:#5b4acb}
+.ow-player-pill.you{color:#059669}
+.ow-player-pill .ow-pill-score{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:900;min-width:26px;text-align:center}
+.ow-round-info{text-align:center;font-size:.78rem;color:#7b6b8c;font-weight:800;line-height:1.35}
+.ow-round-info strong{color:#4f46e5;font-size:.95rem;display:block}
+
+/* تخته */
+.ow-board-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 16px;overflow-y:auto}
+.ow-board{display:flex;flex-direction:column;gap:8px;align-items:center}
+.ow-row{display:flex;gap:8px}
+.ow-tile{width:clamp(46px,11.5vw,58px);height:clamp(46px,11.5vw,58px);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.25rem,5vw,1.6rem);font-weight:900;background:rgba(255,255,255,.9);border:2px solid rgba(226,232,240,.9);color:#1e293b;box-shadow:0 4px 12px rgba(99,102,241,.06);transition:transform .2s,border-color .2s,background .2s,color .2s}
+.ow-tile.filled{border-color:#c7b8f5;background:#fff}
+.ow-tile.green{background:linear-gradient(145deg,#10b981,#059669);color:#fff;border-color:#059669;box-shadow:0 8px 20px rgba(16,185,129,.32);animation:owFlip .5s ease}
+.ow-tile.yellow{background:linear-gradient(145deg,#f59e0b,#d97706);color:#fff;border-color:#d97706;box-shadow:0 8px 20px rgba(245,158,11,.32);animation:owFlip .5s ease}
+.ow-tile.gray{background:linear-gradient(145deg,#94a3b8,#64748b);color:#fff;border-color:#64748b;animation:owFlip .5s ease}
+@keyframes owFlip{0%{transform:rotateX(0) scale(1)}45%{transform:rotateX(90deg) scale(1.06)}100%{transform:rotateX(0) scale(1)}}
+
+/* کیبورد */
+.ow-keyboard-wrap{padding:8px 8px max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(255,255,255,.55));flex-shrink:0}
+.ow-delete-row{display:flex;justify-content:center;margin-bottom:8px}
+.ow-delete-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:16px;border:1.5px solid rgba(255,255,255,.98);background:linear-gradient(145deg,#fff,#fee2e2);color:#dc2626;font-family:var(--font-main);font-weight:900;font-size:.9rem;cursor:pointer;box-shadow:0 8px 20px rgba(239,68,68,.18),inset 0 1px 0 #fff;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+.ow-delete-btn:active{transform:scale(.88) rotate(-4deg);box-shadow:0 4px 12px rgba(239,68,68,.24)}
+.ow-delete-btn i{font-size:1rem}
+
+.ow-keyboard{display:flex;flex-direction:column;gap:6px;align-items:center;max-width:520px;margin:0 auto}
+.ow-krow{display:flex;gap:4px;justify-content:center}
+.ow-key{min-width:clamp(26px,7.5vw,38px);height:clamp(40px,10vw,48px);padding:0 4px;border-radius:10px;border:none;background:rgba(255,255,255,.92);color:#1e293b;font-family:var(--font-main);font-weight:800;font-size:clamp(.85rem,3.6vw,1rem);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 10px rgba(99,102,241,.08),inset 0 1px 0 #fff;transition:transform .12s,background .2s,color .2s;user-select:none;-webkit-user-select:none}
+.ow-key:active{transform:scale(.88)}
+.ow-key.green{background:linear-gradient(145deg,#10b981,#059669);color:#fff}
+.ow-key.yellow{background:linear-gradient(145deg,#f59e0b,#d97706);color:#fff}
+.ow-key.gray{background:linear-gradient(145deg,#94a3b8,#64748b);color:#fff}
+.ow-key.special{min-width:clamp(40px,12vw,56px);background:rgba(255,255,255,.72)}
+
+/* تایمر نوبت و انتخاب موضوع */
+.ow-turn-timer{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:6px auto 10px;padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#eef2ff,#fdf2f8);border:1px solid #c7d2fe;color:#4338ca;font-weight:900;font-size:1rem;box-shadow:0 6px 18px rgba(99,102,241,.12)}
+.ow-turn-timer.urgent{background:linear-gradient(135deg,#fee2e2,#ffedd5);border-color:#fca5a5;color:#b91c1c;animation:owTimerPulse .7s ease-in-out infinite alternate}
+.ow-game-last-seconds{display:none;align-items:center;justify-content:center;gap:8px;width:max-content;min-width:76px;margin:8px auto 4px;padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#fee2e2,#ffedd5);border:1px solid #fca5a5;color:#b91c1c;font-size:1.15rem;font-weight:900;box-shadow:0 6px 18px rgba(220,38,38,.16);direction:rtl}
+.ow-game-last-seconds.visible{display:flex;animation:owTimerPulse .7s ease-in-out infinite alternate}
+.ow-game-last-seconds i{font-size:1rem}
+@keyframes owTimerPulse{to{transform:scale(1.04)}}
+.ow-topic-card:disabled{opacity:.45;pointer-events:none}
+/* صفحه انتخاب موضوع */
+.ow-topic-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:20px;text-align:center}
+.ow-topic-title{font-size:1.35rem;font-weight:900;color:#4f46e5}
+.ow-topic-sub{color:#7b6b8c;font-size:.9rem;line-height:1.7;max-width:340px}
+.ow-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:380px}
+.ow-topic-card{padding:20px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.98);background:linear-gradient(145deg,#fff,#f5f3ff);cursor:pointer;font-family:var(--font-main);font-weight:800;font-size:1rem;color:#4f46e5;box-shadow:0 10px 24px rgba(99,102,241,.12),inset 0 1px 0 #fff;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s,border-color .22s;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ow-topic-card:active{transform:scale(.93)}
+.ow-topic-card:hover{border-color:#8b5cf6;box-shadow:0 14px 30px rgba(139,92,246,.2)}
+.ow-topic-card i{font-size:1.4rem;color:#8b5cf6}
+
+/* پیام‌های وضعیت */
+.ow-status-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 22px;gap:16px;text-align:center}
+.ow-status-icon{width:88px;height:88px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;background:linear-gradient(145deg,#ede9fe,#fce7f3);color:#7c3aed;box-shadow:0 14px 34px rgba(139,92,246,.2),inset 0 1px 0 #fff;animation:owBounce 1.6s ease-in-out infinite}
+@keyframes owBounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.ow-status-title{font-size:1.3rem;font-weight:900;color:#4f46e5}
+.ow-status-desc{color:#7b6b8c;font-size:.9rem;line-height:1.8;max-width:340px}
+
+/* نتیجه راند */
+.ow-result-card{width:100%;max-width:360px;padding:24px;border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(243,240,255,.78));border:1px solid rgba(255,255,255,.98);box-shadow:0 18px 44px rgba(99,102,241,.16),inset 0 1px 0 #fff;text-align:center;animation:owResultIn .5s cubic-bezier(.16,1.4,.4,1)}
+@keyframes owResultIn{0%{opacity:0;transform:scale(.85) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.ow-result-emoji{width:74px;height:74px;margin:0 auto 12px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;background:linear-gradient(145deg,#fef3c7,#fde68a);color:#d97706;box-shadow:0 10px 24px rgba(245,158,11,.24)}
+.ow-result-title{font-size:1.15rem;font-weight:900;color:#4f46e5;margin-bottom:6px}
+.ow-result-word{font-family:var(--font-code);font-size:1.6rem;font-weight:900;color:#4f46e5;letter-spacing:3px;margin:8px 0 14px;direction:ltr}
+.ow-result-scores{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.ow-result-score{flex:1;padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.98);font-size:.78rem;font-weight:700;color:#7b6b8c}
+.ow-result-score strong{display:block;font-size:1.3rem;color:#4f46e5;font-weight:900;margin-top:2px}
+.ow-result-score.win{background:linear-gradient(145deg,#dcfce7,#bbf7d0);border-color:#86efac}
+.ow-result-score.win strong{color:#059669}
+
+.ow-result-actions{display:flex;flex-direction:column;gap:10px}
+
+/* توست کپی */
+.ow-toast{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-20px);z-index:9999;padding:12px 20px;border-radius:16px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.98);box-shadow:0 12px 32px rgba(99,102,241,.18),inset 0 1px 0 #fff;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);color:#334155;font-size:.88rem;font-weight:800;opacity:0;pointer-events:none;transition:opacity .28s,transform .38s cubic-bezier(.16,1,.3,1)}
+.ow-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ════════ اصلاح نوار پایینی روی وردل ════════ */
+body.ow-wordle-active .bottom-nav{display:none !important}
+body.ow-wordle-active .content-area{padding-bottom:20px !important}
+/* برای صفحه آفلاین هم همین کلاس کافیه */
+body.wordle-playing .bottom-nav{display:none !important}
+
+/* ════════ بهبود ظاهر وردل آفلاین (لوگو + کیبورد) ════════ */
+.wordle-offline-board{box-shadow:0 12px 32px rgba(99,102,241,.12) !important;border-radius:22px !important}
+.wordle-offline-keyboard .key,
+.ow-key{font-family:var(--font-main) !important}
+.wordle-offline-logo{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:#4f46e5;letter-spacing:.4px}
+
+</style>
+
+<div id="online-wordle-page" class="ow-page">
+
+  <!-- بک‌گراند -->
+  <div class="ow-bg-blob ow-blob-1"></div>
+  <div class="ow-bg-blob ow-blob-2"></div>
+  <div class="ow-bg-blob ow-blob-3"></div>
+
+  <!-- ════ صفحه لندینگ ════ -->
+  <div class="ow-screen ow-landing active" id="ow-screen-landing">
+    <header class="ow-header">
+      <button class="ow-back-btn" id="ow-home-btn" aria-label="بازگشت">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <div class="ow-logo">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="owg1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/>
+            </linearGradient>
+            <linearGradient id="owg2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10b981"/><stop offset="1" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="owg3" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="16" height="16" rx="5" fill="url(#owg2)"/>
+          <rect x="24" y="4" width="16" height="16" rx="5" fill="url(#owg3)"/>
+          <rect x="44" y="4" width="16" height="16" rx="5" fill="#e2e8f0"/>
+          <rect x="4" y="24" width="16" height="16" rx="5" fill="url(#owg1)"/>
+          <rect x="24" y="24" width="16" height="16" rx="5" fill="url(#owg2)"/>
+          <rect x="44" y="24" width="16" height="16" rx="5" fill="url(#owg3)"/>
+          <rect x="4" y="44" width="16" height="16" rx="5" fill="#e2e8f0"/>
+          <rect x="24" y="44" width="16" height="16" rx="5" fill="url(#owg1)"/>
+          <rect x="44" y="44" width="16" height="16" rx="5" fill="url(#owg2)"/>
+        </svg>
+        <span>وردل آنلاین</span>
+      </div>
+      <div class="ow-header-spacer"></div>
+    </header>
+
+    <div class="ow-landing-body">
+      <div class="ow-hero">
+        <h1>بازی انلاین!</h1>
+        <p>اتاق بساز و بیا بازی کنیم...</p>
+      </div>
+
+      <div class="ow-actions">
+        <div class="ow-create-wrap">
+          <button class="ow-btn ow-btn-create" id="ow-create-btn">
+            <i class="fa-solid fa-plus"></i>
+            <span>ساخت اتاق</span>
+          </button>
+          <div class="ow-drawer" id="ow-rounds-drawer">
+            <div class="ow-drawer-title">تعداد راندها را انتخاب کن</div>
+            <div class="ow-rounds-options">
+              <button class="ow-round-option" data-rounds="2">
+                <span class="ow-round-num">۲</span>
+                <span class="ow-round-label">راند</span>
+              </button>
+              <button class="ow-round-option" data-rounds="4">
+                <span class="ow-round-num">۴</span>
+                <span class="ow-round-label">راند</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ow-join-wrap">
+          <button class="ow-btn ow-btn-join" id="ow-join-btn">
+            <i class="fa-solid fa-door-open"></i>
+            <span>پیوستن به اتاق</span>
+          </button>
+          <div class="ow-drawer" id="ow-join-drawer">
+            <div class="ow-drawer-title">کد اتاق را وارد کن</div>
+            <input type="text" class="ow-join-input" id="ow-join-input" placeholder="KH1" maxlength="10" autocomplete="off">
+            <button class="ow-btn ow-btn-join-confirm" id="ow-join-confirm">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>ورود به اتاق</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ صفحه انتظار (کد اتاق) ════ -->
+  <div class="ow-screen" id="ow-screen-waiting">
+    <header class="ow-header">
+      <button class="ow-back-btn" id="ow-waiting-back">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <div class="ow-logo"><span>اتاق ساخته شد</span></div>
+      <div class="ow-header-spacer"></div>
+    </header>
+
+    <div class="ow-waiting-body">
+      <div class="ow-room-label">کد اتاق را برای دوستت بفرست</div>
+      <div class="ow-room-code" id="ow-room-code-display">KH1</div>
+      <div class="ow-waiting-note">
+        <span class="ow-pulse-dot"></span>
+        <span>در انتظار پیوستن حریف...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ صفحه انتخاب موضوع ════ -->
+  <div class="ow-screen" id="ow-screen-topic">
+    <header class="ow-header">
+      <div class="ow-logo"><span>انتخاب موضوع</span></div>
+      <div class="ow-header-spacer"></div>
+    </header>
+    <div class="ow-topic-body">
+      <div class="ow-topic-title" id="ow-topic-title">موضوع راند ۱ را انتخاب کن</div>
+      <div class="ow-topic-sub">دسته‌بندی مورد نظرت را انتخاب کن تا سیستم یک کلمه تصادفی از آن انتخاب کند.</div><div class="ow-turn-timer" id="ow-topic-timer">⏳ ۱۵ ثانیه</div>
+      <div class="ow-topic-grid" id="ow-topic-grid"></div>
+    </div>
+  </div>
+
+  <!-- ════ صفحه انتظار حدس حریف ════ -->
+  <div class="ow-screen" id="ow-screen-wait-first">
+    <div class="ow-status-screen">
+      <div class="ow-status-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+      <div class="ow-status-title" id="ow-status-title">در انتظار انتخاب موضوع توسط حریف</div>
+      <div class="ow-status-desc" id="ow-status-desc">به محض انتخاب موضوع، بازی شروع می‌شود.</div><div class="ow-turn-timer" id="ow-wait-timer">⏳ ۱۵ ثانیه</div>
+    </div>
+  </div>
+
+  <!-- ════ صفحه بازی ════ -->
+  <div class="ow-screen" id="ow-screen-game">
+    <div class="ow-game-head">
+      <div class="ow-player-pill you" id="ow-pill-me">
+        <span class="ow-pill-name">تو</span>
+        <span class="ow-pill-score" id="ow-score-me">0</span>
+      </div>
+      <div class="ow-round-info">
+        راند <strong id="ow-round-current">۱</strong>
+        <span id="ow-round-total">از ۲</span>
+      </div>
+      <div class="ow-player-pill" id="ow-pill-opp">
+        <span class="ow-pill-name">حریف</span>
+        <span class="ow-pill-score" id="ow-score-opp">0</span>
+      </div>
+    </div>
+
+    <div class="ow-game-last-seconds" id="ow-game-last-seconds" aria-live="polite"><i class="fa-regular fa-clock"></i><span id="ow-game-last-seconds-value">۵</span></div>
+    <div class="ow-board-wrap">
+      <div class="ow-board" id="ow-board"></div>
+    </div>
+
+    <div class="ow-keyboard-wrap">
+      <div class="ow-delete-row">
+        <button class="ow-delete-btn" id="ow-delete-btn" aria-label="حذف">
+          <i class="fa-solid fa-delete-left"></i>
+          <span>حذف</span>
+        </button>
+      </div>
+      <div class="ow-keyboard" id="ow-keyboard"></div>
+    </div>
+  </div>
+
+  <!-- ════ صفحه نتیجه راند ════ -->
+  <div class="ow-screen" id="ow-screen-round-result">
+    <div class="ow-status-screen">
+      <div class="ow-result-card">
+        <div class="ow-result-emoji" id="ow-result-emoji">
+          <i class="fa-solid fa-trophy"></i>
+        </div>
+        <div class="ow-result-title" id="ow-result-title">راند تمام شد!</div>
+        <div class="ow-result-word" id="ow-result-word">کلمه</div>
+        <div class="ow-result-scores">
+          <div class="ow-result-score" id="ow-result-score-me">
+            امتیاز تو
+            <strong id="ow-result-score-me-val">0</strong>
+          </div>
+          <div class="ow-result-score" id="ow-result-score-opp">
+            امتیاز حریف
+            <strong id="ow-result-score-opp-val">0</strong>
+          </div>
+        </div>
+        <div class="ow-result-actions">
+          <button class="ow-btn ow-btn-create" id="ow-next-round-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>راند بعدی</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ صفحه پایان بازی ════ -->
+  <div class="ow-screen" id="ow-screen-game-end">
+    <div class="ow-status-screen">
+      <div class="ow-result-card">
+        <div class="ow-result-emoji" id="ow-end-emoji">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <div class="ow-result-title" id="ow-end-title">بازی تمام شد!</div>
+        <div class="ow-result-scores">
+          <div class="ow-result-score" id="ow-end-score-me">
+            امتیاز تو
+            <strong id="ow-end-score-me-val">0</strong>
+          </div>
+          <div class="ow-result-score" id="ow-end-score-opp">
+            امتیاز حریف
+            <strong id="ow-end-score-opp-val">0</strong>
+          </div>
+        </div>
+        <div class="ow-result-actions">
+          <button class="ow-btn ow-btn-create" id="ow-play-again-btn">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>بازی جدید</span>
+          </button>
+          <button class="ow-btn ow-btn-join" id="ow-end-home-btn">
+            <i class="fa-solid fa-house"></i>
+            <span>بازگشت به خانه</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ow-toast" id="ow-toast"></div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════
+     PART 3 — JS  (قبل از </body> پیست کن، بعد از HTML بالا)
+     ════════════════════════════════════════════════════════════════════ -->
+
+<script id="khatmin-online-wordle-script">
+(function () {
+  'use strict';
+
+  /* ═══════════════ داده‌ها ═══════════════ */
+  const TOPICS = {
+    boy:    { label: 'اسم پسر',  icon: 'fa-solid fa-person',    w4: ['امیر','مهدی','سینا','کاوه','آریا','آرین','پویا','فرید','مجید','وحید','نوید','هادی','محمد','احمد','حسین','سعید','بهمن','کیان','بابک','بیژن','رستم'], w5: ['پارسا','بهرام','رامین','مسعود','بهروز','سامان','سورنا','آرمین','پرویز','فرهاد','کوروش','سیاوش','داریوش'] },
+    girl:   { label: 'اسم دختر', icon: 'fa-solid fa-person-dress',   w4: ['مریم','سارا','نگار','مینا','رویا','لیلا','پریا','هستی','دنیا','نرگس','شادی','مونا','تارا','تینا','زیبا','گیتی','لادن','مهسا','هانا','آیدا'], w5: ['الناز','نسرین','فرشته','شکوفه','پریسا','بنفشه','آنیتا','یاسمن'] },
+    fruit:  { label: 'میوه',     icon: 'fa-solid fa-lemon',  w4: ['انار','هلو','کیوی','خرما','لیمو'], w5: ['انجیر','گیلاس','انگور','گلابی','خربزه'] },
+    animal: { label: 'حیوان',    icon: 'fa-solid fa-paw',    w4: ['گربه','پلنگ','شغال','عقاب','خفاش','سوسک'], w5: ['خرگوش','میمون','روباه','زرافه','کبوتر','طاووس','مورچه','زنبور','حلزون'] },
+    city:   { label: 'شهر',      icon: 'fa-solid fa-city',   w4: ['ساری','ایلام','خرم','جهرم','ساوه'], w5: ['تهران','شیراز','تبریز','کرمان','دزفول','زنجان','گرگان','سمنان','بوشهر','سنندج','اهواز','قزوین','یاسوج'] },
+    color:  { label: 'رنگ',      icon: 'fa-solid fa-palette',w4: ['سیاه','سفید','قرمز','بنفش','طوسی','نیلی'], w5: ['نارنجی','صورتی'] },
+    food:   { label: 'غذا',      icon: 'fa-solid fa-utensils',w4: ['برنج','کباب','خورش','کتلت','کوکو','دلمه','قیمه'], w5: ['سالاد','تهچین','قورمه'] },
+    object: { label: 'اشیا',     icon: 'fa-solid fa-cube',   w4: ['کتاب','دفتر','تلفن','لامپ','مداد','لباس','کلاه','عینک','ساعت','کلید','قاشق','قوری','پنکه','کولر'], w5: ['صندلی','پنجره','خودکار','شلوار','چنگال','لیوان','بشقاب','سماور','یخچال','ماشین'] },
+  };
+
+  const PERSIAN_ROWS = [
+    ['ا','ب','پ','ت','ث','ج','چ','ح','خ','د','ذ','ر'],
+    ['ز','ژ','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق'],
+    ['ک','گ','ل','م','ن','و','ه','ی'],
+  ];
+
+  /* ═══════════════ شناسه بازیکن (per-tab) ═══════════════ */
+  function getMyPlayerId() {
+    // شناسه مستقل برای هر تب؛ استفاده از شناسه پروفایل باعث یکی شدن دو بازیکن می‌شد.
+    let id = sessionStorage.getItem('ow_player_id');
+    if (!id) {
+      id = 'p' + (window.crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 12) : Math.random().toString(36).slice(2, 14));
+      sessionStorage.setItem('ow_player_id', id);
+    }
+    return id;
+  }
+
+  /* ═══════════════ لایه شبکه (فعلاً mock با BroadcastChannel + localStorage) ═══════════════
+     ▼▼▼ وقتی خواستی به دیتابیس وصل کنی، فقط همین آبجکت رو جایگزین کن ▼▼▼
+     API مورد انتظار:
+       Net.init(roomCode, onUpdate)  → راه‌اندازی
+       Net.read()                     → خواندن وضعیت اتاق
+       Net.write(state)               → نوشتن وضعیت اتاق
+       Net.close()                    → بستن
+     ═══════════════════════════════════════════════════════════════════════════════════ */
+  const Net = {
+    channel: null, roomCode: null, onUpdate: null, pollBusy: false,
+    async init(roomCode, cb) {
+      this.roomCode = roomCode; this.onUpdate = cb;
+      if (typeof initSupabase !== 'function' || !initSupabase()) throw new Error('اتصال Supabase برقرار نیست.');
+      const channelName = 'ow-room-' + roomCode;
+      this.channel = supabaseClient.channel(channelName).on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'wordle_rooms', filter: 'room_code=eq.' + roomCode },
+        payload => { const st = payload.new && payload.new.state; if (st && this.onUpdate) this.onUpdate(st); }
+      ).subscribe();
+    },
+    async read() {
+      const {data,error}=await supabaseClient.from('wordle_rooms').select('state').eq('room_code',this.roomCode).maybeSingle();
+      if(error) throw error; return data?.state || null;
+    },
+    async write(state) {
+      state.lastUpdated = Date.now();
+      const {error}=await supabaseClient.from('wordle_rooms').upsert(
+        {room_code:this.roomCode,state,updated_at:new Date().toISOString()},
+        {onConflict:'room_code'}
+      );
+      if(error) { console.error('Wordle DB write:',error); showToast('ذخیره‌سازی آنلاین ناموفق بود'); throw error; }
+    },
+    close() {
+      if(this.channel) { try{supabaseClient.removeChannel(this.channel);}catch(e){} this.channel=null; }
+      this.roomCode=null; this.onUpdate=null;
+    }
+  };
+
+  /* ═══════════════ تولید کد اتاق ═══════════════ */
+  function generateRoomCode() {
+    return 'KH' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  }
+
+  /* ═══════════════ صداها (Web Audio API) ═══════════════ */
+  function playSpringSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      // «boing» فنری: بالا-پایین-بالا-پایین
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.26);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.42);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.58);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.65);
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 800);
+    } catch (e) {}
+  }
+
+  function playDizzySound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      // صدای «گیج خوردن»: لرزش سریع فرکانس
+      osc.frequency.setValueAtTime(440, now);
+      for (let i = 0; i < 6; i++) {
+        const t = now + i * 0.07;
+        osc.frequency.linearRampToValueAtTime(i % 2 === 0 ? 380 : 500, t);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.55);
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 700);
+    } catch (e) {}
+  }
+
+  /* ═══════════════ توست ═══════════════ */
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById('ow-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ═══════════════ وضعیت محلی ═══════════════ */
+  const S = {
+    roomCode: null,
+    myId: getMyPlayerId(),
+    rounds: 2,
+    isHost: false,
+    currentGuess: '',
+    wordLen: 0,
+    room: null, // آخرین وضعیت اتاق از Net
+    pollTimer: null,
+    clockTimer: null,
+    lastClockTickSecond: null,
+    clockAudioContext: null,
+    springReady: true,
+    renderMeta: { round: null, turn: null, guessCount: -1, wordLen: 0 },
+  };
+
+  /* ═══════════════ ارجاعات DOM ═══════════════ */
+  const $ = (id) => document.getElementById(id);
+  const screens = {
+    landing: $('ow-screen-landing'),
+    waiting: $('ow-screen-waiting'),
+    topic: $('ow-screen-topic'),
+    waitFirst: $('ow-screen-wait-first'),
+    game: $('ow-screen-game'),
+    roundResult: $('ow-screen-round-result'),
+    gameEnd: $('ow-screen-game-end'),
+  };
+
+  function showScreen(name) {
+    Object.values(screens).forEach(s => s && s.classList.remove('active'));
+    if (screens[name]) screens[name].classList.add('active');
+  }
+
+  /* ═══════════════ باز کردن / بستن صفحه ═══════════════ */
+  window.openOnlineWordle = function () {
+    const page = $('online-wordle-page');
+    if (!page) return;
+    // اگر وردل آفلاین یا پنل آرکید باز باشد، آن را پشت صفحه آنلاین باقی نگذار.
+    const offlineStage = document.getElementById('wordle-stage');
+    const gamesHub = document.getElementById('games-hub');
+    if (offlineStage) offlineStage.classList.remove('show');
+    if (gamesHub) {
+      gamesHub.classList.remove('open');
+      gamesHub.setAttribute('aria-hidden', 'true');
+    }
+    page.classList.add('open');
+    document.body.classList.add('ow-wordle-active');
+    showScreen('landing');
+    closeAllDrawers();
+  };
+
+  function closeOnlineWordle() {
+    const page = $('online-wordle-page');
+    if (!page) return;
+    page.classList.remove('open');
+    document.body.classList.remove('ow-wordle-active');
+    cleanupRoom();
+  }
+
+  function cleanupRoom() {
+    if (S.pollTimer) { clearInterval(S.pollTimer); S.pollTimer = null; }
+    if (S.clockTimer) { clearInterval(S.clockTimer); S.clockTimer = null; }
+    Net.close();
+    S.room = null;
+    S.roomCode = null;
+    S.isHost = false;
+    S.currentGuess = '';
+    S.wordLen = 0;
+    S.renderMeta = { round: null, turn: null, guessCount: -1, wordLen: 0 };
+  }
+
+  /* ═══════════════ دراورها ═══════════════ */
+  function closeAllDrawers() {
+    $('ow-rounds-drawer')?.classList.remove('open');
+    $('ow-join-drawer')?.classList.remove('open');
+  }
+
+  $('ow-create-btn')?.addEventListener('click', () => {
+    $('ow-join-drawer')?.classList.remove('open');
+    $('ow-rounds-drawer')?.classList.toggle('open');
+  });
+
+  $('ow-join-btn')?.addEventListener('click', () => {
+    $('ow-rounds-drawer')?.classList.remove('open');
+    $('ow-join-drawer')?.classList.toggle('open');
+    setTimeout(() => $('ow-join-input')?.focus(), 200);
+  });
+
+  $('ow-home-btn')?.addEventListener('click', closeOnlineWordle);
+  $('ow-waiting-back')?.addEventListener('click', () => {
+    cleanupRoom();
+    showScreen('landing');
+  });
+
+  /* ═══════════════ ساخت اتاق ═══════════════ */
+  document.querySelectorAll('.ow-round-option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rounds = parseInt(btn.dataset.rounds, 10);
+      S.rounds = rounds;
+      closeAllDrawers();
+      createRoom(rounds);
+    });
+  });
+
+  async function createRoom(rounds) {
+    const code = generateRoomCode();
+    S.roomCode = code;
+    S.isHost = true;
+    S.renderMeta = { round: null, turn: null, guessCount: -1, wordLen: 0 };
+    S.currentGuess = '';
+    const state = {
+      code,
+      rounds,
+      host: S.myId,
+      guest: null,
+      phase: 'waiting',
+      round: 1,
+      topicChooser: null,
+      topic: null,
+      word: null,
+      wordLen: 0,
+      guesses: [],
+      turn: null,
+      scores: {},
+      roundScores: {},
+      lastUpdated: Date.now(),
+    };
+    try { await Net.init(code, handleRemoteUpdate); } catch(e) { showToast(e.message || "خطا در اتصال"); return; }
+    Net.write(state).catch(e => console.error(e));
+    S.room = state;
+
+    // نمایش صفحه انتظار
+    $('ow-room-code-display').textContent = code;
+    showScreen('waiting');
+    startPolling();
+  }
+
+  /* ═══════════════ پیوستن به اتاق ═══════════════ */
+  $('ow-join-confirm')?.addEventListener('click', joinRoom);
+  $('ow-join-input')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') joinRoom();
+  });
+
+  async function joinRoom() {
+    const input = $('ow-join-input');
+    const code = (input.value || '').trim().toUpperCase();
+    if (!code) { showToast('کد اتاق را وارد کن'); return; }
+
+    let state;
+    try {
+      if (!initSupabase()) throw new Error('اتصال دیتابیس برقرار نیست');
+      const {data,error}=await supabaseClient.from('wordle_rooms').select('state').eq('room_code',code).maybeSingle();
+      if(error) throw error;
+      state=data?.state;
+      if(!state){showToast('اتاقی با این کد پیدا نشد');return;}
+    } catch(e) { console.error(e); showToast('خطا در دریافت اتاق از دیتابیس'); return; }
+
+    if (!state.guest) {
+      state.guest = S.myId;
+    }
+    if (state.host !== S.myId && state.guest !== S.myId) {
+      showToast('این اتاق پر است');
+      return;
+    }
+
+    S.roomCode = code;
+    S.isHost = (state.host === S.myId);
+    S.rounds = state.rounds;
+
+    try { await Net.init(code, handleRemoteUpdate); } catch(e) { showToast(e.message || "خطا در اتصال"); return; }
+
+    // اگر تازه وارد شده، به عنوان guest ثبت شود
+    if (state.guest === S.myId && state.phase === 'waiting') {
+      // بازی را شروع کن: انتخاب تصادفی موضوع‌چین
+      startGameFromLobby(state);
+    } else {
+      Net.write(state).catch(e => console.error(e));
+      S.room = state;
+      handleRemoteUpdate(state);
+    }
+
+    closeAllDrawers();
+    input.value = '';
+    startPolling();
+  }
+
+  async function startGameFromLobby(state) {
+    // انتخاب تصادفی موضوع‌چین راند ۱
+    const players = [state.host, state.guest];
+    const chooser = players[Math.floor(Math.random() * players.length)];
+    state.topicChooser = chooser;
+    state.phase = 'topic';
+    state.topicStartedAt = Date.now();
+    state.round = 1;
+    state.scores = state.scores || {};
+    state.scores[state.host] = state.scores[state.host] || 0;
+    state.scores[state.guest] = state.scores[state.guest] || 0;
+    state.roundScores = { [state.host]: 0, [state.guest]: 0 };
+    Net.write(state).catch(e => console.error(e));
+    S.room = state;
+    handleRemoteUpdate(state);
+  }
+
+  /* ═══════════════ Polling (پشتیبان BroadcastChannel) ═══════════════ */
+  function startPolling() {
+    if (S.pollTimer) clearInterval(S.pollTimer);
+    S.pollTimer = setInterval(async () => {
+      if (Net.pollBusy || !Net.roomCode) return;
+      Net.pollBusy = true;
+      try { const st = await Net.read(); if (st && st.lastUpdated !== (S.room && S.room.lastUpdated)) handleRemoteUpdate(st); }
+      catch(e) { console.warn('Wordle sync:',e); }
+      finally { Net.pollBusy = false; }
+    }, 1200);
+    if (S.clockTimer) clearInterval(S.clockTimer);
+    S.clockTimer = setInterval(() => {
+      renderCountdown();
+      processExpiredTurn();
+    }, 250);
+  }
+
+  /* ═══════════════ دریافت آپدیت از اتاق ═══════════════ */
+  function handleRemoteUpdate(state) {
+    if (!state) return;
+    S.room = state;
+    if (!state.roundScores) state.roundScores = { [state.host]: 0, [state.guest]: 0 };
+    if (state.phase === 'playing' && !state.turnStartedAt) state.turnStartedAt = Date.now();
+    if (state.phase === 'topic' && !state.topicStartedAt) state.topicStartedAt = Date.now();
+
+    // هر دو بازیکن باید در اتاق باشند
+    if (state.phase === 'waiting') {
+      if (state.guest && state.host === S.myId) { showScreen('waiting'); $('ow-room-code-display').textContent = state.code; return; }
+      if (state.guest === S.myId && state.host !== S.myId) { startGameFromLobby(state); return; }
+      showScreen('waiting'); $('ow-room-code-display').textContent = state.code; return;
+    }
+
+    // اگر host هستیم و guest تازه وارد شده، بازی را شروع کنیم
+    if (state.phase === 'waiting' && state.host === S.myId && state.guest) {
+      // (نمی‌رسیم اینجا، ولی برای اطمینان)
+      return;
+    }
+
+    // اگر guest هستیم و بازی هنوز شروع نشده ولی هر دو حاضریم
+    if (state.phase === 'waiting' && state.host !== S.myId && state.guest === S.myId && state.host) {
+      startGameFromLobby(state);
+      return;
+    }
+
+    // روتینگ فازها
+    switch (state.phase) {
+      case 'topic':
+        if (state.topicChooser === S.myId) {
+          showTopicSelection(state);
+        } else {
+          showScreen('waitFirst');
+          $('ow-status-title')?.replaceChildren(document.createTextNode('در انتظار انتخاب موضوع توسط حریف'));
+          $('ow-status-desc')?.replaceChildren(document.createTextNode('حریف ۱۵ ثانیه فرصت دارد موضوع را انتخاب کند.'));
+        }
+        break;
+
+      case 'playing':
+        showGameScreen(state);
+        break;
+
+      case 'roundEnd':
+        showRoundResult(state);
+        break;
+
+      case 'gameEnd':
+        showGameEnd(state);
+        break;
+    }
+  }
+
+  /* ═══════════════ صفحه انتخاب موضوع ═══════════════ */
+  function showTopicSelection(state) {
+    if (!state.topicStartedAt) { state.topicStartedAt = Date.now(); Net.write(state).catch(()=>{}); }
+    showScreen('topic');
+    const title = $('ow-topic-title');
+    if (title) title.textContent = `موضوع راند ${toPersianNum(state.round)} را انتخاب کن`;
+
+    const grid = $('ow-topic-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    Object.entries(TOPICS).forEach(([key, t]) => {
+      const btn = document.createElement('button');
+      btn.className = 'ow-topic-card';
+      btn.dataset.topic = key;
+      btn.innerHTML = `<i class="${t.icon}"></i><span>${t.label}</span>`;
+      btn.addEventListener('click', () => chooseTopic(key));
+      grid.appendChild(btn);
+    });
+  }
+
+  async function chooseTopic(topicKey) {
+    const state = S.room;
+    if (!state || state.topicChooser !== S.myId) return;
+
+    const t = TOPICS[topicKey];
+    // طول واقعی واژه با شمارش حروف فارسی تعیین می‌شود؛ بعضی واژه‌ها در فهرست طول اشتباه داشتند.
+    const allWords = [...(t.w4 || []), ...(t.w5 || [])];
+    const pools = {
+      4: allWords.filter(w => Array.from(w).length === 4),
+      5: allWords.filter(w => Array.from(w).length === 5),
+    };
+    const availableLengths = [4, 5].filter(n => pools[n].length);
+    if (!availableLengths.length) { showToast('برای این موضوع کلمه معتبر پیدا نشد'); return; }
+    const len = availableLengths[Math.floor(Math.random() * availableLengths.length)];
+    const pool = pools[len];
+    const word = pool[Math.floor(Math.random() * pool.length)];
+
+    state.topic = topicKey;
+    state.word = word;
+    state.wordLen = len;
+    state.phase = 'playing';
+    state.guesses = [];
+    state.turn = state.topicChooser === state.host ? state.guest : state.host; // نوبت اول: غیر موضوع‌چین
+    state.turnStartedAt = Date.now();
+    state.guessCount = 0;
+
+    Net.write(state).catch(e => console.error(e));
+    S.room = state;
+    handleRemoteUpdate(state);
+  }
+
+  /* ═══════════════ زمان‌بندی همگام آنلاین ═══════════════ */
+  function secondsLeft(startedAt) {
+    if (!startedAt) return 15;
+    return Math.max(0, Math.ceil((startedAt + 15000 - Date.now()) / 1000));
+  }
+
+  function setTimerText(el, seconds, prefix) {
+    if (!el) return;
+    el.textContent = `⏳ ${toPersianNum(seconds)} ثانیه ${prefix || ''}`;
+    el.classList.toggle('urgent', seconds <= 5);
+  }
+
+  function playClockTick() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!S.clockAudioContext) S.clockAudioContext = new AudioCtx();
+      const ctx = S.clockAudioContext;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1150, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.055, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } catch (e) {}
+  }
+
+  function renderCountdown() {
+    const st = S.room;
+    const gameTimer = $('ow-game-last-seconds');
+    const gameTimerValue = $('ow-game-last-seconds-value');
+    if (!st) {
+      gameTimer?.classList.remove('visible');
+      S.lastClockTickSecond = null;
+      return;
+    }
+    if (st.phase === 'topic') {
+      const left = secondsLeft(st.topicStartedAt);
+      setTimerText($('ow-topic-timer'), left, 'برای انتخاب موضوع');
+      setTimerText($('ow-wait-timer'), left, 'تا انتخاب موضوع حریف');
+      gameTimer?.classList.remove('visible');
+      S.lastClockTickSecond = null;
+    } else if (st.phase === 'playing') {
+      const left = secondsLeft(st.turnStartedAt);
+      // هنگام حدس‌زدن، شمارشگر مخفی است و فقط در پنج ثانیه پایانی ظاهر می‌شود.
+      // روی هر دستگاه فقط برای نوبت همان بازیکن نمایش داده و صدا پخش می‌شود.
+      const myTurn = st.turn === S.myId;
+      const showLastSeconds = myTurn && left <= 5 && left > 0;
+      if (gameTimer) gameTimer.classList.toggle('visible', showLastSeconds);
+      if (gameTimerValue && showLastSeconds) gameTimerValue.textContent = toPersianNum(left);
+      if (!myTurn || left > 5 || left <= 0) {
+        S.lastClockTickSecond = null;
+      } else if (S.lastClockTickSecond !== left) {
+        S.lastClockTickSecond = left;
+        playClockTick();
+      }
+    } else {
+      gameTimer?.classList.remove('visible');
+      S.lastClockTickSecond = null;
+    }
+  }
+
+  function processExpiredTurn() {
+    const st = S.room;
+    // فقط میزبان تغییرات پایان زمان را ثبت می‌کند تا دو دستگاه هم‌زمان وضعیت متفاوت ننویسند.
+    if (!st || st.host !== S.myId) return;
+    const now = Date.now();
+    if (st.phase === 'topic' && st.topicStartedAt && now >= st.topicStartedAt + 15000) {
+      const chooser = st.topicChooser;
+      if (chooser && chooser !== S.myId) {
+        const keys = Object.keys(TOPICS);
+        const chosenKey = keys[Math.floor(Math.random() * keys.length)];
+        chooseTopicAsHost(st, chosenKey);
+      } else if (chooser === S.myId) {
+        const keys = Object.keys(TOPICS);
+        chooseTopicAsHost(st, keys[Math.floor(Math.random() * keys.length)]);
+      }
+      return;
+    }
+    if (st.phase === 'playing' && st.turnStartedAt && now >= st.turnStartedAt + 15000) {
+      // زمان بازیکن تمام شد؛ نوبت بدون ثبت حدس به نفر بعد می‌رسد.
+      st.turn = getOpponentId(st);
+      st.turnStartedAt = now;
+      st.lastTimeoutBy = st.turn === st.host ? st.guest : st.host;
+      S.currentGuess = '';
+      S.room = st;
+      Net.write(st).catch(e => console.error(e));
+      handleRemoteUpdate(st);
+    }
+  }
+
+  function chooseTopicAsHost(state, topicKey) {
+    if (!state || state.phase !== 'topic') return;
+    const t = TOPICS[topicKey];
+    const allWords = [...(t.w4 || []), ...(t.w5 || [])];
+    const pools = {4: allWords.filter(w => Array.from(w).length === 4), 5: allWords.filter(w => Array.from(w).length === 5)};
+    const lengths = [4,5].filter(n => pools[n].length);
+    if (!lengths.length) return;
+    const len = lengths[Math.floor(Math.random() * lengths.length)];
+    const pool = pools[len];
+    state.topic = topicKey;
+    state.word = pool[Math.floor(Math.random() * pool.length)];
+    state.wordLen = len;
+    state.phase = 'playing';
+    state.guesses = [];
+    state.turn = state.topicChooser === state.host ? state.guest : state.host;
+    state.turnStartedAt = Date.now();
+    state.guessCount = 0;
+    S.currentGuess = '';
+    S.room = state;
+    Net.write(state).catch(e => console.error(e));
+    handleRemoteUpdate(state);
+  }
+
+  /* ═══════════════ صفحه بازی ═══════════════ */
+  function showGameScreen(state) {
+    showScreen('game');
+    S.wordLen = state.wordLen;
+    const guessCount = (state.guesses || []).length;
+    const meta = S.renderMeta;
+    const turnChanged = meta.round !== state.round || meta.turn !== state.turn || meta.guessCount !== guessCount || meta.wordLen !== state.wordLen;
+    if (turnChanged) S.currentGuess = '';
+    S.renderMeta = { round: state.round, turn: state.turn, guessCount, wordLen: state.wordLen };
+
+    // به‌روزرسانی هدر
+    $('ow-round-current').textContent = toPersianNum(state.round);
+    $('ow-round-total').textContent = `از ${toPersianNum(state.rounds)}`;
+    $('ow-score-me').textContent = toPersianNum(state.scores[S.myId] || 0);
+    const oppId = getOpponentId(state);
+    $('ow-score-opp').textContent = toPersianNum(state.scores[oppId] || 0);
+
+    // نوبت کیست؟
+    const isMyTurn = state.turn === S.myId;
+    if (meta.turn !== state.turn || meta.round !== state.round) S.lastClockTickSecond = null;
+    document.body.classList.toggle('ow-wordle-active', true);
+
+    // ساخت تخته
+    renderBoard(state);
+    renderKeyboard(state);
+    updateKeyboardState(state);
+
+    // اگر نوبت من نیست، کیبورد غیرفعال
+    const kb = $('ow-keyboard');
+    if (kb) kb.style.pointerEvents = isMyTurn ? 'auto' : 'none';
+    if (kb) kb.style.opacity = isMyTurn ? '1' : '.5';
+    const del = $('ow-delete-btn');
+    if (del) del.disabled = !isMyTurn;
+  }
+
+  function getOpponentId(state) {
+    if (!state) return null;
+    return state.host === S.myId ? state.guest : state.host;
+  }
+
+  function renderBoard(state) {
+    const board = $('ow-board');
+    if (!board) return;
+    const maxGuesses = 5;
+    const len = state.wordLen || 4;
+
+    // فقط هنگام تغییر ساختار تخته را می‌سازیم؛ در هر poll عناصر قبلی حذف نمی‌شوند
+    // تا حدس‌های ثبت‌شده دوباره انیمیشن چرخش نگیرند.
+    const needsBuild = board.children.length !== maxGuesses ||
+      Array.from(board.children).some(row => row.children.length !== len);
+    if (needsBuild) {
+      board.innerHTML = '';
+      for (let r = 0; r < maxGuesses; r++) {
+        const row = document.createElement('div');
+        row.className = 'ow-row';
+        for (let c = 0; c < len; c++) {
+          const tile = document.createElement('div');
+          tile.className = 'ow-tile';
+          row.appendChild(tile);
+        }
+        board.appendChild(row);
+      }
+    }
+
+    for (let r = 0; r < maxGuesses; r++) {
+      const guess = state.guesses[r];
+      const row = board.children[r];
+      for (let c = 0; c < len; c++) {
+        const tile = row.children[c];
+        let letter = '';
+        let className = 'ow-tile';
+        if (guess) {
+          letter = Array.from(guess.word)[c] || '';
+          className += ' ' + (guess.colors[c] || 'gray');
+        } else if (state.turn === S.myId && r === state.guesses.length) {
+          letter = Array.from(S.currentGuess)[c] || '';
+          if (letter) className += ' filled';
+        }
+        if (tile.textContent !== letter) tile.textContent = letter;
+        if (tile.className !== className) tile.className = className;
+      }
+    }
+  }
+
+  function renderKeyboard(state) {
+    const kb = $('ow-keyboard');
+    if (!kb) return;
+    const expectedCount = PERSIAN_ROWS.reduce((n, row) => n + row.length, 0);
+    const currentCount = kb.querySelectorAll('.ow-key').length;
+    if (currentCount === expectedCount) return;
+    kb.innerHTML = '';
+    PERSIAN_ROWS.forEach((rowLetters, rowIdx) => {
+      const row = document.createElement('div');
+      row.className = 'ow-krow';
+      rowLetters.forEach(letter => {
+        const key = document.createElement('button');
+        key.className = 'ow-key';
+        key.dataset.letter = letter;
+        key.textContent = letter;
+        key.addEventListener('click', () => onKeyPress(letter));
+        row.appendChild(key);
+      });
+      kb.appendChild(row);
+    });
+  }
+
+  function updateKeyboardState(state) {
+    // رنگ‌آمیزی کلیدها بر اساس حدس‌های قبلی (آخرین رنگ مهم است)
+    const letterState = {};
+    state.guesses.forEach(g => {
+      g.word.split('').forEach((ch, i) => {
+        const col = g.colors[i];
+        if (col === 'green') letterState[ch] = 'green';
+        else if (col === 'yellow' && letterState[ch] !== 'green') letterState[ch] = 'yellow';
+        else if (col === 'gray' && !letterState[ch]) letterState[ch] = 'gray';
+      });
+    });
+    document.querySelectorAll('.ow-key').forEach(k => {
+      k.classList.remove('green', 'yellow', 'gray');
+      const st = letterState[k.dataset.letter];
+      if (st) k.classList.add(st);
+    });
+  }
+
+  /* ═══════════════ ورودی کیبورد ═══════════════ */
+  function onKeyPress(letter) {
+    const state = S.room;
+    if (!state || state.phase !== 'playing') return;
+    if (state.turn !== S.myId) return;
+    if (state.turnStartedAt && Date.now() >= state.turnStartedAt + 15000) return;
+    if (S.currentGuess.length >= state.wordLen) return;
+    if (state.guesses.length >= 5) return;
+
+    S.currentGuess += letter;
+    renderBoard(state);
+
+    // ارسال خودکار وقتی کلمه کامل شد
+    if (S.currentGuess.length === state.wordLen) {
+      setTimeout(() => submitGuess(), 220);
+    }
+  }
+
+  $('ow-delete-btn')?.addEventListener('click', () => {
+    const state = S.room;
+    if (!state || state.turn !== S.myId || (state.turnStartedAt && Date.now() >= state.turnStartedAt + 15000)) return;
+    if (!S.currentGuess) {
+      playDizzySound();
+      return;
+    }
+    S.currentGuess = S.currentGuess.slice(0, -1);
+    renderBoard(state);
+    playSpringSound();
+  });
+
+  // پشتیبانی از کیبورد فیزیکی (اختیاری)
+  document.addEventListener('keydown', (e) => {
+    if (!S.room || S.room.phase !== 'playing') return;
+    if (S.room.turn !== S.myId || (S.room.turnStartedAt && Date.now() >= S.room.turnStartedAt + 15000)) return;
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (S.currentGuess) {
+        S.currentGuess = S.currentGuess.slice(0, -1);
+        renderBoard(S.room);
+        playSpringSound();
+      }
+    }
+  });
+
+  /* ═══════════════ ثبت حدس ═══════════════ */
+  async function submitGuess() {
+    const state = S.room;
+    if (!state || state.phase !== 'playing') return;
+    if (state.turn !== S.myId) return;
+    if (S.currentGuess.length !== state.wordLen) return;
+
+    const guess = S.currentGuess;
+    const answer = state.word;
+    const result = checkWord(guess, answer);
+
+    // امتیاز: هر زرد ۱، هر سبز ۲
+    const yellow = result.colors.filter(c => c === 'yellow').length;
+    const green = result.colors.filter(c => c === 'green').length;
+    const points = yellow * 1 + green * 2;
+
+    state.scores = state.scores || {};
+    state.roundScores = state.roundScores || {};
+    state.scores[S.myId] = (state.scores[S.myId] || 0) + points;
+    state.roundScores[S.myId] = (state.roundScores[S.myId] || 0) + points;
+    state.guesses.push({ word: guess, colors: result.colors, by: S.myId, points });
+    state.guessCount = state.guesses.length;
+    S.currentGuess = '';
+
+    // آیا کلمه درست حدس زده شد؟
+    const isCorrect = guess === answer;
+    // آیا به سقف حدس رسیدیم؟
+    const reachedMax = state.guesses.length >= 5;
+
+    if (isCorrect || reachedMax) {
+      state.phase = 'roundEnd';
+    } else {
+      // نوبت بعدی: نفر دیگر
+      state.turn = getOpponentId(state);
+      state.turnStartedAt = Date.now();
+    }
+
+    Net.write(state).catch(e => console.error(e));
+    S.room = state;
+    handleRemoteUpdate(state);
+  }
+
+  function checkWord(guess, answer) {
+    const colors = new Array(guess.length).fill('gray');
+    const answerChars = answer.split('');
+    const guessChars = guess.split('');
+    const used = new Array(answer.length).fill(false);
+
+    // اول سبزها
+    for (let i = 0; i < guess.length; i++) {
+      if (guessChars[i] === answerChars[i]) {
+        colors[i] = 'green';
+        used[i] = true;
+      }
+    }
+    // بعد زردها
+    for (let i = 0; i < guess.length; i++) {
+      if (colors[i] === 'green') continue;
+      for (let j = 0; j < answer.length; j++) {
+        if (!used[j] && guessChars[i] === answerChars[j]) {
+          colors[i] = 'yellow';
+          used[j] = true;
+          break;
+        }
+      }
+    }
+    return { colors };
+  }
+
+  /* ═══════════════ نتیجه راند ═══════════════ */
+  async function showRoundResult(state) {
+    showScreen('roundResult');
+    const oppId = getOpponentId(state);
+    const myScore = (state.roundScores && state.roundScores[S.myId]) || 0;
+    const oppScore = (state.roundScores && state.roundScores[oppId]) || 0;
+
+    $('ow-result-word').textContent = state.word || '';
+    $('ow-result-score-me-val').textContent = toPersianNum(myScore);
+    $('ow-result-score-opp-val').textContent = toPersianNum(oppScore);
+
+    const meWin = myScore > oppScore;
+    const tie = myScore === oppScore;
+    $('ow-result-title').textContent = meWin ? 'راند را بردی!' : tie ? 'راند مساوی شد' : 'راند را باختی';
+    $('ow-result-emoji').innerHTML = meWin
+      ? '<i class="fa-solid fa-trophy"></i>'
+      : tie ? '<i class="fa-solid fa-handshake"></i>' : '<i class="fa-solid fa-face-sad-tear"></i>';
+
+    // مشخص کردن برنده
+    $('ow-result-score-me').classList.toggle('win', meWin);
+    $('ow-result-score-opp').classList.toggle('win', !meWin && !tie);
+
+    // دکمه راند بعدی
+    const nextBtn = $('ow-next-round-btn');
+    const isLastRound = state.round >= state.rounds;
+    if (isLastRound) {
+      nextBtn.innerHTML = '<i class="fa-solid fa-flag-checkered"></i><span>پایان بازی</span>';
+    } else {
+      nextBtn.innerHTML = '<i class="fa-solid fa-arrow-left"></i><span>راند بعدی</span>';
+    }
+
+    // فقط host می‌تواند راند بعدی را شروع کند (برای هماهنگی)
+    const isHost = state.host === S.myId;
+    nextBtn.disabled = !isHost;
+    nextBtn.style.opacity = isHost ? '1' : '.5';
+    nextBtn.onclick = () => {
+      if (!isHost) return;
+      if (isLastRound) {
+        state.phase = 'gameEnd';
+      } else {
+        // راند بعدی: موضوع‌چین عوض می‌شود
+        state.round += 1;
+        // انتخاب‌کننده موضوع باید نسبت به انتخاب‌کننده راند قبل عوض شود؛
+        // این منطق مستقل از این است که کدام بازیکن میزبان اتاق است.
+        state.topicChooser = state.topicChooser === state.host ? state.guest : state.host;
+        state.phase = 'topic';
+        state.topicStartedAt = Date.now();
+        state.turnStartedAt = null;
+        state.guesses = [];
+        state.roundScores = { [state.host]: 0, [state.guest]: 0 };
+        state.word = null;
+        state.wordLen = 0;
+        state.turn = null;
+      }
+      Net.write(state).catch(e => console.error(e));
+      S.room = state;
+      handleRemoteUpdate(state);
+    };
+  }
+
+  /* ═══════════════ پایان بازی ═══════════════ */
+  function showGameEnd(state) {
+    showScreen('gameEnd');
+    const oppId = getOpponentId(state);
+    const myScore = state.scores[S.myId] || 0;
+    const oppScore = state.scores[oppId] || 0;
+
+    $('ow-end-score-me-val').textContent = toPersianNum(myScore);
+    $('ow-end-score-opp-val').textContent = toPersianNum(oppScore);
+
+    const meWin = myScore > oppScore;
+    const tie = myScore === oppScore;
+    $('ow-end-title').textContent = meWin ? 'تبریک! تو برنده شدی' : tie ? 'بازی مساوی شد' : 'حریف برنده شد';
+    $('ow-end-emoji').innerHTML = meWin
+      ? '<i class="fa-solid fa-crown"></i>'
+      : tie ? '<i class="fa-solid fa-handshake"></i>' : '<i class="fa-solid fa-medal"></i>';
+
+    $('ow-end-score-me').classList.toggle('win', meWin);
+    $('ow-end-score-opp').classList.toggle('win', !meWin && !tie);
+  }
+
+  $('ow-play-again-btn')?.addEventListener('click', () => {
+    cleanupRoom();
+    showScreen('landing');
+    closeAllDrawers();
+  });
+  $('ow-end-home-btn')?.addEventListener('click', () => {
+    cleanupRoom();
+    showScreen('landing');
+    closeAllDrawers();
+  });
+
+  /* ═══════════════ کپی کد اتاق با کلیک ═══════════════ */
+  $('ow-room-code-display')?.addEventListener('click', async () => {
+    const code = $('ow-room-code-display').textContent.trim();
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch (e) {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    const el = $('ow-room-code-display');
+    el.classList.add('copied');
+    showToast('کد اتاق کپی شد');
+    setTimeout(() => el.classList.remove('copied'), 1200);
+  });
+
+  /* ═══════════════ کمکی: تبدیل عدد به فارسی ═══════════════ */
+  function toPersianNum(n) {
+    const map = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    return String(n).replace(/\d/g, d => map[+d]);
+  }
+
+  /* ═══════════════ پاک‌سازی هنگام بستن تب ═══════════════ */
+  window.addEventListener('beforeunload', () => {
+    if (S.pollTimer) clearInterval(S.pollTimer);
+    if (S.clockTimer) clearInterval(S.clockTimer);
+    Net.close();
+  });
+
+  /* ═══════════════ PATCH برای وردل آفلاین ═══════════════
+     وقتی وارد بازی آفلاین می‌شوی، این کلاس را روی body بگذار
+     تا نوار پایینی مخفی شود و روی کیبورد نیاید:
+        document.body.classList.add('wordle-playing');
+     وقتی خارج شدی:
+        document.body.classList.remove('wordle-playing');
+     ═══════════════════════════════════════════════════════ */
+})();
+</script>
 </body>
 </html>
