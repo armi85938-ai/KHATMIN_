@@ -3124,6 +3124,22 @@
         .nav-item.active span { opacity:1; transform:translateY(-1px); }
         .nav-item:active { transform:scale(.92); }
         .nav-item#nav-games.active { background:linear-gradient(135deg,#0ea5e9,#6366f1 55%,#a855f7); box-shadow:0 8px 24px rgba(99,102,241,.38); }
+        /* راهنمای اولین ورود: قاب قرمز دور منوی شناور */
+        .bottom-nav.khatmin-game-hint-highlight {
+            outline: 2.5px solid rgba(239,35,60,.98);
+            outline-offset: 3px;
+            box-shadow: 0 0 0 5px rgba(239,35,60,.12),
+                        0 0 22px rgba(239,35,60,.42),
+                        0 18px 48px rgba(31,41,85,.18),
+                        inset 0 0 0 1px rgba(239,35,60,.20),
+                        inset 0 2px 0 rgba(255,255,255,.95);
+            animation: khatminNavRedGlow 1.55s ease-in-out infinite;
+        }
+        @keyframes khatminNavRedGlow {
+            0%,100% { outline-color:rgba(239,35,60,.78); outline-offset:3px; filter:drop-shadow(0 0 3px rgba(239,35,60,.28)); }
+            50% { outline-color:#ff1738; outline-offset:5px; filter:drop-shadow(0 0 9px rgba(239,35,60,.62)); }
+        }
+        @media(prefers-reduced-motion:reduce) { .bottom-nav.khatmin-game-hint-highlight { animation:none; } }
         @media(max-width:380px){.bottom-nav{width:calc(100% - 18px);padding:7px}.nav-item{height:54px}.nav-item span{font-size:.57rem}}
         @media(prefers-reduced-motion:reduce){.bottom-nav::before{animation:none}.nav-item{transition:none}}
 
@@ -3184,6 +3200,67 @@
 
     
 </style>
+
+<style id="khatmin-online-game-first-visit-style">
+#khatmin-online-game-first-visit {
+    position: fixed;
+    z-index: 99999;
+    left: 50%;
+    bottom: calc(105px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 14px 23px;
+    min-width: max-content;
+    max-width: calc(100vw - 32px);
+    border: 1px solid rgba(255,255,255,.42);
+    border-radius: 19px;
+    color: #fff;
+    background: linear-gradient(135deg,#ff6474 0%,#ef233c 52%,#c91835 100%);
+    box-shadow: 0 12px 35px rgba(220,25,55,.38), inset 0 1px 0 rgba(255,255,255,.3);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: -.2px;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    animation: khatminGameHintEnter .65s cubic-bezier(.2,1.35,.35,1) forwards,
+               khatminGameHintPulse 2s ease-in-out .7s infinite;
+}
+#khatmin-online-game-first-visit::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 13px solid transparent;
+    border-right: 13px solid transparent;
+    border-top: 15px solid #d92340;
+    filter: drop-shadow(0 5px 3px rgba(180,15,40,.18));
+}
+#khatmin-online-game-first-visit .khatmin-hint-spark {
+    display: inline-block;
+    margin-inline-start: 7px;
+    font-size: 17px;
+    animation: khatminHintSpark 1.4s ease-in-out infinite;
+}
+@keyframes khatminGameHintEnter {
+    from { opacity:0; visibility:visible; translate:0 13px; }
+    to { opacity:1; visibility:visible; translate:0 0; }
+}
+@keyframes khatminGameHintPulse {
+    0%,100% { box-shadow:0 12px 35px rgba(220,25,55,.38),inset 0 1px 0 rgba(255,255,255,.3); }
+    50% { box-shadow:0 15px 42px rgba(220,25,55,.58),0 0 0 7px rgba(239,35,60,.10),inset 0 1px 0 rgba(255,255,255,.3); }
+}
+@keyframes khatminHintSpark { 0%,100%{transform:scale(1) rotate(0)} 50%{transform:scale(1.22) rotate(-12deg)} }
+@media(max-width:420px) {
+    #khatmin-online-game-first-visit { bottom:calc(99px + env(safe-area-inset-bottom)); font-size:14px; padding:13px 19px; }
+}
+@media(prefers-reduced-motion:reduce) {
+    #khatmin-online-game-first-visit,#khatmin-online-game-first-visit .khatmin-hint-spark { animation:none; opacity:1; visibility:visible; }
+}
+</style>
+
 </head>
 <body>
 
@@ -4358,6 +4435,7 @@
 
                 document.getElementById('login-page').style.display = 'none';
                 document.getElementById('main-app').style.display = 'flex';
+                showOnlineGameFirstVisitHint();
                 initializeChatNotificationState();
                 // پیام‌های جدید حتی وقتی صفحه چت بسته است هم در پس‌زمینه بررسی می‌شوند.
                 startChatDatabaseSync();
@@ -5639,7 +5717,10 @@
                     <div class="legend"><span>🟢 پاسخ درست</span><span>🔴 پاسخ نادرست</span><span>🔵 پاسخ صحیح</span><span>🟠 بررسی معلم</span></div>
                     ${questionHtml || '<p>پرسشی برای نمایش وجود ندارد.</p>'}
                     <footer class="footer">KHATMIN</footer>
-                </main></body></html>`;
+                </main>
+
+
+</body></html>`;
 
             const win = window.open('', '_blank');
             if (!win) {
@@ -9285,6 +9366,51 @@ body.wordle-playing .bottom-nav{display:none !important}
      وقتی خارج شدی:
         document.body.classList.remove('wordle-playing');
      ═══════════════════════════════════════════════════════ */
+})();
+</script>
+<script id="khatmin-online-game-first-visit-script">
+(function () {
+    const STORAGE_KEY = 'khatmin_online_game_hint_dismissed_v1';
+
+    window.showOnlineGameFirstVisitHint = function () {
+        try {
+            if (localStorage.getItem(STORAGE_KEY) === '1') return;
+        } catch (error) {
+            return;
+        }
+
+        window.setTimeout(function () {
+            const app = document.getElementById('main-app');
+            const gameNav = document.getElementById('nav-games');
+            if (!app || !gameNav || getComputedStyle(app).display === 'none') return;
+            if (document.getElementById('khatmin-online-game-first-visit')) return;
+
+            const hint = document.createElement('div');
+            hint.id = 'khatmin-online-game-first-visit';
+            hint.setAttribute('role', 'status');
+            hint.innerHTML = 'بازی آنلاین اضافه شد!! <span class="khatmin-hint-spark" aria-hidden="true">✦</span>';
+            const bottomNav = gameNav.closest('.bottom-nav');
+            if (bottomNav) bottomNav.classList.add('khatmin-game-hint-highlight');
+            document.body.appendChild(hint);
+
+            let dismissed = false;
+            function dismissHint() {
+                if (dismissed) return;
+                dismissed = true;
+                try { localStorage.setItem(STORAGE_KEY, '1'); } catch (error) {}
+                hint.style.transition = 'opacity .25s ease, transform .25s ease';
+                hint.style.opacity = '0';
+                hint.style.transform = 'translate(-50%, 10px) scale(.94)';
+                if (bottomNav) bottomNav.classList.remove('khatmin-game-hint-highlight');
+                window.setTimeout(function () { hint.remove(); }, 280);
+                document.removeEventListener('pointerdown', dismissHint, true);
+                document.removeEventListener('keydown', dismissHint, true);
+            }
+
+            document.addEventListener('pointerdown', dismissHint, true);
+            document.addEventListener('keydown', dismissHint, true);
+        }, 900);
+    };
 })();
 </script>
 </body>
