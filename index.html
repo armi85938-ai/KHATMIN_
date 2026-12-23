@@ -738,7 +738,50 @@
         [data-badge="tulip"] i { animation: badgePlantSway 2.8s ease-in-out infinite; transform-origin: bottom center; }
         [data-badge="rose"] i { animation: badgeRoseSpin 6s linear infinite; }
         [data-badge="human-heart"] i { animation: badgeHeartBeatStrong 1.8s ease-in-out infinite; }
-        [data-badge="pen"] i { animation: badgePenFloat 2.4s ease-in-out infinite; }
+        [data-badge="pen"] .kh-badge-mark {
+            position:relative; display:inline-grid; place-items:center;
+            width:48px; height:48px; border-radius:16px;
+            color:#6d28d9; font-weight:1000; font-size:1.25rem; letter-spacing:-1px;
+            background:linear-gradient(145deg,#fff 0%,#ede9fe 52%,#bae6fd 100%);
+            border:1px solid rgba(255,255,255,.95);
+            box-shadow:0 5px 15px rgba(124,58,237,.2),inset 0 1px 0 #fff;
+            overflow:hidden; animation:khBadgeFloat 2.8s ease-in-out infinite;
+        }
+        [data-badge="pen"] .kh-badge-mark::after {
+            content:""; position:absolute; inset:-40%;
+            background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%);
+            transform:translateX(-90%) rotate(18deg); animation:khBadgeShine 2.6s ease-in-out infinite;
+        }
+        [data-badge="pen"] .kh-badge-a,
+        [data-badge="pen"] .kh-badge-kh {
+            position:absolute; inset:0; display:grid; place-items:center;
+            animation-duration:2.8s; animation-timing-function:cubic-bezier(.65,0,.35,1);
+            animation-iteration-count:infinite;
+        }
+        [data-badge="pen"] .kh-badge-a { animation-name:khBadgeA; }
+        [data-badge="pen"] .kh-badge-kh { animation-name:khBadgeKH; }
+        [data-badge="boy"] .custom-cat-badge {
+            width:100%; height:100%; overflow:visible;
+            transform-origin:50% 75%; animation:badgeKittyBounce 2.5s ease-in-out infinite;
+            filter:drop-shadow(0 4px 5px rgba(190,24,93,.2));
+        }
+        @keyframes badgeKittyBounce {
+            0%,100%{transform:translateY(0) rotate(0) scale(1)}
+            35%{transform:translateY(-3px) rotate(-3deg) scale(1.04)}
+            65%{transform:translateY(0) rotate(3deg) scale(1.02)}
+        }
+        @keyframes khBadgeA {
+            0%,8%{opacity:1;transform:scale(1) rotateY(0)}
+            38%,58%{opacity:0;transform:scale(.45) rotateY(100deg)}
+            88%,100%{opacity:1;transform:scale(1) rotateY(0)}
+        }
+        @keyframes khBadgeKH {
+            0%,30%{opacity:0;transform:scale(.45) rotateY(-100deg)}
+            48%,70%{opacity:1;transform:scale(1) rotateY(0)}
+            100%{opacity:0;transform:scale(.45) rotateY(100deg)}
+        }
+        @keyframes khBadgeFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-3px) rotate(2deg)} }
+        @keyframes khBadgeShine { 0%,55%{transform:translateX(-90%) rotate(18deg)} 85%,100%{transform:translateX(90%) rotate(18deg)} }
         [data-badge="star"] i { animation: badgeStarPulse 2.6s ease-in-out infinite; }
 
         @keyframes badgeBlueOrb {
@@ -3480,7 +3523,7 @@
 .avatar-wrapper.khatmin-default-cat{isolation:isolate;display:grid;place-items:center}
 .avatar-wrapper.khatmin-default-cat .avatar-img{opacity:0;pointer-events:none}
 .avatar-wrapper.khatmin-default-cat::before{
-  content:"🐱";position:absolute;inset:0;z-index:1;display:grid;place-items:center;
+  content:"🐈";position:absolute;inset:0;z-index:1;display:grid;place-items:center;
   border-radius:50%;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;
   font-size:clamp(68px,18vw,88px);
   background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.98),rgba(255,237,213,.94) 42%,rgba(251,207,232,.96) 100%);
@@ -3544,37 +3587,46 @@ img{height:auto}
   margin:8px auto 30px;
 }
 #tab-content-profile .badges-launcher{
-  width:100%; min-height:78px; display:flex; align-items:center; gap:14px;
-  padding:13px 15px; border:1px solid rgba(255,255,255,.88);
-  border-radius:23px; cursor:pointer; text-align:right; color:#35234d;
+  position:relative; isolation:isolate; overflow:hidden;
+  width:100%; min-height:76px; display:flex; align-items:center; gap:15px;
+  padding:12px 17px; border:1px solid rgba(255,255,255,.9);
+  border-radius:25px; cursor:pointer; text-align:right; color:#fff;
   background:
-    radial-gradient(circle at 12% 0%,rgba(255,255,255,.98),transparent 44%),
-    linear-gradient(135deg,rgba(255,255,255,.88),rgba(237,232,255,.72) 58%,rgba(252,231,243,.76));
-  box-shadow:0 12px 30px rgba(83,61,130,.10),inset 0 1px 0 rgba(255,255,255,.96);
+    radial-gradient(ellipse at 8% -15%,rgba(255,255,255,.32),transparent 48%),
+    radial-gradient(circle at 92% 120%,rgba(229,181,255,.26),transparent 42%),
+    linear-gradient(112deg,#21152f 0%,#49305f 48%,#24182f 100%);
+  box-shadow:0 16px 34px rgba(49,29,69,.25),0 5px 12px rgba(124,58,237,.12),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(0,0,0,.18);
   backdrop-filter:blur(20px) saturate(170%);
   -webkit-backdrop-filter:blur(20px) saturate(170%);
   transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease;
   -webkit-tap-highlight-color:transparent;
 }
+#tab-content-profile .badges-launcher::before{
+  content:"";position:absolute;inset:1px;border-radius:23px;pointer-events:none;z-index:-1;
+  background:linear-gradient(115deg,transparent 8%,rgba(255,255,255,.13) 38%,transparent 58%);
+  transform:translateX(-110%);transition:transform .85s cubic-bezier(.2,.8,.2,1);
+}
+#tab-content-profile .badges-launcher:hover::before{transform:translateX(110%)}
 #tab-content-profile .badges-launcher:active{transform:scale(.985)}
 #tab-content-profile .badges-launcher:focus-visible{outline:3px solid rgba(139,92,246,.35);outline-offset:3px}
 #tab-content-profile .badges-launcher-icon{
-  flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;
-  border-radius:17px;color:#fff;font-size:23px;
-  background:linear-gradient(145deg,#a78bfa,#7c3aed 62%,#6d28d9);
-  box-shadow:0 7px 17px rgba(124,58,237,.25),inset 0 1px 0 rgba(255,255,255,.55);
+  flex:0 0 49px;width:49px;height:49px;display:grid;place-items:center;
+  border-radius:18px;color:#fff;font-size:23px;position:relative;
+  background:linear-gradient(145deg,#ffffff 0%,#e9d5ff 48%,#bae6fd 100%);
+  border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 7px 18px rgba(124,58,237,.17),inset 0 1px 0 #fff,inset 0 -3px 5px rgba(139,92,246,.12);
+  color:#7c3aed;text-shadow:0 1px 4px rgba(255,255,255,.8);
   animation:badgesLauncherGlow 3s ease-in-out infinite;
 }
 #tab-content-profile .badges-launcher-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
-#tab-content-profile .badges-launcher-copy strong{font-size:1rem;font-weight:900;line-height:1.45}
-#tab-content-profile .badges-launcher-copy small{font-size:.76rem;font-weight:600;color:#766b8c;line-height:1.5}
+#tab-content-profile .badges-launcher-copy strong{font-size:1.08rem;font-weight:950;line-height:1.4;letter-spacing:.01em;color:#49305f;text-shadow:0 1px 0 rgba(255,255,255,.9)}
 #tab-content-profile .badges-launcher-arrow{
   flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;
-  border-radius:12px;color:#7c3aed;background:rgba(124,58,237,.09);
+  border-radius:13px;color:#7c3aed;background:rgba(255,255,255,.72);border:1px solid rgba(196,181,253,.55);
   transition:transform .58s cubic-bezier(.2,.85,.25,1),background .3s ease;
 }
 #tab-content-profile .badges-launcher.rotated .badges-launcher-arrow{
-  transform:rotate(180deg);background:rgba(124,58,237,.16)
+  transform:rotate(180deg);background:rgba(255,255,255,.17)
 }
 @keyframes badgesLauncherGlow{
   0%,100%{box-shadow:0 7px 17px rgba(124,58,237,.22),0 0 0 0 rgba(167,139,250,0)}
@@ -3641,6 +3693,30 @@ img{height:auto}
   #tab-content-profile #badges-row-1,
   #tab-content-profile #badges-row-1 .badge-option{transition:none!important}
 }
+
+/* Clear miniature pencil controls: texture editor and the selected pen badge beside the name. */
+.profile-pencil-control{
+  display:grid!important;place-items:center;
+  color:#8b5cf6!important;
+  background:linear-gradient(145deg,#fff 0%,#fce7f3 52%,#e9d5ff 100%)!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  box-shadow:0 5px 14px rgba(124,58,237,.18),inset 0 1px 0 #fff!important;
+}
+.profile-pencil-control i{font-size:13px!important;line-height:1;filter:drop-shadow(0 1px 1px rgba(124,58,237,.18))}
+#profile-badge[data-badge="pen"]{font-size:1.05rem!important;vertical-align:middle}
+[data-badge="purple-heart"] .custom-vanity-badge{
+  width:100%;height:100%;display:block;overflow:visible;
+  transform-origin:50% 65%;animation:vanityBadgeFloat 2.8s ease-in-out infinite;
+  filter:drop-shadow(0 4px 5px rgba(190,24,93,.2));
+}
+@keyframes vanityBadgeFloat{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-3px) rotate(2deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-badge="purple-heart"] .custom-vanity-badge{animation:none!important}
+}
+
 </style>
 
 </head>
@@ -3743,7 +3819,7 @@ img{height:auto}
             <div id="tab-content-profile" class="tab-pane">
                 <div class="profile-container">
                     <div class="profile-hero texture-empty" id="profile-hero">
-                        <button type="button" class="profile-banner-edit" onclick="openProfileCustomize()" aria-label="ویرایش ظاهر پروفایل"><i class="fas fa-pencil-alt" aria-hidden="true"></i></button>
+                        <button type="button" class="profile-banner-edit khatmin-mark-button profile-pencil-control" onclick="openProfileCustomize()" aria-label="ویرایش ظاهر پروفایل"><i class="fas fa-pencil-alt" aria-hidden="true"></i></button>
                         <div class="avatar-wrapper khatmin-default-cat" onclick="document.getElementById('avatar-input').click()">
                             <img id="profile-avatar" class="avatar-img" src="https://ui-avatars.com/api/?name=KHATI&background=random" alt="Profile">
                             <div class="avatar-edit-icon"><i class="fas fa-camera"></i></div>
@@ -3762,10 +3838,9 @@ img{height:auto}
                         <button type="button" class="badges-launcher" id="badge-toggle-btn"
                                 onclick="toggleBadgesDrawer()" aria-expanded="false"
                                 aria-controls="badges-row-1">
-                            <span class="badges-launcher-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
+                            <span class="badges-launcher-icon" aria-hidden="true"><i class="fas fa-medal"></i></span>
                             <span class="badges-launcher-copy">
-                                <strong>گالری نشان‌ها</strong>
-                                <small>برای دیدن و انتخاب نشان دلخواهت بزن</small>
+                                <strong>نشان</strong>
                             </span>
                             <span class="badges-launcher-arrow" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
                         </button>
@@ -4884,15 +4959,15 @@ img{height:auto}
         const badgesList = [
             { id: 'blue', icon: '<i class="fas fa-check-circle" style="color:#1DA1F2;"></i>' },
             { id: 'cat', icon: '<i class="fas fa-paw" style="color:#f472b6;"></i>' },
-            { id: 'boy', icon: '<svg class="custom-boy-badge" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="boyHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#05070b"/></linearGradient><linearGradient id="boyJacket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#172554"/></linearGradient></defs><circle cx="32" cy="31" r="18" fill="#ffd7b5"/><path d="M14 30c1-15 10-22 20-22 11 0 18 8 18 20l-5-3-3-8-7 6-10-2-8 9Z" fill="url(#boyHair)"/><path d="M23 33h5M36 33h5" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/><path d="M29 40c2 2 4 2 6 0" fill="none" stroke="#9f4f3d" stroke-width="2" stroke-linecap="round"/><path d="M18 48c4-5 9-7 14-7s10 2 14 7l7 10H11Z" fill="url(#boyJacket)"/><path d="M28 43l4 5 4-5" fill="none" stroke="#e0f2fe" stroke-width="2"/><path d="M31 49h2v7h-2z" fill="#e0f2fe" opacity=".9"/></svg>' },
+            { id: 'boy', icon: '<svg class="custom-cat-badge" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="badgeCatFur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f2"/><stop offset=".55" stop-color="#f9a8d4"/><stop offset="1" stop-color="#c084fc"/></linearGradient><linearGradient id="badgeCatEar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#be185d"/></linearGradient></defs><path d="M10 24 13 7l15 11q4-1 8 0L51 7l3 18q4 8 1 17-5 15-23 15T9 42q-4-10 1-18Z" fill="url(#badgeCatFur)" stroke="#9d174d" stroke-width="2.2" stroke-linejoin="round"/><path d="m16 21 1-9 9 7M48 21l-1-9-9 7" fill="url(#badgeCatEar)" opacity=".9"/><ellipse cx="23" cy="33" rx="3" ry="4" fill="#312e81"/><ellipse cx="41" cy="33" rx="3" ry="4" fill="#312e81"/><circle cx="24" cy="32" r="1" fill="#fff"/><circle cx="42" cy="32" r="1" fill="#fff"/><path d="m29 40 3 2 3-2-3-3Z" fill="#f472b6"/><path d="M32 42q-4 6-8 1m8-1q4 6 8 1" fill="none" stroke="#9d174d" stroke-width="1.8" stroke-linecap="round"/><path d="M18 39 7 37m12 6-12 2m39-6 11-2m-12 6 12 2" stroke="#9d174d" stroke-width="1.5" stroke-linecap="round"/><path d="m12 17-4-4m44 4 4-4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>' },
             { id: 'heart', icon: '<i class="fas fa-heart" style="color:#ef4444;"></i>' },
             { id: 'laptop', icon: '<i class="fas fa-laptop" style="color:#475569;"></i>' },
             { id: 'code', icon: '<i class="fas fa-code" style="color:#4f46e5;"></i>' },
             { id: 'tulip', icon: '<i class="fas fa-seedling" style="color:#22c55e;"></i>' },
             { id: 'rose', icon: '<i class="fas fa-fan" style="color:#e11d48;"></i>' },
             { id: 'human-heart', icon: '<i class="fas fa-heartbeat" style="color:#dc2626;"></i>' },
-            { id: 'purple-heart', icon: '<i class="fas fa-heart" style="color:#a855f7;"></i>' },
-            { id: 'pen', icon: '<i class="fas fa-pen" style="color:#1e293b;"></i>' },
+            { id: 'purple-heart', icon: '<svg class="custom-vanity-badge" viewBox="0 0 64 64" aria-label="آینه آرایشی دخترانه" role="img"><defs><linearGradient id="vanityGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f5c76e"/><stop offset="1" stop-color="#c0843d"/></linearGradient><linearGradient id="vanityPink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1f7"/><stop offset=".48" stop-color="#f9a8d4"/><stop offset="1" stop-color="#db2777"/></linearGradient><linearGradient id="vanityGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fce7f3"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><ellipse cx="32" cy="53" rx="20" ry="5" fill="#9d174d" opacity=".16"/><path d="M13 30c0-11 8-19 19-19s19 8 19 19v5H13Z" fill="url(#vanityGlass)" stroke="#be185d" stroke-width="2"/><path d="M16 31c0-9 7-16 16-16s16 7 16 16v2H16Z" fill="#fff" opacity=".72"/><path d="M10 34c0-3 2-5 5-5h34c3 0 5 2 5 5v10c0 7-6 12-13 12H23c-7 0-13-5-13-12Z" fill="url(#vanityPink)" stroke="#9d174d" stroke-width="2"/><path d="M15 37h34" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/><path d="M32 38c-4-6-12-4-11 2 1 5 8 8 11 11 3-3 10-6 11-11 1-6-7-8-11-2Z" fill="url(#vanityGold)" stroke="#fff1c2" stroke-width="1.5"/><path d="M19 22c3-5 8-8 13-8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/><path d="m48 10 1.7 4.3L54 16l-4.3 1.7L48 22l-1.7-4.3L42 16l4.3-1.7Z" fill="#fbbf24" stroke="#d97706" stroke-width="1"/><circle cx="13" cy="18" r="2" fill="#f9a8d4"/><circle cx="53" cy="27" r="2" fill="#c4b5fd"/></svg>' },
+            { id: 'pen', icon: '<i class="fas fa-pencil-alt" style="color:#8b5cf6;font-size:1.05rem;" aria-label="مداد"></i>' },
             { id: 'star', icon: '<i class="fas fa-star" style="color:#eab308;"></i>' },
             { id: 'bow', icon: '<svg class="custom-bow-badge" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bowGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f9a8d4"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#be185d"/></linearGradient></defs><path d="M31 27C23 18 10 14 7 19c-3 6 2 17 20 18l5-10Z" fill="url(#bowGrad)" stroke="#9d174d" stroke-width="2"/><path d="M33 27c8-9 21-13 24-8 3 6-2 17-20 18l-5-10Z" fill="url(#bowGrad)" stroke="#9d174d" stroke-width="2"/><path d="M28 34 19 54l13-8 13 8-9-20Z" fill="#f472b6" stroke="#9d174d" stroke-width="2"/><circle cx="32" cy="30" r="7" fill="#fbcfe8" stroke="#9d174d" stroke-width="2"/><circle cx="30" cy="28" r="2" fill="#fff" opacity=".8"/></svg>' },
             { id: 'crown', icon: '<i class="fas fa-crown" style="color:#eab308;"></i>' },
