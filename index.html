@@ -3,11 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#171014">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://ggbaonlmvvdqosookghu.supabase.co">
     <title>KHATMIN | سامانه آموزشی</title>
     
     <!-- فونت‌ها -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Righteous&display=swap" rel="stylesheet">
     <!-- آیکون‌ها -->
@@ -3199,6 +3206,212 @@
         }
 
     
+
+/* =============== KHATMIN / SIGNATURE LOGIN — LOGIN PAGE ONLY =============== */
+#login-page{
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 16% 18%,rgba(190,70,83,.20) 0%,transparent 34%),
+    radial-gradient(ellipse at 85% 78%,rgba(191,128,62,.16) 0%,transparent 35%),
+    radial-gradient(ellipse at 50% 110%,rgba(92,27,42,.48) 0%,transparent 48%),
+    linear-gradient(135deg,#09090b 0%,#171014 43%,#241016 72%,#0c0b0c 100%);
+  background-size:140% 140%;
+  animation:khatminAtmosphere 22s ease-in-out infinite alternate;
+}
+@keyframes khatminAtmosphere{
+  0%{background-position:0% 0%}
+  100%{background-position:100% 100%}
+}
+#login-page:before,#login-page:after{
+  content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0;
+}
+#login-page:before{
+  width:min(72vw,760px);aspect-ratio:1;top:-46%;right:-20%;
+  border:1px solid rgba(226,170,112,.10);
+  box-shadow:0 0 0 35px rgba(226,170,112,.018),0 0 0 90px rgba(226,170,112,.012),0 0 100px rgba(166,66,73,.08);
+  animation:khatminOrbit 30s linear infinite;
+}
+#login-page:after{
+  width:min(55vw,570px);aspect-ratio:1;bottom:-38%;left:-18%;
+  border:1px solid rgba(196,93,93,.13);
+  box-shadow:0 0 0 28px rgba(196,93,93,.018),0 0 0 70px rgba(196,93,93,.012);
+  animation:khatminOrbit 38s linear infinite reverse;
+}
+@keyframes khatminOrbit{to{transform:rotate(360deg)}}
+#login-page .code-bg{opacity:.10;mask-image:linear-gradient(transparent,black 25%,black 75%,transparent)}
+#login-page .code-snippet{color:rgba(223,166,117,.13);text-shadow:0 0 24px rgba(190,89,76,.16)}
+#login-page .login-card{
+  width:min(100%,430px);
+  padding:48px 38px 38px;
+  border-radius:34px;
+  position:relative;z-index:2;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(39,28,30,.88),rgba(18,16,18,.91) 58%,rgba(43,24,27,.88));
+  border:1px solid rgba(220,174,130,.24);
+  box-shadow:0 35px 100px rgba(0,0,0,.62),0 0 70px rgba(142,49,57,.10),inset 0 1px 0 rgba(255,235,210,.10);
+  -webkit-backdrop-filter:blur(30px) saturate(135%);
+  backdrop-filter:blur(30px) saturate(135%);
+  animation:khatminCardEnter 1.05s cubic-bezier(.2,.8,.2,1) both;
+  transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s ease,border-color .55s ease;
+}
+#login-page .login-card:before{
+  content:"";position:absolute;inset:0 12% auto;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,220,177,.7),transparent);
+  opacity:.8;
+}
+#login-page .login-card:after{
+  content:"";position:absolute;width:240px;height:240px;right:-130px;top:-150px;
+  border-radius:50%;background:rgba(176,76,77,.12);filter:blur(45px);pointer-events:none;
+}
+#login-page .login-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(224,177,128,.36);
+  box-shadow:0 42px 110px rgba(0,0,0,.68),0 0 85px rgba(142,49,57,.14),inset 0 1px 0 rgba(255,235,210,.13);
+}
+@keyframes khatminCardEnter{
+  from{opacity:0;transform:translateY(24px) scale(.975);filter:blur(8px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+#login-page .logo-container{
+  margin:0 0 42px;min-height:105px;display:flex;align-items:center;justify-content:center;
+  position:relative;isolation:isolate;
+}
+#login-page .logo-en{display:none!important}
+#login-page .logo-fa{
+  position:relative;inset:auto;transform:none;
+  display:block;width:auto;max-width:100%;
+  font-family:"Noto Nastaliq Urdu","Lalezar",serif;
+  font-size:clamp(3.25rem,9vw,4.25rem);
+  font-weight:700;line-height:1.85;
+  white-space:nowrap;
+  letter-spacing:-3px;
+  padding:0 8px 9px;
+  color:transparent;
+  background:linear-gradient(165deg,#fff0d7 4%,#e8c18e 25%,#b9784f 48%,#f5d9ad 68%,#b98155 90%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 8px 18px rgba(196,119,73,.22));
+  text-shadow:none;
+  animation:khatminLogoGlow 5.5s ease-in-out infinite alternate;
+}
+@keyframes khatminLogoGlow{
+  from{filter:drop-shadow(0 5px 13px rgba(190,111,73,.16))}
+  to{filter:drop-shadow(0 8px 23px rgba(221,164,109,.34))}
+}
+#login-page .logo-container:after{
+  content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:76px;height:2px;border-radius:5px;
+  background:linear-gradient(90deg,transparent,#c58d61,#f1d5a8,#c58d61,transparent);
+  box-shadow:0 0 20px rgba(211,157,103,.28);
+}
+#login-page .input-group{margin-bottom:17px;position:relative}
+#login-page .input-group i{
+  right:19px;color:#c99a70;font-size:1.05rem;
+  transition:color .3s ease,transform .3s ease;
+}
+#login-page .input-group input{
+  width:100%;height:61px;padding:15px 53px 15px 19px;
+  border-radius:17px;
+  color:#fff4e8;font-size:.96rem;
+  background:linear-gradient(120deg,rgba(255,255,255,.055),rgba(255,255,255,.025));
+  border:1px solid rgba(230,205,180,.15);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.18);
+  outline:none;
+  transition:border-color .35s ease,background .35s ease,box-shadow .35s ease,transform .35s cubic-bezier(.2,.8,.2,1);
+}
+#login-page .input-group input::placeholder{color:rgba(244,225,207,.48)}
+#login-page .input-group input:focus{
+  background:rgba(255,255,255,.075);
+  border-color:rgba(219,166,115,.65);
+  box-shadow:0 0 0 4px rgba(194,129,82,.10),0 8px 25px rgba(0,0,0,.13),inset 0 1px 3px rgba(0,0,0,.1);
+  transform:translateY(-1px);
+}
+#login-page .input-group:focus-within i{color:#f0c18d;transform:translateY(-50%) scale(1.08)}
+#login-page .btn-login{
+  width:100%;height:60px;margin-top:13px;padding:0 20px;
+  border:1px solid rgba(255,226,190,.42);border-radius:17px;
+  color:#241512;
+  background:linear-gradient(105deg,#b87550 0%,#e5bc87 45%,#c58a61 100%);
+  box-shadow:0 12px 28px rgba(160,83,58,.22),inset 0 1px 0 rgba(255,245,226,.65);
+  font-size:1.05rem;font-weight:900;letter-spacing:.2px;
+  position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,filter .35s ease;
+}
+#login-page .btn-login:before{
+  content:"";position:absolute;top:-80%;left:-35%;width:25%;height:260%;
+  transform:rotate(24deg);background:rgba(255,255,255,.30);
+  filter:blur(5px);transition:left .7s cubic-bezier(.2,.8,.2,1);
+}
+#login-page .btn-login:hover{
+  transform:translateY(-3px);
+  filter:brightness(1.07);
+  box-shadow:0 17px 34px rgba(160,83,58,.30),inset 0 1px 0 rgba(255,245,226,.8);
+}
+#login-page .btn-login:hover:before{left:125%}
+#login-page .btn-login:active{transform:translateY(0) scale(.985)}
+@media(max-width:480px){
+  #login-page .login-card{padding:39px 23px 29px;border-radius:28px}
+  #login-page .logo-container{margin-bottom:34px;min-height:94px}
+  #login-page .logo-fa{font-size:clamp(2.8rem,12vw,3.5rem)}
+  #login-page .input-group input{height:57px}
+  #login-page .btn-login{height:57px}
+}
+@media(prefers-reduced-motion:reduce){
+  #login-page,#login-page:before,#login-page:after,#login-page .login-card,#login-page .logo-fa{animation:none!important;transition:none!important}
+}
+
+/* KHATMIN glass login: mobile-first, safe-area aware and GPU-friendly */
+#login-page{
+  padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+  min-height:100vh; min-height:100dvh;
+  isolation:isolate;
+}
+#login-page .login-card{
+  width:min(100%,420px);
+  padding:clamp(30px,6vh,48px) clamp(22px,6vw,38px) clamp(26px,5vh,36px);
+  border-radius:clamp(25px,6vw,34px);
+  background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035) 48%,rgba(180,105,95,.075));
+  -webkit-backdrop-filter:blur(30px) saturate(175%);
+  backdrop-filter:blur(30px) saturate(175%);
+  border:1px solid rgba(255,235,220,.26);
+  box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.19),inset 0 -1px 0 rgba(255,255,255,.035);
+  transform:translateZ(0);
+}
+#login-page .login-card:before{opacity:.95}
+#login-page .login-card:after{background:rgba(196,112,106,.16);filter:blur(52px)}
+#login-page .input-group{margin-bottom:16px}
+#login-page .input-group input{
+  min-height:58px;border-radius:18px;
+  background:rgba(255,255,255,.075);
+  border:1px solid rgba(255,238,224,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075);
+  font-size:16px;
+}
+#login-page .input-group input:focus{
+  background:rgba(255,255,255,.12);
+  border-color:rgba(239,196,153,.62);
+  box-shadow:0 0 0 3px rgba(220,164,122,.11),inset 0 1px 0 rgba(255,255,255,.1);
+}
+#login-page .btn-login{min-height:58px;border-radius:18px;touch-action:manipulation}
+@media(max-width:600px){
+  #login-page{align-items:center;padding-left:16px;padding-right:16px}
+  #login-page .login-card{width:min(100%,390px);padding:clamp(27px,7vh,42px) 23px 28px}
+  #login-page .logo-container{margin-bottom:clamp(25px,5vh,34px)}
+  #login-page .input-group input,#login-page .btn-login{min-height:56px}
+}
+@media(max-height:620px) and (orientation:landscape){
+  #login-page{overflow-y:auto;align-items:flex-start}
+  #login-page .login-card{margin:auto;padding:20px 24px;border-radius:22px}
+  #login-page .logo-container{min-height:62px;margin-bottom:15px}
+  #login-page .logo-fa{font-size:2.45rem}
+  #login-page .input-group{margin-bottom:10px}
+  #login-page .input-group input,#login-page .btn-login{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  #login-page{animation:none!important}
+}
+
 </style>
 
 <style id="khatmin-online-game-first-visit-style">
@@ -3261,6 +3474,175 @@
 }
 </style>
 
+
+<style id="khatmin-profile-motion-and-performance">
+/* Default profile avatar: a playful animated cat, shown only when no custom photo exists. */
+.avatar-wrapper.khatmin-default-cat{isolation:isolate;display:grid;place-items:center}
+.avatar-wrapper.khatmin-default-cat .avatar-img{opacity:0;pointer-events:none}
+.avatar-wrapper.khatmin-default-cat::before{
+  content:"🐱";position:absolute;inset:0;z-index:1;display:grid;place-items:center;
+  border-radius:50%;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  font-size:clamp(68px,18vw,88px);
+  background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.98),rgba(255,237,213,.94) 42%,rgba(251,207,232,.96) 100%);
+  border:4px solid rgba(255,255,255,.96);
+  box-shadow:0 10px 30px rgba(154,78,116,.22),0 0 0 7px rgba(255,255,255,.3),inset 0 2px 8px rgba(255,255,255,.8);
+  animation:khatminCatFloat 3.1s ease-in-out infinite;
+}
+.avatar-wrapper.khatmin-default-cat::after{
+  content:"✦";position:absolute;z-index:2;right:3px;top:3px;color:#f59e0b;
+  font-size:23px;text-shadow:0 2px 10px rgba(245,158,11,.4);
+  animation:khatminCatSparkle 2s ease-in-out infinite;
+}
+@keyframes khatminCatFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes khatminCatSparkle{0%,100%{opacity:.5;transform:scale(.75) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}
+
+/* Animated monogram replacing the profile's pencil glyph: A → KH → A. */
+.profile-banner-edit.khatmin-mark-button{
+  display:grid;place-items:center;overflow:hidden;isolation:isolate;
+  background:linear-gradient(145deg,#fff7ed,#f5d0a8 48%,#d6a46f);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 6px 18px rgba(119,65,34,.22),inset 0 1px 2px rgba(255,255,255,.95);
+  color:#4b2525;
+}
+.khatmin-mark-letter{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-family:system-ui,sans-serif;font-weight:1000;letter-spacing:-.08em;
+  font-size:17px;line-height:1;color:#542b2b;
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 3px 9px rgba(110,54,44,.2);
+  opacity:0;transform:scale(.55) rotate(-18deg);
+  animation:khatminMarkMorph 3.6s cubic-bezier(.2,.75,.25,1) infinite;
+}
+.khatmin-mark-letter.letter-a{animation-delay:0s}
+.khatmin-mark-letter.letter-kh{animation-delay:1.2s}
+.khatmin-mark-letter.letter-a2{animation-delay:2.4s}
+@keyframes khatminMarkMorph{
+  0%,7%{opacity:0;transform:scale(.55) rotate(-18deg);filter:blur(3px)}
+  15%,28%{opacity:1;transform:scale(1) rotate(0);filter:blur(0)}
+  36%,100%{opacity:0;transform:scale(1.3) rotate(14deg);filter:blur(3px)}
+}
+@media(max-width:600px){
+  .avatar-wrapper.khatmin-default-cat::before{font-size:76px}
+}
+@media(prefers-reduced-motion:reduce){
+  .avatar-wrapper.khatmin-default-cat::before,.avatar-wrapper.khatmin-default-cat::after,
+  .khatmin-mark-letter{animation:none!important}
+  .khatmin-mark-letter.letter-a{opacity:1;transform:none;filter:none}
+}
+
+/* Small, safe rendering wins on long pages; content remains in the DOM and functional. */
+img{height:auto}
+@supports(height:100dvh){
+  #main-app{height:100dvh}
+}
+</style>
+
+
+<style id="khatmin-badges-drawer-polish">
+/* The texture edit pencil is intentionally preserved; only the badge selector is redesigned. */
+#tab-content-profile .khatmin-badges-panel{
+  width:min(100%,430px);
+  margin:8px auto 30px;
+}
+#tab-content-profile .badges-launcher{
+  width:100%; min-height:78px; display:flex; align-items:center; gap:14px;
+  padding:13px 15px; border:1px solid rgba(255,255,255,.88);
+  border-radius:23px; cursor:pointer; text-align:right; color:#35234d;
+  background:
+    radial-gradient(circle at 12% 0%,rgba(255,255,255,.98),transparent 44%),
+    linear-gradient(135deg,rgba(255,255,255,.88),rgba(237,232,255,.72) 58%,rgba(252,231,243,.76));
+  box-shadow:0 12px 30px rgba(83,61,130,.10),inset 0 1px 0 rgba(255,255,255,.96);
+  backdrop-filter:blur(20px) saturate(170%);
+  -webkit-backdrop-filter:blur(20px) saturate(170%);
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s ease,border-color .32s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#tab-content-profile .badges-launcher:active{transform:scale(.985)}
+#tab-content-profile .badges-launcher:focus-visible{outline:3px solid rgba(139,92,246,.35);outline-offset:3px}
+#tab-content-profile .badges-launcher-icon{
+  flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;
+  border-radius:17px;color:#fff;font-size:23px;
+  background:linear-gradient(145deg,#a78bfa,#7c3aed 62%,#6d28d9);
+  box-shadow:0 7px 17px rgba(124,58,237,.25),inset 0 1px 0 rgba(255,255,255,.55);
+  animation:badgesLauncherGlow 3s ease-in-out infinite;
+}
+#tab-content-profile .badges-launcher-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+#tab-content-profile .badges-launcher-copy strong{font-size:1rem;font-weight:900;line-height:1.45}
+#tab-content-profile .badges-launcher-copy small{font-size:.76rem;font-weight:600;color:#766b8c;line-height:1.5}
+#tab-content-profile .badges-launcher-arrow{
+  flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;
+  border-radius:12px;color:#7c3aed;background:rgba(124,58,237,.09);
+  transition:transform .58s cubic-bezier(.2,.85,.25,1),background .3s ease;
+}
+#tab-content-profile .badges-launcher.rotated .badges-launcher-arrow{
+  transform:rotate(180deg);background:rgba(124,58,237,.16)
+}
+@keyframes badgesLauncherGlow{
+  0%,100%{box-shadow:0 7px 17px rgba(124,58,237,.22),0 0 0 0 rgba(167,139,250,0)}
+  50%{box-shadow:0 8px 22px rgba(124,58,237,.3),0 0 0 7px rgba(167,139,250,.09)}
+}
+/* Closed by default; opens as one smooth glass drawer. */
+#tab-content-profile #badges-row-1{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(8px,2.5vw,13px);
+  width:100%; box-sizing:border-box;
+  max-height:0; min-height:0; height:auto;
+  margin-top:0; padding:0 16px;
+  opacity:0; overflow:hidden; visibility:hidden; pointer-events:none;
+  transform:translateY(-10px) scale(.985);
+  border:1px solid transparent; border-radius:25px;
+  background:
+    radial-gradient(circle at 10% 0%,rgba(255,255,255,.95),transparent 40%),
+    radial-gradient(circle at 90% 100%,rgba(196,181,253,.22),transparent 48%),
+    linear-gradient(145deg,rgba(255,255,255,.84),rgba(239,235,255,.72));
+  box-shadow:0 15px 35px rgba(83,61,130,.09),inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:blur(22px) saturate(175%);
+  -webkit-backdrop-filter:blur(22px) saturate(175%);
+  transition:
+    max-height .72s cubic-bezier(.16,1,.3,1),
+    padding .55s cubic-bezier(.16,1,.3,1),
+    margin .45s ease, opacity .32s ease, transform .55s cubic-bezier(.16,1,.3,1),
+    border-color .4s ease, visibility 0s linear .72s;
+}
+#tab-content-profile #badges-row-1.expanded{
+  max-height:1800px; min-height:90px;
+  margin-top:13px; padding:17px 16px;
+  opacity:1; visibility:visible; pointer-events:auto;
+  transform:translateY(0) scale(1);
+  border-color:rgba(255,255,255,.9);
+  transition:
+    max-height .78s cubic-bezier(.16,1,.3,1),
+    padding .55s cubic-bezier(.16,1,.3,1),
+    margin .45s ease, opacity .38s ease .05s, transform .58s cubic-bezier(.16,1,.3,1),
+    border-color .4s ease, visibility 0s;
+}
+#tab-content-profile #badges-row-1 .badge-option{
+  opacity:0; transform:translateY(12px) scale(.88) rotate(-5deg);
+  transition:opacity .35s ease,transform .48s cubic-bezier(.2,.85,.25,1),box-shadow .3s ease;
+}
+#tab-content-profile #badges-row-1.expanded .badge-option{
+  opacity:1; transform:translateY(0) scale(1) rotate(0);
+}
+#tab-content-profile #badges-row-1.expanded .badge-option:nth-child(5n+1){transition-delay:.04s}
+#tab-content-profile #badges-row-1.expanded .badge-option:nth-child(5n+2){transition-delay:.08s}
+#tab-content-profile #badges-row-1.expanded .badge-option:nth-child(5n+3){transition-delay:.12s}
+#tab-content-profile #badges-row-1.expanded .badge-option:nth-child(5n+4){transition-delay:.16s}
+#tab-content-profile #badges-row-1.expanded .badge-option:nth-child(5n){transition-delay:.20s}
+@media(max-width:420px){
+  #tab-content-profile .badges-launcher{min-height:72px;padding:11px 12px;gap:11px}
+  #tab-content-profile .badges-launcher-icon{width:43px;height:43px;flex-basis:43px}
+  #tab-content-profile #badges-row-1{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding-left:12px;padding-right:12px}
+  #tab-content-profile #badges-row-1.expanded{padding:13px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-content-profile .badges-launcher-icon{animation:none!important}
+  #tab-content-profile .badges-launcher,
+  #tab-content-profile .badges-launcher-arrow,
+  #tab-content-profile #badges-row-1,
+  #tab-content-profile #badges-row-1 .badge-option{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -3270,7 +3652,7 @@
         
         <div class="login-card">
             <div class="logo-container">
-                <span class="logo-en">KHATMIN</span>
+                <span class="logo-en" aria-hidden="true">KHATMIN</span>
                 <span class="logo-fa">خاطمین کد</span>
             </div>
             
@@ -3284,7 +3666,7 @@
                 <input type="password" id="password" placeholder="رمز عبور">
             </div>
 
-            <button class="btn-login" onclick="handleLogin()">ورود به سامانه</button>
+            <button class="btn-login" onclick="handleLogin()">ورود</button>
         </div>
     </div>
 
@@ -3361,8 +3743,8 @@
             <div id="tab-content-profile" class="tab-pane">
                 <div class="profile-container">
                     <div class="profile-hero texture-empty" id="profile-hero">
-                        <button type="button" class="profile-banner-edit" onclick="openProfileCustomize()" aria-label="ویرایش ظاهر پروفایل"><i class="fas fa-pen"></i></button>
-                        <div class="avatar-wrapper" onclick="document.getElementById('avatar-input').click()">
+                        <button type="button" class="profile-banner-edit" onclick="openProfileCustomize()" aria-label="ویرایش ظاهر پروفایل"><i class="fas fa-pencil-alt" aria-hidden="true"></i></button>
+                        <div class="avatar-wrapper khatmin-default-cat" onclick="document.getElementById('avatar-input').click()">
                             <img id="profile-avatar" class="avatar-img" src="https://ui-avatars.com/api/?name=KHATI&background=random" alt="Profile">
                             <div class="avatar-edit-icon"><i class="fas fa-camera"></i></div>
                             <input type="file" id="avatar-input" accept="image/*" style="display:none;" onchange="previewAvatar(this)">
@@ -3376,13 +3758,19 @@
                     
                     <textarea id="profile-bio" class="profile-bio" rows="3" placeholder="بیوگرافی..."></textarea>
 
-                    <div class="badges-section">
-                        <div class="badges-title">انتخاب نشان</div>
-                        <div class="badges-row-1" id="badges-row-1"></div>
-                        <button class="badge-toggle-btn" id="badge-toggle-btn" onclick="toggleBadgesDrawer()">
-                            <i class="fas fa-chevron-down"></i>
+                    <section class="badges-section khatmin-badges-panel" aria-label="نشان‌های پروفایل">
+                        <button type="button" class="badges-launcher" id="badge-toggle-btn"
+                                onclick="toggleBadgesDrawer()" aria-expanded="false"
+                                aria-controls="badges-row-1">
+                            <span class="badges-launcher-icon" aria-hidden="true"><i class="fas fa-award"></i></span>
+                            <span class="badges-launcher-copy">
+                                <strong>گالری نشان‌ها</strong>
+                                <small>برای دیدن و انتخاب نشان دلخواهت بزن</small>
+                            </span>
+                            <span class="badges-launcher-arrow" aria-hidden="true"><i class="fas fa-chevron-down"></i></span>
                         </button>
-                    </div>
+                        <div class="badges-row-1" id="badges-row-1" aria-hidden="true"></div>
+                    </section>
 
                     <button class="btn-primary" onclick="saveProfile()" style="max-width: 350px;">
                         <i class="fas fa-save"></i> ذخیره تغییرات
@@ -4543,9 +4931,11 @@
             const container = document.getElementById('badges-row-1');
             const btn = document.getElementById('badge-toggle-btn');
             if (!container || !btn) return;
-            const expanded = container.classList.toggle('expanded');
+            const expanded = !container.classList.contains('expanded');
+            container.classList.toggle('expanded', expanded);
             btn.classList.toggle('rotated', expanded);
             btn.setAttribute('aria-expanded', String(expanded));
+            container.setAttribute('aria-hidden', String(!expanded));
         }
 
         function renderBadgeOn(span, badgeId) {
@@ -4644,7 +5034,11 @@
             const avatar = document.getElementById('profile-avatar');
             if (nameInput) nameInput.value = profile.name;
             if (bioInput) bioInput.value = profile.bio || '';
-            if (avatar) avatar.src = profile.avatar;
+            if (avatar) {
+                avatar.src = profile.avatar;
+                const avatarWrap = avatar.closest('.avatar-wrapper');
+                if (avatarWrap) avatarWrap.classList.toggle('khatmin-default-cat', String(profile.avatar).startsWith('https://ui-avatars.com/'));
+            }
             currentAvatarBase64 = profile.avatar;
             selectedProfileBanner = profile.banner || 'none';
             selectedProfileNameColor = profile.name_color || '#334155';
@@ -4685,6 +5079,7 @@
                 const compressed = await compressProfileImage(input.files[0]);
                 currentAvatarBase64 = compressed;
                 document.getElementById('profile-avatar').src = compressed;
+                document.getElementById('profile-avatar').closest('.avatar-wrapper')?.classList.remove('khatmin-default-cat');
                 showProfileToast('تصویر آماده شد؛ برای ثبت نهایی «ذخیره تغییرات» را بزنید');
             } catch (error) {
                 alert(error.message || 'بارگذاری تصویر ناموفق بود.');
