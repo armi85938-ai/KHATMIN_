@@ -4362,6 +4362,18 @@ img{height:auto}
             return data || [];
         }
 
+        // دریافت تازه پاسخ‌ها/نمره‌ها از دیتابیس؛ دیتابیس مرجع نهایی است.
+        async function refreshSubmissionsFromDatabase() {
+            if (!databaseReady && !initSupabase()) return false;
+            const remoteRows = await dbFetchAll('submissions');
+            if (remoteRows === null) return false;
+            const remoteItems = remoteRows.map(mapSubmissionFromDb);
+            const localItems = getLocal('khatmin_submissions', []);
+            const merged = mergeById(localItems, remoteRows, mapSubmissionFromDb);
+            setLocal('khatmin_submissions', merged);
+            return remoteItems;
+        }
+
         function mapLessonFromDb(row) {
             return {
                 id: Number(row.id),
@@ -4396,6 +4408,8 @@ img{height:auto}
                 finalScore: Number(row.final_score) || 0,
                 status: row.status || 'pending',
                 appealed: !!row.appealed,
+                appealText: row.appeal_text || '',
+                appealReviewed: !!row.appeal_reviewed,
                 qScores: Array.isArray(row.q_scores) ? row.q_scores : undefined
             };
         }
@@ -4420,7 +4434,9 @@ img{height:auto}
                 raw_score: Number(sub.rawScore) || 0,
                 final_score: Number(sub.finalScore) || 0,
                 status: sub.status || 'pending',
-                appealed: !!sub.appealed
+                appealed: !!sub.appealed,
+                appeal_text: sub.appealText || '',
+                appeal_reviewed: !!sub.appealReviewed
             };
             if (Array.isArray(sub.qScores)) row.q_scores = sub.qScores;
             else row.q_scores = null;
@@ -4908,15 +4924,26 @@ img{height:auto}
                 lessonPublicationSyncTimer = setInterval(async () => {
                     try {
                         const rows = await dbFetchAll('lessons');
-                        if (rows === null) return;
-                        const publishedLessons = rows.map(mapLessonFromDb);
-                        setLocal('khatmin_lessons', publishedLessons);
-                        if (role === 'admin') renderAdminLessons();
-                        else renderStudentLessons();
+                        if (rows !== null) {
+                            const publishedLessons = rows.map(mapLessonFromDb);
+                            setLocal('khatmin_lessons', publishedLessons);
+                            if (role === 'admin') renderAdminLessons();
+                            else renderStudentLessons();
+                        }
                     } catch (error) {
                         console.warn('KHATMIN live lesson refresh failed:', error);
                     }
-                }, 15000);
+                    // نمره و نتیجه بررسی اعتراض نیز برای مرورگر دانش‌آموز تازه‌سازی شود.
+                    try {
+                        await refreshSubmissionsFromDatabase();
+                        if (role === 'student') {
+                            renderStudentExams();
+                            renderProgressChart();
+                        }
+                    } catch (error) {
+                        console.warn('KHATMIN live submissions refresh failed:', error);
+                    }
+                }, 10000);
 
                 document.getElementById('login-page').style.display = 'none';
                 document.getElementById('main-app').style.display = 'flex';
@@ -6278,13 +6305,16 @@ img{height:auto}
                 }
                 let statusText = '', statusColor = '', actionBtn = '';
                 const submissionStatus = String(hasTaken.status || '').trim().toLowerCase();
-                if (submissionStatus === 'appealed' || hasTaken.appealed) {
-                    statusText = `در حال بررسی اعتراض (نمره فعلی: ${hasTaken.finalScore} از 20)`;
+                const appealStillPending = !!hasTaken.appealed && !hasTaken.appealReviewed;
+                if (appealStillPending || submissionStatus === 'appealed') {
+                    statusText = `اعتراض شما در حال بررسی است (نمره فعلی: ${hasTaken.finalScore} از 20)`;
                     statusColor = '#3b82f6';
                 } else if (submissionStatus === 'graded' || hasTaken.type === 'mc') {
-                    statusText = `نمره: ${hasTaken.finalScore} از 20`;
+                    statusText = hasTaken.appealed && hasTaken.appealReviewed
+                        ? `اعتراض بررسی شد — نمره نهایی: ${hasTaken.finalScore} از 20`
+                        : `نمره: ${hasTaken.finalScore} از 20`;
                     statusColor = '#16a34a';
-                    if (submissionStatus === 'graded' && hasTaken.type !== 'mc') {
+                    if (submissionStatus === 'graded' && hasTaken.type !== 'mc' && !hasTaken.appealed) {
                         actionBtn = `<button class="btn-primary" style="padding:4px 8px;font-size:.75rem;width:auto;margin:0;background:#ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`;
                     }
                 } else if (submissionStatus === 'pending') {
@@ -6295,9 +6325,13 @@ img{height:auto}
                     statusColor = '#16a34a';
                 }
                 if (submissionStatus === 'graded' && hasTaken.type !== 'mc') {
-                    actionBtn = !hasTaken.appealed
-                        ? `<button class="btn-primary" style="padding:4px 8px;font-size:.75rem;width:auto;margin:0;background:#ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`
-                        : `<span style="color:#64748b;font-size:.75rem;">اعتراض ثبت شده</span>`;
+                    if (!hasTaken.appealed) {
+                        actionBtn = `<button class="btn-primary" style="padding:4px 8px;font-size:.75rem;width:auto;margin:0;background:#ef4444;" onclick="event.stopPropagation(); appealGrade(${hasTaken.id})">اعتراض به نمره</button>`;
+                    } else if (!hasTaken.appealReviewed) {
+                        actionBtn = `<span style="color:#64748b;font-size:.75rem;">اعتراض ثبت شده</span>`;
+                    } else {
+                        actionBtn = `<span style="color:#16a34a;font-size:.75rem;">بررسی اعتراض انجام شد</span>`;
+                    }
                 }
                 card.style.cursor = 'default';
                 card.innerHTML = `<div class="item-info"><div class="item-icon" style="background:linear-gradient(145deg,#ede9fe,#cffafe);color:#6d28d9;box-shadow:0 5px 14px #6366f122;"><i class="fas fa-graduation-cap"></i></div><div><div class="item-title">${exam.title}</div><div style="font-size:.8rem;color:${statusColor};font-weight:bold;">${statusText}</div></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;"><button class="btn-icon" title="دریافت PDF پاسخ‌نامه" style="width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#4f46e5,#9333ea);color:#fff;box-shadow:0 6px 15px #6366f144;" onclick="event.stopPropagation(); downloadExamReport(${hasTaken.id})"><i class="fas fa-file-pdf"></i></button>${actionBtn}</div>`;
@@ -6308,20 +6342,28 @@ img{height:auto}
         }
 
         async function appealGrade(submissionId) {
-            if(!confirm('آیا به این نمره اعتراض دارید؟ (فقط یک بار امکان‌پذیر است)')) return;
+            const reason = prompt('لطفاً دلیل اعتراض خود را بنویسید تا مدیر بتواند آن را بررسی کند:');
+            if (reason === null) return;
+            if (!reason.trim()) {
+                alert('برای ثبت اعتراض، نوشتن دلیل الزامی است.');
+                return;
+            }
             let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
-            const idx = submissions.findIndex(s => s.id === submissionId);
-            if(idx > -1 && !submissions[idx].appealed) {
+            const idx = submissions.findIndex(s => Number(s.id) === Number(submissionId));
+            if (idx > -1 && !submissions[idx].appealed) {
                 submissions[idx].status = 'appealed';
                 submissions[idx].appealed = true;
+                submissions[idx].appealText = reason.trim();
+                submissions[idx].appealReviewed = false;
                 localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
                 try {
                     if (!databaseReady) initSupabase();
-                    await dbUpsertSubmission(submissions[idx]);
-                    alert('اعتراض شما در دیتابیس ثبت شد و در انتظار بررسی مدیر است.');
+                    const saved = await dbUpsertSubmission(submissions[idx]);
+                    if (saved !== true) throw new Error('ذخیره اعتراض در دیتابیس تأیید نشد.');
+                    alert('اعتراض شما همراه با توضیحات در دیتابیس ثبت شد و در انتظار بررسی مدیر است.');
                 } catch (error) {
                     console.error(error);
-                    alert('اعتراض روی دستگاه ثبت شد، اما ذخیره در دیتابیس انجام نشد.');
+                    alert('اعتراض فقط روی این دستگاه ذخیره شد؛ ثبت در دیتابیس ناموفق بود. لطفاً اتصال و Policy جدول submissions را بررسی کنید.');
                 }
                 renderStudentExams();
             }
@@ -6453,13 +6495,27 @@ img{height:auto}
         }
 
         // ==================== تصحیح آزمون (مدیر) ====================
-        function renderAdminGrading() {
+        async function renderAdminGrading() {
+            // قبل از نمایش صف تصحیح، پاسخ‌ها و اعتراض‌های تازه را از دیتابیس دریافت کن.
+            try {
+                if (!databaseReady) initSupabase();
+                const remoteRows = await dbFetchAll('submissions');
+                if (remoteRows !== null) {
+                    const latest = remoteRows.map(mapSubmissionFromDb);
+                    const localRows = getLocal('khatmin_submissions', []);
+                    const byId = new Map(localRows.map(item => [String(item.id), item]));
+                    latest.forEach(item => byId.set(String(item.id), item));
+                    setLocal('khatmin_submissions', Array.from(byId.values()));
+                }
+            } catch (error) {
+                console.error('بارگذاری پاسخ‌ها و اعتراض‌ها از دیتابیس ناموفق بود:', error);
+            }
             document.getElementById('admin-grading-section').style.display = 'block';
             const section = document.getElementById('admin-grading-section');
             section.innerHTML = '<h3 class="section-title" style="margin-top:20px;"><i class="fas fa-pen-nib"></i> تصحیح و بررسی اعتراضات</h3>';
             
             let submissions = JSON.parse(localStorage.getItem('khatmin_submissions')) || [];
-            let pending = submissions.filter(s => s.status === 'pending' || s.status === 'appealed');
+            let pending = submissions.filter(s => s.status === 'pending' || (s.appealed === true && !s.appealReviewed));
 
             if (pending.length === 0) {
                 section.innerHTML += '<div style="text-align:center; color:#64748b;">هیچ موردی برای تصحیح وجود ندارد.</div>';
@@ -6467,7 +6523,7 @@ img{height:auto}
             }
 
             pending.forEach(sub => {
-                const isAppeal = sub.status === 'appealed';
+                const isAppeal = sub.appealed === true && !sub.appealReviewed;
                 const badge = isAppeal ? '<span style="background:#fee2e2; color:#ef4444; font-size:0.7rem; padding:2px 6px; border-radius:5px;">اعتراض دانش‌آموز</span>' : '<span style="background:#fef3c7; color:#d97706; font-size:0.7rem; padding:2px 6px; border-radius:5px;">در انتظار تصحیح</span>';
 
                 const div = document.createElement('div');
@@ -6477,6 +6533,7 @@ img{height:auto}
                         <div>
                             <strong>${sub.examTitle}</strong> <span style="font-size:0.8rem; color:#64748b;">(دانش‌آموز: ${sub.studentId})</span>
                             <div style="margin-top:5px;">${badge}</div>
+                            ${isAppeal ? `<div style="margin-top:8px;padding:10px 12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;color:#9a3412;font-size:.85rem;line-height:1.9;white-space:pre-wrap;"><strong>پیام اعتراض دانش‌آموز:</strong><br>${escapeExamCode(sub.appealText || sub.appeal_text || sub.appealReason || 'متن اعتراضی در دیتابیس ثبت نشده است.')}</div>` : ''}
                         </div>
                         <button class="btn-primary" style="padding: 5px 10px; font-size: 0.8rem; margin:0;" onclick="openGradeModal(${sub.id})">${isAppeal ? 'بررسی مجدد' : 'تصحیح'}</button>
                     </div>
@@ -6545,6 +6602,9 @@ img{height:auto}
             let qScores = [];
             document.querySelectorAll('.grade-input').forEach(input => {
                 let val = parseFloat(input.value) || 0;
+                const max = Number(input.dataset.max) || 0;
+                val = Math.max(0, Math.min(max, val));
+                input.value = val;
                 raw += val;
                 qScores.push(val);
             });
@@ -6562,11 +6622,17 @@ img{height:auto}
                 submissions[idx].finalScore = Math.round(final * 10) / 10;
                 submissions[idx].qScores = qScores;
                 submissions[idx].status = 'graded';
+                if (submissions[idx].appealed) submissions[idx].appealReviewed = true;
                 localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
                 try {
                     if (!databaseReady) initSupabase();
                     await dbUpsertSubmission(submissions[idx]);
-                    alert('نمرات با موفقیت در دیتابیس ثبت شد!');
+                    const verifiedRows = await dbFetchAll('submissions');
+                    const verified = (verifiedRows || []).find(row => String(row.id) === String(submissions[idx].id));
+                    if (!verified) throw new Error('نمره پس از ذخیره از دیتابیس قابل بازیابی نبود.');
+                    submissions[idx] = mapSubmissionFromDb(verified);
+                    localStorage.setItem('khatmin_submissions', JSON.stringify(submissions));
+                    alert('نمره نهایی و نتیجه بررسی اعتراض در دیتابیس ثبت و تأیید شد. دانش‌آموز پس از تازه‌سازی خودکار آن را می‌بیند.');
                 } catch (error) {
                     console.error(error);
                     alert('نمرات روی دستگاه ذخیره شد، اما ذخیره در دیتابیس انجام نشد.');
